@@ -447,6 +447,27 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
 .fbstars{color:#f59e0b;font-size:17px;letter-spacing:2px;white-space:nowrap}
 .fbtoolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:16px;align-items:center}
 .fbtoolbar .textin{margin-top:0}
+.publishedwrap{margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+.publishedwrap h3{margin:0;font-size:18px;font-weight:700}
+.reviewgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+.reviewcard{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.reviewhead{display:flex;align-items:center;gap:11px;min-width:0}
+.reviewhead .avatarimg,.reviewhead .avatarinitial{width:46px;height:46px;font-size:18px}
+.reviewname{font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.reviewdate{color:var(--faint);font-size:12.5px;line-height:1.4}
+.reviewstars{color:#f59e0b;font-size:18px;letter-spacing:2px;margin-top:10px}
+.reviewmsg{margin-top:7px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.reviewempty{text-align:center;color:var(--muted);padding:26px 16px;line-height:1.7;background:var(--card2);
+  border:1.5px dashed var(--line);border-radius:16px;margin-top:16px}
+.statuspill.pending{background:var(--amberbg);color:var(--amber)}
+.statuspill.approved{background:var(--greenbg);color:var(--green)}
+.statuspill.rejected{background:var(--redbg);color:var(--red)}
+.countbadge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:7px;
+  border-radius:999px;background:var(--amber);color:#fff;font-size:12px;font-weight:800;vertical-align:2px}
+.smallbtn.approve{background:var(--green);border-color:var(--green);color:#fff}
+.smallbtn.approve:hover{border-color:var(--green);opacity:.92}
+.fbactions{display:flex;flex-wrap:wrap;gap:6px}
+.fbread{color:var(--faint);font-size:12.5px;margin-top:5px}
 @media(max-width:600px){.identitychip{max-width:200px}.dropdown{right:auto;left:0}.fbtoolbar{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -829,6 +850,11 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
         <button class="btn primary" id="fbSubmit" type="submit"></button>
       </div>
     </form>
+    <div class="publishedwrap" id="publishedWrap">
+      <h3 id="fbPublishedTitle"></h3>
+      <div class="cardsub" id="fbPublishedSub"></div>
+      <div id="publishedReviews"></div>
+    </div>
   </section>
   <!-- Admin panel is reached only via the private #admin route;
        no public link is shown to visitors. -->
@@ -1199,9 +1225,23 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
  *
  * Sheets created automatically: Submissions, Feedback,
  * Admins, OTPs, Sessions. Only invited admin emails can
- * log in (OTP by
- * email, no password). Roles are enforced here on the
- * server, not only in the website UI.
+ * log in (OTP by email, no password). Roles are enforced
+ * here on the server, not only in the website UI.
+ *
+ * REVIEW MODERATION: every new review starts as "pending"
+ * and is NOT shown on the website. Only Admin / Super Admin
+ * can approve (publish), unpublish or reject a review from
+ * the admin panel. The public listPublishedReviews action
+ * returns ONLY name, photo, rating, message and date for
+ * approved reviews — phone, email, business name and other
+ * personal details are stripped here on the server and are
+ * never sent to visitors.
+ *
+ * UPDATING THIS CODE LATER: paste the new code over the old
+ * (keep your OWNER_EMAIL), then Deploy > Manage deployments
+ * > Edit (pencil) > Version: New version > Deploy. That
+ * keeps the SAME /exec URL, so the website keeps working
+ * with no other change.
  ************************************************************/
 
 var OWNER_EMAIL = "YOUR_EMAIL@example.com"; // <-- REPLACE with the owner's email (Super Admin)
@@ -1209,7 +1249,7 @@ var OWNER_EMAIL = "YOUR_EMAIL@example.com"; // <-- REPLACE with the owner's emai
 var ROLES = ["superadmin", "admin", "moderator", "editor", "viewer"];
 var STATUSES = ["New", "Contacted", "Done"];
 var FEEDBACK_TYPES = ["good", "problem", "correction", "other"];
-var FEEDBACK_STATUSES = ["New", "Read", "Done"];
+var FEEDBACK_STATUSES = ["pending", "approved", "rejected"];
 var IMAGE_FIELDS = ["businessLogo", "personalPhoto"];
 var IMAGE_MAX_CHARS = 45000; // safely under the 50,000-char Sheets cell limit
 var HEADERS = {
@@ -1220,7 +1260,7 @@ var HEADERS = {
     "businessLogo", "personalPhoto"],
   Feedback: ["id", "submittedAt", "rating", "type", "message", "name",
     "business", "phone", "email", "profileId", "status", "updatedAt",
-    "updatedBy", "userAgent"],
+    "updatedBy", "userAgent", "photo", "readAt"],
   Admins: ["email", "role", "addedAt", "addedBy"],
   OTPs: ["email", "otpHash", "expiresAt", "createdAt", "attempts"],
   Sessions: ["tokenHash", "email", "expiresAt", "createdAt"]
@@ -1244,6 +1284,7 @@ function doPost(e) {
     if (action === "ping") { ensureSetup(); return jsonOut({ ok: true }); }
     if (action === "submit") return jsonOut(handleSubmit(body.profile || {}));
     if (action === "feedback") return jsonOut(handleFeedback(body.feedback || {}));
+    if (action === "listPublishedReviews") return jsonOut(handleListPublishedReviews());
     if (action === "requestOtp") return jsonOut(handleRequestOtp(body.email));
     if (action === "verifyOtp") return jsonOut(handleVerifyOtp(body.email, body.otp));
 
@@ -1583,10 +1624,36 @@ function handleList(auth) {
 /* ---------- feedback / reviews ---------- */
 
 function publicFeedback(row) {
+  // Admin view: full details, including phone/email/business.
   var out = {};
   HEADERS.Feedback.forEach(function (h) { out[h] = row[h] || ""; });
   out.rating = parseInt(out.rating, 10) || 0;
+  // Legacy rows ("New"/"Read"/"Done") count as pending/unpublished.
+  var rawStatus = String(row.status || "");
+  out.status = FEEDBACK_STATUSES.indexOf(rawStatus) >= 0 ? rawStatus : "pending";
+  if (!out.readAt && (rawStatus === "Read" || rawStatus === "Done"))
+    out.readAt = row.updatedAt || row.submittedAt || "";
+  out.photo = cleanImage(out.photo);
   return out;
+}
+
+function handleListPublishedReviews() {
+  // Public, no login. ONLY approved reviews, and ONLY the
+  // fields a visitor may see: name, photo, rating, message,
+  // date. Phone, email, business and ids never leave here.
+  var reviews = readRows("Feedback")
+    .filter(function (row) { return String(row.status || "") === "approved"; })
+    .map(function (row) {
+      return {
+        name: clean(row.name, 200),
+        photo: cleanImage(row.photo),
+        rating: Math.max(0, Math.min(5, parseInt(row.rating, 10) || 0)),
+        message: clean(row.message, 2000),
+        date: row.submittedAt || ""
+      };
+    });
+  reviews.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+  return { ok: true, reviews: reviews.slice(0, 100) };
 }
 
 function feedbackRows() {
@@ -1621,7 +1688,12 @@ function handleFeedback(fb) {
       phone: clean(fb.phone, 40),
       email: clean(fb.email, 200),
       profileId: clean(fb.profileId, 100),
-      status: existing && FEEDBACK_STATUSES.indexOf(existing.status) >= 0 ? existing.status : "New",
+      photo: cleanImage(fb.photo || fb.personalPhoto),
+      // New reviews are pending (unpublished) until an Admin or
+      // Super Admin approves them. A queued retry of the same
+      // review keeps its existing moderation status.
+      status: existing && FEEDBACK_STATUSES.indexOf(existing.status) >= 0 ? existing.status : "pending",
+      readAt: existing ? (existing.readAt || "") : "",
       updatedAt: now,
       updatedBy: existing ? existing.updatedBy : "",
       userAgent: clean(fb.userAgent, 400)
@@ -1638,19 +1710,23 @@ function handleListFeedback(auth) {
 }
 
 function handleUpdateFeedback(auth, id, status) {
-  // Moderator and above may mark a review read / done.
-  if (["moderator", "editor", "admin", "superadmin"].indexOf(auth.role) < 0)
-    return { ok: false, error: "View-only access cannot change anything." };
   status = clean(status, 30);
-  if (FEEDBACK_STATUSES.indexOf(status) < 0)
-    return { ok: false, error: "Status must be New, Read or Done." };
+  var isPublishAction = FEEDBACK_STATUSES.indexOf(status) >= 0;
+  if (status !== "read" && !isPublishAction)
+    return { ok: false, error: "Status must be pending, approved, rejected or read." };
+  if (isPublishAction && auth.role !== "admin" && auth.role !== "superadmin")
+    return { ok: false, error: "Only Admin or Super Admin can publish, unpublish or reject reviews." };
+  if (status === "read" &&
+      ["moderator", "admin", "superadmin"].indexOf(auth.role) < 0)
+    return { ok: false, error: "Only Moderator, Admin or Super Admin can mark a review read." };
   id = clean(id, 100);
   var rows = readRows("Feedback");
   for (var i = 0; i < rows.length; i++) {
     if (rows[i].id === id) {
-      writeRow("Feedback", rows[i]._row, {
-        status: status, updatedAt: new Date().toISOString(), updatedBy: auth.email
-      });
+      var changes = { updatedAt: new Date().toISOString(), updatedBy: auth.email };
+      if (status === "read") changes.readAt = changes.updatedAt;
+      else changes.status = status;
+      writeRow("Feedback", rows[i]._row, changes);
       var updated = readRows("Feedback").filter(function (r) { return r.id === id; })[0];
       return { ok: true, feedback: publicFeedback(updated) };
     }
@@ -2019,7 +2095,7 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
  roleLabel:"রোল",addAdmin:"অ্যাডমিন যোগ করুন",colEmail:"ইমেইল",colRole:"রোল",colAdded:"যোগ হয়েছে",
  removeBtn:"বাদ দিন",adminSaved:"অ্যাডমিন তালিকা আপডেট হয়েছে ✓",
  confirmRemoveAdmin:function(email){return email+"-এর অ্যাডমিন অ্যাক্সেস বাদ দেবেন?";},
- rolesNote:"রোলসমূহ: সুপার অ্যাডমিন = সব নিয়ন্ত্রণ (অ্যাডমিন যোগ/বাদসহ) · অ্যাডমিন = দেখা, এডিট, ডিলিট · মডারেটর = দেখা + শুধু স্ট্যাটাস/নোট · এডিটর = দেখা + তথ্য এডিট (ডিলিট নয়) · ভিউয়ার = শুধু দেখা।",
+ rolesNote:"রোলসমূহ: সুপার অ্যাডমিন = সব নিয়ন্ত্রণ (অ্যাডমিন যোগ/বাদসহ) · অ্যাডমিন = দেখা, এডিট, ডিলিট · মডারেটর = দেখা + শুধু স্ট্যাটাস/নোট · এডিটর = দেখা + তথ্য এডিট (ডিলিট নয়) · ভিউয়ার = শুধু দেখা। রিভিউ প্রকাশ/প্রকাশ বন্ধ/প্রত্যাখ্যান শুধু অ্যাডমিন ও সুপার অ্যাডমিন করতে পারবেন; মডারেটর রিভিউ পড়া হয়েছে হিসেবে চিহ্নিত করতে পারবেন।",
  roleNames:{superadmin:"সুপার অ্যাডমিন",admin:"অ্যাডমিন",moderator:"মডারেটর",editor:"এডিটর",viewer:"ভিউয়ার (শুধু দেখা)"},
  setupTitle:"ব্যাকএন্ড সেটআপ (Google Sheet)",
  setupSub:"✅ ব্যাকএন্ড ইতিমধ্যে কানেক্ট করা আছে — সব ভিজিটরের ফর্ম, রিভিউ আর অ্যাডমিন লগইন (OTP) সরাসরি আপনার Google Sheet-এ যাবে, নতুন করে সেটআপ লাগবে না। নিচের ধাপগুলো শুধু রেফারেন্সের জন্য — ভবিষ্যতে আবার ডিপ্লয় করতে হলে কাজে লাগবে।",
@@ -2043,7 +2119,8 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
   ["<b>Execute as: Me</b> এবং <b>Who has access: Anyone</b> সিলেক্ট করে Deploy করুন। Google অনুমতি চাইলে Allow করুন (নিজের শিট/ইমেইল ব্যবহারের অনুমতি)।","Select <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then Deploy. Allow the Google permissions when asked."],
   ["ডিপ্লয়ের পর পাওয়া <b>Web App URL</b> (…/exec দিয়ে শেষ) কপি করে উপরের ঘরে পেস্ট করে <b>URL সেভ করুন</b> চাপুন, তারপর <b>সংযোগ টেস্ট করুন</b>।","Copy the <b>Web App URL</b> (ends with /exec), paste it in the field above, click <b>Save URL</b>, then <b>Test connection</b>."],
   ["টেস্ট ঠিক হলে এই পেজের <b>লগইন</b> ট্যাবে আপনার ইমেইল দিয়ে OTP নিয়ে লগইন করুন। বর্তমান URL-টি ইতিমধ্যে কোডে বসানো আছে; নতুন করে ডিপ্লয় করে URL বদলালে নতুন URL-টি কোডে বসাতে হবে।","When the test passes, log in from the <b>Login</b> tab with your email + OTP. The current URL is already built into the code; if a redeployment changes the URL, the new one must be put into the code."],
-  ["পরে কোড বদলালে <b>Deploy → Manage deployments → Edit → New version</b> দিয়ে আবার ডিপ্লয় করতে হবে, নাহলে পুরনো কোডই চলবে।","If you change the code later, redeploy via <b>Deploy → Manage deployments → Edit → New version</b>, otherwise the old code keeps running."]
+  ["পরে কোড বদলালে <b>Deploy → Manage deployments → Edit → New version</b> দিয়ে আবার ডিপ্লয় করতে হবে, নাহলে পুরনো কোডই চলবে।","If you change the code later, redeploy via <b>Deploy → Manage deployments → Edit → New version</b>, otherwise the old code keeps running."],
+  ["<b>কোড আপডেট করলে (যেমন রিভিউ অ্যাপ্রুভাল সিস্টেম):</b> নতুন কোডটা পুরনো কোডের উপর পেস্ট করুন (নিজের <b>OWNER_EMAIL</b> ঠিক রাখুন), তারপর <b>Deploy → Manage deployments → Edit (পেনসিল) → Version: New version → Deploy</b> করুন। এতে <b>একই /exec URL</b> থাকবে, ওয়েবসাইটে আর কিছু বদলাতে হবে না। নতুন deployment বানালে URL বদলে যাবে।","<b>When updating the code (e.g. review approval):</b> paste the new code over the old (keep your <b>OWNER_EMAIL</b>), then <b>Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy</b>. This keeps the <b>same /exec URL</b>, so nothing else on the website needs changing. A brand-new deployment would change the URL."]
  ],
  menuSettings:"সেটিংস",menuAccount:"অ্যাকাউন্ট",menuFeedback:"ফিডব্যাক / রিভিউ দিন",
  accountTitle:"অ্যাকাউন্ট সেটিংস",
@@ -2056,22 +2133,32 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
  imgBad:"এই ফাইলটা ছবি হিসেবে পড়া যায়নি। অন্য ছবি বেছে নিন।",
  imgProcessing:"ছবি প্রসেস হচ্ছে…",
  fbTitle:"⭐ ফিডব্যাক / রিভিউ দিন",
- fbSub:"ওয়েবসাইটটা কেমন লাগলো? ভালো-খারাপ, কোনো সমস্যা বা কারেকশনের সাজেশন থাকলে এখানে লিখুন — সরাসরি মালিকের কাছে পৌঁছে যাবে।",
+ fbSub:"ওয়েবসাইটটা কেমন লাগলো? ভালো-খারাপ, কোনো সমস্যা বা কারেকশনের সাজেশন থাকলে এখানে লিখুন — সরাসরি মালিকের কাছে পৌঁছে যাবে। মালিক অনুমোদন করলেই রিভিউটা ওয়েবসাইটে প্রকাশিত হবে; প্রকাশিত হলে শুধু আপনার নাম আর ছবি দেখানো হবে — ফোন, ইমেইল বা বিজনেসের তথ্য দেখানো হবে না।",
  fbRating:"রেটিং দিন",fbType:"কী ধরনের ফিডব্যাক",fbName:"আপনার নাম",
  fbMessage:"আপনার মতামত লিখুন",fbMessagePh:"যেমন: হিসাবটা খুব সহজে বুঝেছি। তবে …",
  fbTypes:{good:"😊 ভালো লেগেছে",problem:"⚠️ সমস্যা",correction:"✏️ কারেকশন সাজেশন",other:"💬 অন্যান্য"},
  fbIdentityFn:function(name,biz,phone){return "আপনার নামে যাবে: <b>"+name+"</b>"+(biz?" · "+biz:"")+(phone?" · "+phone:"");},
  fbSubmit:"রিভিউ পাঠান",fbSending:"পাঠানো হচ্ছে…",
  fbErrRating:"প্রথমে স্টার রেটিং দিন (১–৫)।",fbErrMessage:"আপনার মতামতটা লিখুন।",
- fbSent:"ধন্যবাদ! আপনার রিভিউ পৌঁছে গেছে ✓",
- fbQueued:"রিভিউ এই ডিভাইসে সংরক্ষিত হয়েছে। সংযোগ/সেটআপ ঠিক হলেই স্বয়ংক্রিয়ভাবে পাঠিয়ে দেওয়া হবে — হারিয়ে যাবে না।",
+ fbSent:"ধন্যবাদ! আপনার রিভিউ জমা হয়েছে ✓ মালিক অনুমোদন করলেই এটি ওয়েবসাইটে প্রকাশিত হবে।",
+ fbQueued:"রিভিউ এই ডিভাইসে সংরক্ষিত হয়েছে। সংযোগ/সেটআপ ঠিক হলেই স্বয়ংক্রিয়ভাবে পাঠিয়ে দেওয়া হবে — হারিয়ে যাবে না। পাঠানোর পর মালিক অনুমোদন করলেই এটি প্রকাশিত হবে।",
+ fbPublishedTitle:"প্রকাশিত রিভিউসমূহ",
+ fbPublishedSub:"শুধু মালিকের অনুমোদিত রিভিউ এখানে দেখানো হয়। রিভিউদাতার ফোন, ইমেইল বা বিজনেসের তথ্য প্রকাশ করা হয় না — শুধু নাম আর ছবি।",
+ fbNoPublished:"এখনো কোনো রিভিউ প্রকাশিত হয়নি।",
  tabFeedback:"রিভিউসমূহ",
  fbAdminTitle:"ফিডব্যাক / রিভিউসমূহ",
- fbAdminSubFn:function(n,total,avg){return "দেখানো হচ্ছে "+n+"টি (মোট "+total+"টি)"+(total?" · গড় রেটিং ★ "+avg:"")+"। কে রিভিউ দিয়েছে তা প্রতিটি সারিতে দেখা যাচ্ছে।";},
+ fbAdminSubFn:function(n,total,avg,pending){return "দেখানো হচ্ছে "+n+"টি (মোট "+total+"টি)"+(total?" · গড় রেটিং ★ "+avg:"")+(pending?" · ⏳ অনুমোদনের অপেক্ষায় "+pending+"টি":"")+"। নতুন রিভিউ অনুমোদন না করা পর্যন্ত ওয়েবসাইটে দেখা যাবে না; প্রকাশিত হলে শুধু নাম আর ছবি দেখানো হবে।";},
  fbColRating:"রেটিং",fbColType:"ধরন",fbColMessage:"মতামত",fbColWho:"কে দিয়েছে",
  fbNoReviews:"এখনো কোনো রিভিউ আসেনি।",fbNoReviewsFilter:"এই স্ট্যাটাসে কোনো রিভিউ নেই।",
- fbStatusNames:{New:"নতুন",Read:"পড়া হয়েছে",Done:"সম্পন্ন"},
- fbMarkRead:"পড়া হয়েছে",fbMarkDone:"সম্পন্ন করুন",fbUpdated:"রিভিউ আপডেট হয়েছে ✓",
+ fbStatusNames:{pending:"অনুমোদনের অপেক্ষায়",approved:"প্রকাশিত",rejected:"প্রত্যাখ্যাত"},
+ fbFilterPending:"⏳ অনুমোদনের অপেক্ষায় (Pending)",fbFilterPublished:"✅ প্রকাশিত (Published)",
+ fbFilterRejected:"🚫 প্রত্যাখ্যাত (Rejected)",fbFilterAll:"সব রিভিউ",
+ fbApprove:"✅ অনুমোদন করে প্রকাশ করুন",fbUnpublish:"প্রকাশ বন্ধ করুন",fbReject:"🚫 প্রত্যাখ্যান করুন",
+ fbMovePending:"অপেক্ষমাণে ফেরত নিন",fbMarkRead:"পড়া হয়েছে হিসেবে চিহ্নিত করুন",fbReadTag:"✓ পড়া হয়েছে",
+ fbPublishedMsg:"রিভিউ প্রকাশিত হয়েছে ✓ এখন ওয়েবসাইটে দেখা যাবে।",
+ fbUnpublishedMsg:"রিভিউর প্রকাশ বন্ধ হয়েছে — ওয়েবসাইটে আর দেখা যাবে না।",
+ fbRejectedMsg:"রিভিউ প্রত্যাখ্যান করা হয়েছে।",fbPendingMsg:"রিভিউ অপেক্ষমাণে ফেরত নেওয়া হয়েছে।",
+ fbReadMsg:"রিভিউ পড়া হয়েছে হিসেবে চিহ্নিত হয়েছে ✓",fbUpdated:"রিভিউ আপডেট হয়েছে ✓",
  fbDeleted:"রিভিউ ডিলিট হয়েছে ✓",fbConfirmDelete:"এই রিভিউটি স্থায়ীভাবে ডিলিট করবেন?",
  fbAnonymous:"নাম দেওয়া হয়নি",
  resetToast:"ডিফল্ট সেটিং ফিরে এসেছে ✓"
@@ -2272,7 +2359,7 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
  roleLabel:"Role",addAdmin:"Add admin",colEmail:"Email",colRole:"Role",colAdded:"Added",
  removeBtn:"Remove",adminSaved:"Admin list updated ✓",
  confirmRemoveAdmin:function(email){return "Remove admin access for "+email+"?";},
- rolesNote:"Roles: Super Admin = full control (including managing admins) · Admin = view, edit, delete · Moderator = view + status/note only · Editor = view + edit fields (no delete) · Viewer = view only.",
+ rolesNote:"Roles: Super Admin = full control (including managing admins) · Admin = view, edit, delete · Moderator = view + status/note only · Editor = view + edit fields (no delete) · Viewer = view only. Only Admin and Super Admin can publish, unpublish or reject reviews; Moderators can mark reviews read.",
  roleNames:{superadmin:"Super Admin",admin:"Admin",moderator:"Moderator",editor:"Editor",viewer:"Viewer (view only)"},
  setupTitle:"Backend Setup (Google Sheet)",
  setupSub:"✅ The backend is already connected — every visitor's form submissions, feedback and admin OTP login go straight to your Google Sheet, no setup needed. The steps below are kept for reference, in case you ever need to redeploy.",
@@ -2296,7 +2383,8 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
   ["<b>Execute as: Me</b> এবং <b>Who has access: Anyone</b> সিলেক্ট করে Deploy করুন। Google অনুমতি চাইলে Allow করুন।","Select <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then Deploy. Allow the Google permissions when asked."],
   ["ডিপ্লয়ের পর পাওয়া <b>Web App URL</b> (…/exec দিয়ে শেষ) কপি করে উপরের ঘরে পেস্ট করে <b>URL সেভ করুন</b> চাপুন, তারপর <b>সংযোগ টেস্ট করুন</b>।","Copy the <b>Web App URL</b> (ends with /exec), paste it in the field above, click <b>Save URL</b>, then <b>Test connection</b>."],
   ["টেস্ট ঠিক হলে <b>লগইন</b> ট্যাবে আপনার ইমেইল দিয়ে OTP নিয়ে লগইন করুন। বর্তমান URL-টি ইতিমধ্যে কোডে বসানো আছে; নতুন করে ডিপ্লয় করে URL বদলালে নতুন URL-টি কোডে বসাতে হবে।","When the test passes, log in from the <b>Login</b> tab with your email + OTP. The current URL is already built into the code; if a redeployment changes the URL, the new one must be put into the code."],
-  ["পরে কোড বদলালে <b>Deploy → Manage deployments → Edit → New version</b> দিয়ে আবার ডিপ্লয় করতে হবে।","If you change the code later, redeploy via <b>Deploy → Manage deployments → Edit → New version</b>, otherwise the old code keeps running."]
+  ["পরে কোড বদলালে <b>Deploy → Manage deployments → Edit → New version</b> দিয়ে আবার ডিপ্লয় করতে হবে।","If you change the code later, redeploy via <b>Deploy → Manage deployments → Edit → New version</b>, otherwise the old code keeps running."],
+  ["<b>কোড আপডেট করলে (যেমন রিভিউ অ্যাপ্রুভাল সিস্টেম):</b> নতুন কোডটা পুরনো কোডের উপর পেস্ট করুন (নিজের <b>OWNER_EMAIL</b> ঠিক রাখুন), তারপর <b>Deploy → Manage deployments → Edit (পেনসিল) → Version: New version → Deploy</b> করুন। এতে <b>একই /exec URL</b> থাকবে, ওয়েবসাইটে আর কিছু বদলাতে হবে না। নতুন deployment বানালে URL বদলে যাবে।","<b>When updating the code (e.g. review approval):</b> paste the new code over the old (keep your <b>OWNER_EMAIL</b>), then <b>Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy</b>. This keeps the <b>same /exec URL</b>, so nothing else on the website needs changing. A brand-new deployment would change the URL."]
  ],
  menuSettings:"Settings",menuAccount:"Account",menuFeedback:"Give feedback / review",
  accountTitle:"Account Settings",
@@ -2309,22 +2397,32 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
  imgBad:"That file could not be read as an image. Please choose another image.",
  imgProcessing:"Processing image…",
  fbTitle:"⭐ Give Feedback / Review",
- fbSub:"How did you find this website? Tell us what you liked, any problem, or a correction suggestion — it goes straight to the owner.",
+ fbSub:"How did you find this website? Tell us what you liked, any problem, or a correction suggestion — it goes straight to the owner. Your review is published on the website only after the owner approves it; if published, only your name and photo are shown — never your phone, email or business details.",
  fbRating:"Your rating",fbType:"Feedback type",fbName:"Your name",
  fbMessage:"Write your feedback",fbMessagePh:"e.g. The calculation was very easy to understand. But …",
  fbTypes:{good:"😊 Liked it",problem:"⚠️ Problem",correction:"✏️ Correction suggestion",other:"💬 Other"},
  fbIdentityFn:function(name,biz,phone){return "Sent in your name: <b>"+name+"</b>"+(biz?" · "+biz:"")+(phone?" · "+phone:"");},
  fbSubmit:"Send review",fbSending:"Sending…",
  fbErrRating:"Please give a star rating first (1–5).",fbErrMessage:"Please write your feedback.",
- fbSent:"Thank you! Your review has been received ✓",
- fbQueued:"Your review is saved on this device. As soon as the connection/setup is ready it will be sent automatically — it won't be lost.",
+ fbSent:"Thank you! Your review has been submitted ✓ It will be published on the website after the owner approves it.",
+ fbQueued:"Your review is saved on this device. As soon as the connection/setup is ready it will be sent automatically — it won't be lost. After sending, it will be published once the owner approves it.",
+ fbPublishedTitle:"Published reviews",
+ fbPublishedSub:"Only reviews approved by the owner are shown here. Reviewers' phone, email and business details are never published — only name and photo.",
+ fbNoPublished:"No reviews have been published yet.",
  tabFeedback:"Reviews",
  fbAdminTitle:"Feedback / Reviews",
- fbAdminSubFn:function(n,total,avg){return "Showing "+n+" of "+total+(total?" · average rating ★ "+avg:"")+". Who gave each review is shown in every row.";},
+ fbAdminSubFn:function(n,total,avg,pending){return "Showing "+n+" of "+total+(total?" · average rating ★ "+avg:"")+(pending?" · ⏳ "+pending+" pending approval":"")+". A new review stays hidden on the website until approved; once published, only the reviewer's name and photo are shown.";},
  fbColRating:"Rating",fbColType:"Type",fbColMessage:"Feedback",fbColWho:"From",
  fbNoReviews:"No reviews yet.",fbNoReviewsFilter:"No reviews with this status.",
- fbStatusNames:{New:"New",Read:"Read",Done:"Done"},
- fbMarkRead:"Mark read",fbMarkDone:"Mark done",fbUpdated:"Review updated ✓",
+ fbStatusNames:{pending:"Pending",approved:"Published",rejected:"Rejected"},
+ fbFilterPending:"⏳ Pending",fbFilterPublished:"✅ Published",
+ fbFilterRejected:"🚫 Rejected",fbFilterAll:"All reviews",
+ fbApprove:"✅ Approve & Publish",fbUnpublish:"Unpublish",fbReject:"🚫 Reject",
+ fbMovePending:"Move to pending",fbMarkRead:"Mark read",fbReadTag:"✓ Read",
+ fbPublishedMsg:"Review published ✓ It is now visible on the website.",
+ fbUnpublishedMsg:"Review unpublished — it is no longer visible on the website.",
+ fbRejectedMsg:"Review rejected.",fbPendingMsg:"Review moved back to pending.",
+ fbReadMsg:"Review marked as read ✓",fbUpdated:"Review updated ✓",
  fbDeleted:"Review deleted ✓",fbConfirmDelete:"Permanently delete this review?",
  fbAnonymous:"No name given",
  resetToast:"Default settings restored ✓"
@@ -3343,6 +3441,61 @@ function renderFeedbackLabels(){
     idBox.hidden=true; idBox.innerHTML="";
   }
   renderFbStars();
+  renderPublishedReviews();
+}
+
+/* published (owner-approved) reviews — public list.
+   Only name, photo, rating, message and date are ever shown;
+   phone/email/business are stripped server-side and are also
+   ignored here even if a response contained them. */
+var publishedReviews=null, publishedLoadFailed=false;
+function loadPublishedReviews(){
+  if(!getEndpoint()){publishedLoadFailed=true;renderPublishedReviews();return;}
+  apiPost({action:"listPublishedReviews"}).then(function(data){
+    if(!data||!data.ok||!Array.isArray(data.reviews))throw new Error("published_failed");
+    publishedReviews=data.reviews;
+    publishedLoadFailed=false;
+    renderPublishedReviews();
+  }).catch(function(){
+    /* Backend unreachable / not updated yet: hide the list
+       quietly — the feedback form keeps working. */
+    publishedLoadFailed=true;
+    renderPublishedReviews();
+  });
+}
+function renderPublishedReviews(){
+  var wrap=$("publishedWrap"), box=$("publishedReviews");
+  if(!wrap||!box)return;
+  var L=t();
+  setText("fbPublishedTitle",L.fbPublishedTitle);
+  setText("fbPublishedSub",L.fbPublishedSub);
+  if(publishedLoadFailed){wrap.hidden=true;box.innerHTML="";return;}
+  wrap.hidden=false;
+  if(publishedReviews===null){
+    box.innerHTML='<div class="reviewempty">'+escapeHtml(L.loading)+'</div>';
+    return;
+  }
+  if(!publishedReviews.length){
+    box.innerHTML='<div class="reviewempty">'+escapeHtml(L.fbNoPublished)+'</div>';
+    return;
+  }
+  box.innerHTML='<div class="reviewgrid">'+publishedReviews.map(function(r){
+    var name=String(r.name||"").trim()||L.fbAnonymous;
+    var photo=safeImgSrc(r.photo);
+    var rating=Math.max(0,Math.min(5,parseInt(r.rating,10)||0));
+    var stars="★★★★★".slice(0,rating)+"☆☆☆☆☆".slice(0,5-rating);
+    var initial=escapeHtml(name.charAt(0).toUpperCase()||"?");
+    return '<article class="reviewcard">'+
+      '<div class="reviewhead">'+
+        (photo?'<img class="avatarimg" alt="" src="'+photo+'">'
+              :'<span class="avatarinitial" aria-hidden="true">'+initial+'</span>')+
+        '<div><div class="reviewname">'+escapeHtml(name)+'</div>'+
+        '<div class="reviewdate">'+escapeHtml(fmtDate(r.date||r.submittedAt||""))+'</div></div>'+
+      '</div>'+
+      '<div class="reviewstars" aria-label="'+rating+'/5">'+stars+'</div>'+
+      '<div class="reviewmsg">'+escapeHtml(r.message||"")+'</div>'+
+    '</article>';
+  }).join("")+'</div>';
 }
 $("fbMessage").addEventListener("input",function(){clearFieldError("fbMessage");});
 $("fbForm").addEventListener("submit",function(e){
@@ -3367,6 +3520,8 @@ $("fbForm").addEventListener("submit",function(e){
     phone:prof.whatsapp||"",
     email:prof.email||"",
     profileId:prof.id||"",
+    photo:safeImgSrc(prof.personalPhoto),
+    status:"pending",
     submittedAt:new Date().toISOString(),
     userAgent:navigator.userAgent||""
   };
@@ -3524,7 +3679,21 @@ function canModerate(){return ["moderator","editor","admin","superadmin"].indexO
 function canDeleteSubs(){return ["admin","superadmin"].indexOf(adminRole())>-1;}
 function canExport(){return adminRole()&&adminRole()!=="viewer";}
 function canViewAdmins(){return ["admin","superadmin"].indexOf(adminRole())>-1;}
-function canFeedbackStatus(){return ["moderator","editor","admin","superadmin"].indexOf(adminRole())>-1;}
+function canPublishReviews(){return ["admin","superadmin"].indexOf(adminRole())>-1;}
+function canMarkReviewRead(){return ["moderator","admin","superadmin"].indexOf(adminRole())>-1;}
+function fbNormStatus(f){
+  var st=f&&f.status;
+  return (st==="approved"||st==="rejected")?st:"pending";
+}
+function fbPendingCount(){
+  return feedbackData.filter(function(f){return fbNormStatus(f)==="pending";}).length;
+}
+function updateFbTabBadge(){
+  var btn=$("tabFeedback");if(!btn)return;
+  var n=adminSession?fbPendingCount():0;
+  btn.innerHTML=escapeHtml(t().tabFeedback)+
+    (n?'<span class="countbadge" aria-label="'+n+' pending">'+n+'</span>':"");
+}
 function isSuper(){return adminRole()==="superadmin";}
 function roleLabel(role){return t().roleNames[role]||role;}
 function statusLabel(s){
@@ -3576,7 +3745,7 @@ function renderAdminChrome(){
   var L=t();
   setText("tabLogin",L.tabLogin);
   setText("tabSubmissions",L.tabSubmissions);
-  setText("tabFeedback",L.tabFeedback);
+  updateFbTabBadge();
   setText("tabAdmins",L.tabAdmins);
   setText("tabSetup",L.tabSetup);
   setText("adminBack",L.adminBack);
@@ -3970,17 +4139,27 @@ function fbStatusLabel(st){return t().fbStatusNames[st]||st;}
 function renderFeedback(){
   var L=t(), wrap=$("fbTableWrap");
   if(!wrap)return;
+  updateFbTabBadge();
   var filterSel=$("fbStatusFilter"), cur=filterSel.value||"";
-  filterSel.innerHTML='<option value="">'+escapeHtml(L.filterAllStatuses)+'</option>'+
-    ["New","Read","Done"].map(function(st){
-      return '<option value="'+st+'">'+escapeHtml(fbStatusLabel(st))+'</option>';
-    }).join("");
-  filterSel.value=cur;
-  var rows=feedbackData.filter(function(f){return !cur||f.status===cur;});
+  filterSel.innerHTML=
+    '<option value="">'+escapeHtml(L.fbFilterAll)+'</option>'+
+    '<option value="pending">'+escapeHtml(L.fbFilterPending)+'</option>'+
+    '<option value="approved">'+escapeHtml(L.fbFilterPublished)+'</option>'+
+    '<option value="rejected">'+escapeHtml(L.fbFilterRejected)+'</option>';
+  filterSel.value=["pending","approved","rejected"].indexOf(cur)>-1?cur:"";
+  cur=filterSel.value;
+  var order={pending:0,approved:1,rejected:2};
+  var rows=feedbackData.filter(function(f){
+    return !cur||fbNormStatus(f)===cur;
+  }).slice().sort(function(a,b){
+    var d=order[fbNormStatus(a)]-order[fbNormStatus(b)];
+    if(d)return d;
+    return String(b.submittedAt||"").localeCompare(String(a.submittedAt||""));
+  });
   var avg=feedbackData.length
     ? (feedbackData.reduce(function(a,f){return a+(parseInt(f.rating,10)||0);},0)/feedbackData.length).toFixed(1)
     : "0";
-  setText("fbAdminSub",L.fbAdminSubFn(rows.length,feedbackData.length,avg));
+  setText("fbAdminSub",L.fbAdminSubFn(rows.length,feedbackData.length,avg,fbPendingCount()));
   if(!rows.length){
     wrap.innerHTML='<div class="emptybox">'+escapeHtml(
       feedbackData.length?L.fbNoReviewsFilter:L.fbNoReviews)+'</div>';
@@ -3993,20 +4172,33 @@ function renderFeedback(){
   var body=rows.map(function(f){
     var rating=Math.max(0,Math.min(5,parseInt(f.rating,10)||0));
     var stars="★★★★★".slice(0,rating)+"☆☆☆☆☆".slice(0,5-rating);
-    var status=["New","Read","Done"].indexOf(f.status)>-1?f.status:"New";
-    var who='<b>'+escapeHtml(f.name||L.fbAnonymous)+'</b>'+
+    var status=fbNormStatus(f);
+    var isRead=!!(f.readAt||f.status==="Read"||f.status==="Done");
+    var photo=safeImgSrc(f.photo);
+    var who='<span class="thumbcell">'+
+      (photo?'<img class="round" alt="" src="'+photo+'">':"")+
+      '<span><b>'+escapeHtml(f.name||L.fbAnonymous)+'</b>'+
       (f.business?'<br>'+escapeHtml(f.business):"")+
       (f.phone?'<br><span style="color:var(--muted)">'+escapeHtml(f.phone)+'</span>':"")+
-      (f.email?'<br><span style="color:var(--muted)">'+escapeHtml(f.email)+'</span>':"");
-    var actions="";
-    if(canFeedbackStatus()&&status!=="Read")
-      actions+='<button type="button" class="smallbtn" data-fb-status="Read" data-fb-id="'+escapeHtml(f.id)+'">'+escapeHtml(L.fbMarkRead)+'</button> ';
-    if(canFeedbackStatus()&&status!=="Done")
-      actions+='<button type="button" class="smallbtn" data-fb-status="Done" data-fb-id="'+escapeHtml(f.id)+'">'+escapeHtml(L.fbMarkDone)+'</button> ';
+      (f.email?'<br><span style="color:var(--muted)">'+escapeHtml(f.email)+'</span>':"")+
+      '</span></span>';
+    var btns=[];
+    function act(statusVal,label,cls){
+      btns.push('<button type="button" class="smallbtn'+(cls?" "+cls:"")+
+        '" data-fb-status="'+statusVal+'" data-fb-from="'+status+'" data-fb-id="'+escapeHtml(f.id)+'">'+
+        escapeHtml(label)+'</button>');
+    }
+    if(canPublishReviews()){
+      if(status!=="approved")act("approved",L.fbApprove,"approve");
+      if(status==="approved")act("pending",L.fbUnpublish);
+      if(status==="rejected")act("pending",L.fbMovePending);
+      if(status!=="rejected")act("rejected",L.fbReject,"danger");
+    }
+    if(canMarkReviewRead()&&!isRead)act("read",L.fbMarkRead);
     if(canDeleteSubs())
-      actions+='<button type="button" class="smallbtn danger" data-fb-delete="'+escapeHtml(f.id)+'">'+
-        escapeHtml(fbDeleteArmed===f.id?(lang==="bn"?"হ্যাঁ, ডিলিট করুন":"Yes, delete"):L.detailDelete)+'</button>';
-    if(!actions)actions="—";
+      btns.push('<button type="button" class="smallbtn danger" data-fb-delete="'+escapeHtml(f.id)+'">'+
+        escapeHtml(fbDeleteArmed===f.id?(lang==="bn"?"হ্যাঁ, ডিলিট করুন":"Yes, delete"):L.detailDelete)+'</button>');
+    var actions=btns.length?'<span class="fbactions">'+btns.join("")+'</span>':"—";
     function td(label,val){return '<td data-label="'+escapeHtml(label)+'"><span>'+val+'</span></td>';}
     return '<tr>'+
       td(L.colDate,escapeHtml(fmtDate(f.submittedAt)))+
@@ -4014,22 +4206,33 @@ function renderFeedback(){
       td(L.fbColType,escapeHtml(L.fbTypes[f.type]||f.type||"—"))+
       td(L.fbColMessage,'<span class="fbmsg">'+escapeHtml(f.message||"")+'</span>')+
       td(L.fbColWho,who)+
-      td(L.colStatus,'<span class="statuspill '+status+'">'+escapeHtml(fbStatusLabel(status))+'</span>')+
+      td(L.colStatus,'<span class="statuspill '+status+'">'+escapeHtml(fbStatusLabel(status))+'</span>'+
+        (isRead?'<div class="fbread">'+escapeHtml(L.fbReadTag)+'</div>':""))+
       td(L.colActions,actions)+
       '</tr>';
   }).join("");
   wrap.innerHTML='<table class="admintable">'+head+'<tbody>'+body+'</tbody></table>';
   wrap.querySelectorAll("[data-fb-status]").forEach(function(btn){
     btn.addEventListener("click",function(){
+      var newStatus=btn.getAttribute("data-fb-status");
+      var fromStatus=btn.getAttribute("data-fb-from");
       btn.disabled=true;
+      showBox("fbAdminError","");showBox("fbAdminMsg","");
       adminApi({action:"updateFeedback",id:btn.getAttribute("data-fb-id"),
-        status:btn.getAttribute("data-fb-status")}).then(function(data){
+        status:newStatus}).then(function(data){
         if(!data||!data.ok)throw new Error((data&&data.error)||"fb_update_failed");
         if(data.feedback)feedbackData=feedbackData.map(function(f){
           return f.id===data.feedback.id?data.feedback:f;
         });
-        showBox("fbAdminMsg",t().fbUpdated);
+        var L2=t();
+        showBox("fbAdminMsg",
+          newStatus==="approved"?L2.fbPublishedMsg:
+          newStatus==="rejected"?L2.fbRejectedMsg:
+          newStatus==="read"?L2.fbReadMsg:
+          fromStatus==="rejected"?L2.fbPendingMsg:L2.fbUnpublishedMsg);
         renderFeedback();
+        /* keep the public list in sync if it is on screen */
+        loadPublishedReviews();
       }).catch(function(err){
         if(adminSession)showBox("fbAdminError",(err&&err.message&&err.message!=="fb_update_failed")?err.message:t().netError);
         renderFeedback();
@@ -4053,6 +4256,7 @@ function renderFeedback(){
         showBox("fbAdminError","");
         showBox("fbAdminMsg",t().fbDeleted);
         renderFeedback();
+        loadPublishedReviews();
       }).catch(function(err){
         if(adminSession)showBox("fbAdminError",(err&&err.message&&err.message!=="fb_delete_failed")?err.message:t().netError);
         renderFeedback();
@@ -4278,6 +4482,7 @@ function renderExtra(L){
 
 initCountryCombo();
 setTheme(currentTheme(),false);
+loadPublishedReviews();
 applyRoute();
 setTimeout(function(){retryQueue(false);},900);
 
