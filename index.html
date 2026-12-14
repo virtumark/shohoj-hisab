@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <script>
-/* Theme: saved choice wins; first visit follows the device setting. */
+/* Theme: default is LIGHT for every new visitor; a saved choice
+   (user switched later) wins and stays as they left it. */
 (function(){var th=null;try{th=localStorage.getItem("psc_theme");}catch(e){}
- if(th!=="dark"&&th!=="light"){th=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}
+ if(th!=="dark"&&th!=="light")th="light";
  document.documentElement.setAttribute("data-theme",th);})();
 </script>
 <link rel="icon" href="data:,">
@@ -104,6 +105,27 @@ html[data-theme="dark"] .badge{background:#2a2560;color:#c7d2fe}
 .inwrap input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .inwrap.big{background:linear-gradient(135deg,rgba(79,70,229,.09),rgba(13,148,136,.09));border-color:var(--indigo)}
 .inwrap.big input{font-size:24px;padding:14px 0}
+.inwrap input::placeholder{color:var(--faint);font-size:14.5px;font-weight:500;opacity:1}
+.inwrap input:focus::placeholder{color:transparent}
+.tcard .inwrap{padding:0 11px}
+.tcard .inwrap input{font-size:17px;padding:11px 0;min-height:2.7rem}
+/* lock key for CPR / dollar rate / target ROAS */
+.lockbtn{flex:none;width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--muted);display:grid;place-items:center;padding:0;
+  transition:border-color .15s,color .15s,background .15s}
+.lockbtn svg{width:18px;height:18px;display:block}
+.lockbtn:hover{border-color:var(--indigo);color:var(--indigo)}
+.lockbtn:focus-visible{outline:3px solid rgba(79,70,229,.35);outline-offset:2px}
+.inwrap.locked{background:var(--card2);border-style:dashed}
+.inwrap.locked input{color:var(--muted);cursor:not-allowed}
+.inwrap.locked .lockbtn{background:var(--amberbg);border-color:var(--amber);color:var(--amber)}
+.inwrap.unlocked{border-color:var(--bright)}
+.inwrap.unlocked .lockbtn{background:var(--greenbg);border-color:var(--bright);color:var(--green)}
+.lockhint{font-weight:600}
+.lockhint.is-locked{color:var(--amber)}
+.lockhint.is-unlocked{color:var(--green)}
+@keyframes lockpulse{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.lockbtn.pulse{animation:lockpulse .45s ease}
 .hint{color:var(--faint);font-size:12.5px;margin-top:6px;line-height:1.5}
 .resetlink{background:none;border:0;color:var(--indigo);font-size:12.5px;font-weight:700;padding:2px 0;min-height:2rem;text-decoration:underline;text-underline-offset:3px}
 .check{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:14px;font-weight:600;cursor:pointer;padding:6px 0}
@@ -418,6 +440,30 @@ html[data-theme="dark"] .codeblock{background:#070d1a;border:1px solid var(--lin
 .dditem:hover{background:var(--input)}
 .dditem .chev{margin-left:auto;color:var(--faint)}
 .ddsub{margin:2px 0 4px 14px;border-left:2px solid var(--line);padding-left:6px}
+.dropdown{max-height:min(78vh,620px);overflow-y:auto;min-width:272px}
+.ddlabel{padding:10px 12px 4px;color:var(--faint);font-size:12px;font-weight:800;letter-spacing:.02em}
+.dditem.danger{color:var(--red)}
+.dditem .bizmeta{min-width:0;flex:1}
+.dditem .bizmeta .bn2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dditem .bizmeta .bs{color:var(--muted);font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dditem .curtick{margin-left:auto;color:var(--green);font-weight:800;flex:none}
+.bizlist{display:grid;gap:10px;margin-top:18px}
+.bizitem{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:1.5px solid var(--line);
+  background:var(--card2);color:var(--text);border-radius:16px;padding:14px;min-height:4.4rem}
+.bizitem:hover{border-color:var(--indigo)}
+.bizitem.on{border-color:var(--green);box-shadow:0 0 0 2px rgba(5,150,105,.18)}
+.bizitem .avatarimg,.bizitem .avatarinitial{width:48px;height:48px;font-size:19px}
+.bizitem .logothumb{width:48px;height:48px;border-radius:13px}
+.bizitem .bizmeta{min-width:0;flex:1}
+.bizitem .bn2{font-weight:800;font-size:16.5px;line-height:1.35;overflow-wrap:anywhere}
+.bizitem .bs{color:var(--muted);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.bizitem .go{flex:none;color:var(--indigo);font-weight:800;font-size:14px}
+.bizitem.on .go{color:var(--green)}
+.dangerzone{margin-top:22px;border:1.5px solid var(--red);border-radius:16px;padding:16px;background:var(--redbg)}
+.dangerzone h3{margin:0 0 4px;color:var(--red);font-size:16px}
+.dangerzone p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65}
+.dangerzone .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+body.psc-logged-out #bizNav{display:none!important}
 .feedbackcard{margin-top:18px}
 .stars{display:flex;gap:4px;margin-top:8px}
 .stars button{border:0;background:transparent;font-size:38px;line-height:1;padding:4px 2px;color:var(--line);min-width:44px;min-height:44px}
@@ -468,7 +514,7 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
 .smallbtn.approve:hover{border-color:var(--green);opacity:.92}
 .fbactions{display:flex;flex-wrap:wrap;gap:6px}
 .fbread{color:var(--faint);font-size:12.5px;margin-top:5px}
-@media(max-width:600px){.identitychip{max-width:200px}.dropdown{right:auto;left:0}.fbtoolbar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.identitychip{max-width:200px}.topbar{position:relative}.menwrap{position:static}.dropdown{left:0;right:0;min-width:0}.fbtoolbar{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -496,6 +542,10 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
           <button class="dditem" id="menuSettings" type="button" role="menuitem" aria-expanded="false"><span aria-hidden="true">⚙️</span><span data-i18n="menuSettings"></span><span class="chev" aria-hidden="true">▾</span></button>
           <div class="ddsub" id="menuSettingsSub" hidden>
             <button class="dditem" id="menuAccount" type="button" role="menuitem"><span aria-hidden="true">👤</span><span data-i18n="menuAccount"></span></button>
+            <div class="ddlabel" data-i18n="menuMyBusinesses"></div>
+            <div id="menuBizList"></div>
+            <button class="dditem" id="menuAddBusiness" type="button" role="menuitem"><span aria-hidden="true">➕</span><span data-i18n="menuAddBusiness"></span></button>
+            <button class="dditem danger" id="menuLogout" type="button" role="menuitem"><span aria-hidden="true">🚪</span><span data-i18n="menuLogout"></span></button>
           </div>
           <button class="dditem" id="menuFeedback" type="button" role="menuitem"><span aria-hidden="true">⭐</span><span data-i18n="menuFeedback"></span></button>
         </div>
@@ -573,21 +623,24 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
         <div class="grid2">
           <div class="field">
             <label for="inCpr"><span data-i18n="adCostOrder"></span><br><span class="en" data-i18n="cprSub"></span></label>
-            <div class="inwrap"><span class="pre">$</span><input id="inCpr" type="number" inputmode="decimal" min="0" step="any"></div>
+            <div class="inwrap locked" id="wrapCpr"><span class="pre">$</span><input id="inCpr" type="number" inputmode="decimal" min="0" step="any" readonly aria-readonly="true"><button class="lockbtn" id="lockCpr" type="button" data-lock="cpr" aria-pressed="true"></button></div>
             <div class="hint" id="cprHint"></div>
+            <div class="hint lockhint is-locked" id="cprLockHint"></div>
             <button class="resetlink" id="cprReset" type="button" hidden></button>
           </div>
           <div class="field">
             <label for="inRate"><span data-i18n="dollarRate"></span><br><span class="en" data-i18n="dollarRateSub"></span></label>
-            <div class="inwrap"><span class="pre">৳</span><input id="inRate" type="number" inputmode="decimal" min="0" step="any"></div>
+            <div class="inwrap locked" id="wrapRate"><span class="pre">৳</span><input id="inRate" type="number" inputmode="decimal" min="0" step="any" readonly aria-readonly="true"><button class="lockbtn" id="lockRate" type="button" data-lock="rate" aria-pressed="true"></button></div>
             <div class="hint" data-i18n="dollarRateHint"></div>
+            <div class="hint lockhint is-locked" id="rateLockHint"></div>
           </div>
         </div>
         <div class="grid2 onlyA">
           <div class="field">
             <label for="inRoas"><span data-i18n="targetRoas"></span><br><span class="en" data-i18n="targetRoasSub"></span></label>
-            <div class="inwrap"><input id="inRoas" type="number" inputmode="decimal" min="0" step="any"><span class="post">x</span></div>
+            <div class="inwrap locked" id="wrapRoas"><input id="inRoas" type="number" inputmode="decimal" min="0" step="any" readonly aria-readonly="true"><span class="post">x</span><button class="lockbtn" id="lockRoas" type="button" data-lock="roas" aria-pressed="true"></button></div>
             <div class="hint" id="roasHint"></div>
+            <div class="hint lockhint is-locked" id="roasLockHint"></div>
             <button class="resetlink" id="roasReset" type="button" hidden></button>
           </div>
         </div>
@@ -887,7 +940,8 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
           </div>
           <div class="field">
             <label for="obWhatsapp"><span data-i18n="fWhatsapp"></span> <span class="req">*</span></label>
-            <input class="textin" id="obWhatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+8801XXXXXXXXX">
+            <input class="textin" id="obWhatsapp" type="tel" autocomplete="tel" inputmode="numeric" maxlength="14" placeholder="01XXXXXXXXX">
+            <div class="hint" id="obWhatsappHint"></div>
             <div class="ferr" id="err-obWhatsapp" hidden></div>
           </div>
           <div class="field full">
@@ -971,6 +1025,14 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
           <button class="btn primary" id="obSubmit" type="submit"></button>
         </div>
       </form>
+      <div class="dangerzone" id="obDanger" hidden>
+        <h3 data-i18n="deleteBizTitle"></h3>
+        <p id="obDangerText"></p>
+        <div class="row">
+          <button class="btn smallbtn danger" id="obDeleteBiz" type="button"></button>
+          <button class="btn smallbtn" id="obDeleteCancel" type="button" hidden></button>
+        </div>
+      </div>
     </div>
     <div id="obSuccessView" hidden>
       <div class="successbox">
@@ -979,6 +1041,31 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
         <p id="obSuccessText"></p>
         <button class="btn primary" id="obSuccessBtn" type="button"></button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ WELCOME / BUSINESS SWITCHER ============ -->
+<div class="modalwrap" id="bizListWrap" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bizListTitle">
+    <div class="modalhead">
+      <div>
+        <h2 id="bizListTitle"></h2>
+        <div class="cardsub" id="bizListSub"></div>
+      </div>
+      <div class="modaltools">
+        <button class="btn themebtn" type="button" data-theme-btn aria-label="Theme"></button>
+        <div class="langtoggle" role="group" aria-label="Language">
+          <button type="button" data-lang-btn="bn">বাংলা</button>
+          <button type="button" data-lang-btn="en">English</button>
+        </div>
+        <button class="iconbtn" id="bizListClose" type="button" aria-label="Close" hidden>✕</button>
+      </div>
+    </div>
+    <div class="bizlist" id="bizListItems"></div>
+    <div class="formactions">
+      <button class="btn primary" id="bizListAdd" type="button"></button>
+      <button class="btn" id="bizListLogout" type="button" hidden></button>
     </div>
   </div>
 </div>
@@ -1148,7 +1235,7 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
         </div>
         <div class="field">
           <label for="dWhatsapp"><span data-i18n="fWhatsapp"></span> <span class="req">*</span></label>
-          <input class="textin" id="dWhatsapp" type="tel">
+          <input class="textin" id="dWhatsapp" type="tel" inputmode="numeric" maxlength="14" placeholder="01XXXXXXXXX">
         </div>
         <div class="field full">
           <label for="dBusiness"><span data-i18n="fBusinessName"></span> <span class="req">*</span></label>
@@ -1417,8 +1504,11 @@ function clean(v, max) {
 function normalizeEmail(v) { return clean(v, 200).toLowerCase(); }
 function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
 function isPhone(v) {
+  // Exactly 11 digits starting with 01; +880/880 prefix normalised.
   var digits = String(v || "").replace(/\D/g, "");
-  return digits.length >= 7 && digits.length <= 15;
+  if (digits.indexOf("00880") === 0) digits = "0" + digits.slice(5);
+  else if (digits.indexOf("880") === 0 && digits.length === 13) digits = "0" + digits.slice(3);
+  return /^01\d{9}$/.test(digits);
 }
 function hashText(text) {
   var bytes = Utilities.computeDigest(
@@ -1871,7 +1961,7 @@ function handleRemoveAdmin(auth, rawEmail) {
 var CONFIG={
   APPS_SCRIPT_URL:"https://script.google.com/macros/s/AKfycbwDC05lefHGbmuy14bzEb7D9LlCaKaXip4JijDGCN7aPs3Z51vXONncdPnfKfJlrgTbUQ/exec"
 };
-var LS={theme:"psc_theme",profile:"psc_profile",queue:"psc_queue",endpoint:"psc_endpoint"};
+var LS={theme:"psc_theme",lang:"psc_lang",profile:"psc_profile",businesses:"psc_businesses_v1",calc:"psc_calc_settings_v1",queue:"psc_queue",endpoint:"psc_endpoint"};
 var SS={admin:"psc_admin_session"};
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
@@ -1895,7 +1985,38 @@ var DEFAULTS={product:500,profit:100,cpr:2.65,rate:133,roas:2.5,cancel:10,ret:20
  delivery:0,free:false,cod:1,pack:20,other:0,customProfit:"",target:300,
  period:"15",days:15,round:"nine",myPrice:1139};
 var S=Object.assign({},DEFAULTS);
-var cprManual=false, roasManual=false, lang="bn", mode="a";
+/* Language: default BANGLA for every new visitor; a saved choice stays. */
+var cprManual=false, roasManual=false, lang=(lsGet(LS.lang)==="en"?"en":"bn"), mode="a";
+/* CPR / dollar rate / target ROAS are LOCKED on every fresh load.
+   Clicking a field's lock key unlocks only that field for editing;
+   clicking again re-locks it. While locked the value is read-only
+   (still shown and used; CPR/ROAS still follow the chart). */
+var fieldLocks={cpr:true,rate:true,roas:true};
+/* Calculator settings: pricing defaults are unchanged for new visitors;
+   whatever a user sets stays saved on this device across visits. */
+(function(){
+  try{
+    var saved=JSON.parse(lsGet(LS.calc)||"null");
+    if(!saved||typeof saved!=="object")return;
+    var nums=["product","profit","cpr","rate","roas","cancel","ret","delivery","cod","pack","other","target","days","myPrice"];
+    if(saved.S&&typeof saved.S==="object"){
+      nums.forEach(function(k){var v=parseFloat(saved.S[k]);if(isFinite(v))S[k]=v;});
+      if(typeof saved.S.free==="boolean")S.free=saved.S.free;
+      if(typeof saved.S.customProfit==="string"&&/^[0-9]*\.?[0-9]*$/.test(saved.S.customProfit))S.customProfit=saved.S.customProfit;
+      if(["nine","tens","whole"].indexOf(saved.S.round)>-1)S.round=saved.S.round;
+      if(["15","30","custom"].indexOf(saved.S.period)>-1)S.period=saved.S.period;
+    }
+    if(saved.mode==="a"||saved.mode==="b")mode=saved.mode;
+    cprManual=!!saved.cprManual; roasManual=!!saved.roasManual;
+  }catch(e){}
+})();
+var _calcSavedStr="";
+function saveCalcSettings(){
+  try{
+    var str=JSON.stringify({S:S,mode:mode,cprManual:cprManual,roasManual:roasManual});
+    if(str!==_calcSavedStr){_calcSavedStr=str;lsSet(LS.calc,str);}
+  }catch(e){}
+}
 
 var T={
 bn:{title:"প্রফিট ও সেলিং প্রাইস ক্যালকুলেটর",subtitle:"দাম ঠিক করুন, লাভ বুঝুন — সহজ হিসাব",
@@ -1909,10 +2030,12 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
  productProfit:"পণ্য ও লাভ",productProfitSub:"পণ্য কিনতে কত খরচ, আর প্রতি সফল ডেলিভারিতে কত লাভ চান।",
  productCost:"পণ্যের খরচ (বাইং প্রাইস)",productCostSub:"Product Cost",productCostShort:"পণ্যের খরচ",
  desiredProfit:"কাঙ্ক্ষিত নেট লাভ",desiredProfitSub:"প্রতি সফল ডেলিভারিতে",
- advertising:"বিজ্ঞাপন",advertisingSub:"CPR আর ডলার রেট — দুটোই নিজে বদলাতে পারবেন।",
- adCostOrder:"বিজ্ঞাপন খরচ / অর্ডার (CPR)",adCostOrderSub:"Ad Cost / Order",cprSub:"CPR · চার্ট অনুযায়ী, এডিট করা যাবে",
+ advertising:"বিজ্ঞাপন",advertisingSub:"CPR, ডলার রেট আর টার্গেট ROAS লক করা থাকে — বদলাতে লক আইকনে ক্লিক করে আনলক করুন।",
+ adCostOrder:"বিজ্ঞাপন খরচ / অর্ডার (CPR)",adCostOrderSub:"Ad Cost / Order",cprSub:"CPR · চার্ট অনুযায়ী",
  dollarRate:"ডলার রেট",dollarRateSub:"USD → BDT",dollarRateHint:"ডলার রেট বদলালে অ্যাড খরচও বদলাবে।",
- targetRoas:"টার্গেট ROAS",targetRoasSub:"চার্ট অনুযায়ী, এডিট করা যাবে",
+ targetRoas:"টার্গেট ROAS",targetRoasSub:"চার্ট অনুযায়ী",
+ lockLocked:"🔒 লক করা আছে — বদলাতে লক আইকনে ক্লিক করুন",lockUnlocked:"🔓 আনলক করা আছে — এখন বদলাতে পারবেন। আবার লক করতে লক আইকনে ক্লিক করুন",
+ lockAriaUnlock:function(n){return n+" — আনলক করে এডিট করুন";},lockAriaLock:function(n){return n+" — আবার লক করুন";},lockToast:"লক করা আছে — বদলাতে লক আইকনে ক্লিক করুন",
  cancelReturn:"ক্যানসেল ও রিটার্ন",cancelReturnSub:"100টি অর্ডারের মধ্যে কয়টি ক্যানসেল আর কয়টি রিটার্ন হয়।",
  cancelRate:"ক্যানসেল রেট",cancelRateSub:"Cancellation Rate",
  returnRate:"রিটার্ন রেট",returnRateSub:"Return Rate",
@@ -1940,7 +2063,7 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
  successRate:"সফল ডেলিভারি রেট",successRateSub:"Successful Delivery Rate",
  netPerSuccess:"প্রতি সফল ডেলিভারিতে নেট লাভ",netPerSuccessSub:"সব খরচ বাদ দিয়ে হাতে থাকে",
  margin:"প্রফিট মার্জিন",marginSub:"Profit Margin %",marginD:"সেলিং প্রাইসের তুলনায় নেট লাভ",
- chartTitle:"বাইং প্রাইস অনুযায়ী CPR চার্ট",chartNote:"পণ্যের দাম বসালেই ক্যালকুলেটর এই চার্ট থেকে CPR আর ROAS নেয়। রেঞ্জের উপরের সীমা ওই রেঞ্জেই ধরা হয় (যেমন ৳৫০ = ০–৫০)। ২০০০ টাকার বেশি সব পণ্য শেষ সারি। নিজে CPR/ROAS বদলালে আপনার মানই থাকবে — চাইলে চার্টে ফিরিয়ে দেওয়া যাবে।",
+ chartTitle:"বাইং প্রাইস অনুযায়ী CPR চার্ট",chartNote:"পণ্যের দাম বসালেই ক্যালকুলেটর এই চার্ট থেকে CPR আর ROAS নেয়। রেঞ্জের উপরের সীমা ওই রেঞ্জেই ধরা হয় (যেমন ৳৫০ = ০–৫০)। ২০০০ টাকার বেশি সব পণ্য শেষ সারি। লক খুলে নিজে CPR/ROAS বদলালে আপনার মানই থাকবে — চাইলে চার্টে ফিরিয়ে দেওয়া যাবে।",
  youHere:"আপনার পণ্য এখানে",
  targetCalcTitle:"টার্গেট অর্ডার ও অ্যাড বাজেট",targetCalcSub:"কয়টি সফল ডেলিভারি চান বলুন — কয়টি অর্ডার আর কত বাজেট লাগবে বের করে দেবে।",
  targetDeliveries:"টার্গেট সফল ডেলিভারি",targetDeliveriesSub:"Target Successful Deliveries",pcs:"টি",
@@ -2046,7 +2169,8 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
  obSubmitNew:"সাবমিট করে ক্যালকুলেটর শুরু করুন",obSubmitEdit:"আপডেট সাবমিট করুন",
  obSending:"পাঠানো হচ্ছে…",
  obQueueNote:"নোট: সেটআপ সম্পূর্ণ না হওয়া পর্যন্ত আপনার তথ্য এই ডিভাইসেই সংরক্ষিত থাকবে এবং সেটআপ হলেই স্বয়ংক্রিয়ভাবে পাঠিয়ে দেওয়া হবে।",
- errName:"পুরো নাম লিখুন।",errPhone:"সঠিক হোয়াটসঅ্যাপ / ফোন নম্বর লিখুন (দেশের কোডসহ হলে ভালো)।",
+ errName:"পুরো নাম লিখুন।",errPhone:"সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।",
+ phoneHint:function(n,ok){return ok?"✓ সঠিক ১১ ডিজিটের নম্বর ("+n+"/11)":"১১ ডিজিটের মোবাইল নম্বর দিন, 01 দিয়ে শুরু ("+n+"/11)";},
  errBusiness:"বিজনেস / পেজ / শপের নাম লিখুন।",errEmail:"ইমেইল ঠিকানাটি সঠিক নয়।",
  errDomain:"ডোমেইনটি সঠিক মনে হচ্ছে না (যেমন: yourshop.com)।",
  errCountry:"তালিকা থেকে একটি দেশ সিলেক্ট করুন।",
@@ -2126,6 +2250,21 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
  accountTitle:"অ্যাকাউন্ট সেটিংস",
  accountSub:"আপনার বিজনেস প্রোফাইল সাজান — তথ্য এডিট করুন, বিজনেসের লোগো আর নিজের ছবি যোগ করুন। সেভ করলে আপডেট হয়ে যাবে।",
  accountSave:"সেভ করুন",
+ menuMyBusinesses:"আমার বিজনেসসমূহ",menuAddBusiness:"নতুন বিজনেস যোগ করুন",menuLogout:"লগ আউট",
+ welcomeTitle:"আবার স্বাগতম!",welcomeSub:"কোন বিজনেসে ঢুকবেন, সেটাতে ট্যাপ করুন। পাসওয়ার্ড লাগবে না — এই ডিভাইসেই আপনার বিজনেসগুলো সেভ আছে।",
+ switchTitle:"বিজনেস বদলান",switchSub:"যে বিজনেসের হিসাব দেখতে চান, সেটাতে ট্যাপ করুন। প্রতিটা বিজনেসের হিসাব আলাদা আলাদা থাকবে। যত খুশি বিজনেস যোগ করা যাবে — কোনো সীমা নেই।",
+ currentBiz:"এখন এই বিজনেসে আছেন ✓",enterBiz:"ঢুকুন →",switchBizGo:"বদলান →",
+ addBizTitle:"নতুন বিজনেস যোগ করুন",addBizSub:"আরেকটা বিজনেসের তথ্য দিন — এর হিসাব সম্পূর্ণ আলাদা থাকবে। যত খুশি বিজনেস যোগ করা যাবে, কোনো সীমা নেই।",
+ addBizSubmit:"বিজনেস যোগ করুন",
+ switchedToast:function(n){return "এখন \""+n+"\" বিজনেসে আছেন ✓";},
+ welcomeBackToast:function(n){return "স্বাগতম! \""+n+"\" বিজনেসে ঢুকেছেন ✓";},
+ logoutToast:"লগ আউট হয়েছে। আবার ঢুকতে বিজনেসে ট্যাপ করুন।",
+ deleteBizTitle:"এই বিজনেস মুছে ফেলুন",
+ deleteBizText:function(n){return "\""+n+"\" বিজনেস আর এর সব হিসাব (এন্ট্রি, পণ্য, রিপোর্ট) এই ডিভাইস থেকে স্থায়ীভাবে মুছে যাবে। ফেরত আনা যাবে না।";},
+ deleteBizBtn:"🗑️ এই বিজনেস মুছুন",
+ deleteBizConfirm:function(n){return "সত্যিই \""+n+"\" মুছে ফেলবেন? হ্যাঁ হলে আবার চাপুন।";},
+ deleteBizYes:"হ্যাঁ, স্থায়ীভাবে মুছুন",cancelBtn:"না, থাক",
+ deletedToast:function(n){return "\""+n+"\" বিজনেস মুছে গেছে।";},
  fBusinessLogo:"বিজনেসের লোগো",fPersonalPhoto:"আপনার ছবি",
  imgChoose:"ছবি বেছে নিন",imgRemove:"বাদ দিন",
  imgHint:"ছবি অটোমেটিক ছোট করে সেভ হবে (সর্বোচ্চ 256px)।",
@@ -2174,10 +2313,12 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
  productProfit:"Product & Profit",productProfitSub:"What the product costs you, and the profit you want per successful delivery.",
  productCost:"Product Cost (Buying Price)",productCostSub:"পণ্যের খরচ",productCostShort:"Product Cost",
  desiredProfit:"Desired Net Profit",desiredProfitSub:"Per successful delivery",
- advertising:"Advertising",advertisingSub:"CPR and dollar rate — both fully editable.",
- adCostOrder:"Ad Cost / Order (CPR)",adCostOrderSub:"Ad Cost / Order",cprSub:"CPR · from chart, editable",
+ advertising:"Advertising",advertisingSub:"CPR, dollar rate and target ROAS stay locked — click the lock icon to unlock and edit.",
+ adCostOrder:"Ad Cost / Order (CPR)",adCostOrderSub:"Ad Cost / Order",cprSub:"CPR · from chart",
  dollarRate:"Dollar Rate",dollarRateSub:"USD → BDT",dollarRateHint:"Ad cost follows the dollar rate.",
- targetRoas:"Target ROAS",targetRoasSub:"From chart, editable",
+ targetRoas:"Target ROAS",targetRoasSub:"From chart",
+ lockLocked:"🔒 Locked — click the lock icon to edit",lockUnlocked:"🔓 Unlocked — you can edit now. Click the lock icon to lock again",
+ lockAriaUnlock:function(n){return n+" — unlock to edit";},lockAriaLock:function(n){return n+" — lock again";},lockToast:"Locked — click the lock icon to edit",
  cancelReturn:"Cancellation & Return",cancelReturnSub:"Out of 100 orders, how many cancel and how many return.",
  cancelRate:"Cancellation Rate",cancelRateSub:"ক্যানসেল রেট",
  returnRate:"Return Rate",returnRateSub:"রিটার্ন রেট",
@@ -2205,7 +2346,7 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
  successRate:"Successful Delivery Rate",successRateSub:"সফল ডেলিভারি রেট",
  netPerSuccess:"Net Profit per Successful Delivery",netPerSuccessSub:"What stays in hand after all costs",
  margin:"Profit Margin",marginSub:"Profit Margin %",marginD:"Net profit as a share of the selling price",
- chartTitle:"CPR Chart by Buying Price",chartNote:"Enter a buying price and the calculator takes CPR and ROAS from this chart. A range's upper limit belongs to that range (e.g. ৳50 = 0–50). Everything over 2000 uses the last row. If you edit CPR/ROAS yourself, your value stays — reset it to the chart anytime.",
+ chartTitle:"CPR Chart by Buying Price",chartNote:"Enter a buying price and the calculator takes CPR and ROAS from this chart. A range's upper limit belongs to that range (e.g. ৳50 = 0–50). Everything over 2000 uses the last row. If you unlock and edit CPR/ROAS yourself, your value stays — reset it to the chart anytime.",
  youHere:"Your product is here",
  targetCalcTitle:"Target Orders & Ad Budget",targetCalcSub:"Say how many successful deliveries you want — it works out the orders and budget needed.",
  targetDeliveries:"Target Successful Deliveries",targetDeliveriesSub:"টার্গেট সফল ডেলিভারি",pcs:"pcs",
@@ -2310,7 +2451,8 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
  obSubmitNew:"Submit & start calculator",obSubmitEdit:"Submit update",
  obSending:"Sending…",
  obQueueNote:"Note: until setup is complete, your information stays saved on this device and will be sent automatically once setup is done.",
- errName:"Please enter your full name.",errPhone:"Please enter a valid WhatsApp / phone number (with country code if possible).",
+ errName:"Please enter your full name.",errPhone:"Please enter a correct 11-digit mobile number (starting with 01).",
+ phoneHint:function(n,ok){return ok?"✓ Valid 11-digit number ("+n+"/11)":"Enter an 11-digit mobile number starting with 01 ("+n+"/11)";},
  errBusiness:"Please enter your business / page / shop name.",errEmail:"That email address is not valid.",
  errDomain:"That domain doesn't look right (e.g. yourshop.com).",
  errCountry:"Please select a country from the list.",
@@ -2390,6 +2532,21 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
  accountTitle:"Account Settings",
  accountSub:"Build your business profile — edit your information, add your business logo and your own photo. Saving updates it everywhere.",
  accountSave:"Save",
+ menuMyBusinesses:"My businesses",menuAddBusiness:"Add a new business",menuLogout:"Log out",
+ welcomeTitle:"Welcome back!",welcomeSub:"Tap the business you want to enter. No password needed — your businesses are saved on this device.",
+ switchTitle:"Switch business",switchSub:"Tap the business whose hisab you want to see. Each business keeps its own separate hisab. Add as many businesses as you like — there is no limit.",
+ currentBiz:"You are in this business ✓",enterBiz:"Enter →",switchBizGo:"Switch →",
+ addBizTitle:"Add a new business",addBizSub:"Enter the details of another business — its hisab will stay completely separate. Add as many businesses as you like, there is no limit.",
+ addBizSubmit:"Add business",
+ switchedToast:function(n){return "You are now in \""+n+"\" ✓";},
+ welcomeBackToast:function(n){return "Welcome! You entered \""+n+"\" ✓";},
+ logoutToast:"Logged out. Tap a business to enter again.",
+ deleteBizTitle:"Delete this business",
+ deleteBizText:function(n){return "\""+n+"\" and all of its hisab (entries, products, reports) will be permanently deleted from this device. This cannot be undone.";},
+ deleteBizBtn:"🗑️ Delete this business",
+ deleteBizConfirm:function(n){return "Really delete \""+n+"\"? Press again to confirm.";},
+ deleteBizYes:"Yes, delete permanently",cancelBtn:"No, keep it",
+ deletedToast:function(n){return "\""+n+"\" has been deleted.";},
  fBusinessLogo:"Business logo",fPersonalPhoto:"Your photo",
  imgChoose:"Choose image",imgRemove:"Remove",
  imgHint:"Images are automatically resized before saving (max 256px).",
@@ -2533,6 +2690,7 @@ function partsFor(L,c,price,net){
 }
 
 function render(){
+  saveCalcSettings();
   var L=t();
   document.documentElement.lang=lang;
   document.body.setAttribute("data-mode",mode);
@@ -2567,8 +2725,9 @@ function render(){
   setText("productHint",L.productHint(rl,m2(c.row.cpr)));
   setText("cprHint",(cprManual?L.manualNote+" · ":"")+L.cprHint(mTrim(c.ad)));
   setText("roasHint",(roasManual?L.manualNote+" · ":"")+L.roasHint(rl));
-  $("cprReset").hidden=!cprManual; setText("cprReset","↺ "+L.resetToChart+" ($"+m2(c.row.cpr)+")");
-  $("roasReset").hidden=!roasManual; setText("roasReset","↺ "+L.resetToChart+" ("+xTrim(c.row.roas)+"x)");
+  $("cprReset").hidden=!cprManual||fieldLocks.cpr; setText("cprReset","↺ "+L.resetToChart+" ($"+m2(c.row.cpr)+")");
+  $("roasReset").hidden=!roasManual||fieldLocks.roas; setText("roasReset","↺ "+L.resetToChart+" ("+xTrim(c.row.roas)+"x)");
+  applyLocks(L);
   setText("successBadge",L.successBadge(mTrim(c.success)));
 
   if(mode==="a")renderA(L,c,rl); else renderB(L,calcB());
@@ -2593,7 +2752,7 @@ function renderA(L,c,rl){
 
   var cards=[100,200,300].map(function(p){
     var r=priceForProfit(c,p);
-    return '<div class="tcard"><div class="tk">'+L.forProfit(m0(p))+'</div>'+
+    return '<div class="tcard preset"><div class="tk">'+L.forProfit(m0(p))+'</div>'+
       '<div class="tv num">৳'+(isFinite(r.price)?m0(r.price):"—")+'</div>'+
       '<div class="td">'+L.sellAt+'<br>'+L.minimum+' <b>৳'+(isFinite(r.min)?m2(r.min):"—")+'</b><br>'+
       L.actualAfterRound+' <b>৳'+(isFinite(r.actual)?m2(r.actual):"—")+'</b><br>ROAS <b>'+(isFinite(r.roas)?xTrim(r.roas)+"x":"—")+'</b></div></div>';
@@ -2607,12 +2766,35 @@ function renderA(L,c,rl){
   }else{
     customHtml='<div class="td" style="margin-top:8px">'+L.customHint+'</div>';
   }
-  cards+='<div class="tcard"><div class="tk">'+L.customProfit+'</div>'+
-    '<div class="inwrap" style="margin-top:10px"><span class="pre">৳</span>'+
-    '<input id="inCustom" type="number" inputmode="decimal" step="any" placeholder="'+L.customPlaceholder+'" value="'+S.customProfit+'"></div>'+
-    customHtml+'</div>';
-  $("tcards").innerHTML=cards;
-  $("inCustom").addEventListener("input",function(e){S.customProfit=e.target.value;renderKeepFocus();});
+  /* The custom-profit input is built ONCE and then kept in the DOM:
+     rebuilding it on every keystroke (the old behaviour) dropped the
+     cursor / mobile keyboard and made the typed amount sit wrongly
+     over the placeholder. Only the preset cards and the result line
+     under the input are refreshed while typing. */
+  var existingCustom=$("inCustom");
+  if(existingCustom){
+    var oldPresets=$("tcards").querySelectorAll(".tcard.preset");
+    oldPresets.forEach(function(el){el.remove();});
+    $("customCard").insertAdjacentHTML("beforebegin",cards);
+    setText("customLabel",L.customProfit);
+    existingCustom.setAttribute("placeholder",L.customPlaceholder);
+    if(document.activeElement!==existingCustom)existingCustom.value=S.customProfit;
+    $("customResult").innerHTML=customHtml;
+  }else{
+    cards+='<div class="tcard" id="customCard"><div class="tk" id="customLabel">'+L.customProfit+'</div>'+
+      '<div class="inwrap" style="margin-top:10px"><span class="pre">৳</span>'+
+      '<input id="inCustom" type="text" inputmode="decimal" autocomplete="off" aria-label="'+L.customProfit+'" placeholder="'+L.customPlaceholder+'" value="'+S.customProfit+'"></div>'+
+      '<div id="customResult">'+customHtml+'</div></div>';
+    $("tcards").innerHTML=cards;
+    $("inCustom").addEventListener("input",function(e){
+      var v=normalizeDigits(e.target.value).replace(/[^0-9.]/g,"");
+      var dot=v.indexOf(".");
+      if(dot>-1)v=v.slice(0,dot+1)+v.slice(dot+1).replace(/\./g,"");
+      if(v!==e.target.value)e.target.value=v;
+      S.customProfit=v;
+      render();
+    });
+  }
   setText("tcardsNote",L.tcardsNote(mTrim(c.total),mTrim(S.cancel),mTrim(S.ret),mTrim(S.cod),L.roundName[S.round]));
 
   var bd=breakdownHtml(L,c.suggested,partsFor(L,c,c.suggested,c.net));
@@ -2787,8 +2969,59 @@ function syncInputs(){
   $("inTarget").value=S.target; $("inDays").value=S.days;
   $("inMyPrice").value=S.myPrice;
 }
+var LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+var UNLOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/></svg>';
+var LOCK_FIELDS={cpr:{input:"inCpr",wrap:"wrapCpr",btn:"lockCpr",hint:"cprLockHint",label:"adCostOrder"},
+  rate:{input:"inRate",wrap:"wrapRate",btn:"lockRate",hint:"rateLockHint",label:"dollarRate"},
+  roas:{input:"inRoas",wrap:"wrapRoas",btn:"lockRoas",hint:"roasLockHint",label:"targetRoas"}};
+function applyLocks(L){
+  L=L||t();
+  Object.keys(LOCK_FIELDS).forEach(function(key){
+    var f=LOCK_FIELDS[key], locked=!!fieldLocks[key];
+    var input=$(f.input), wrap=$(f.wrap), btn=$(f.btn), hint=$(f.hint);
+    if(!input||!wrap||!btn)return;
+    input.readOnly=locked;
+    input.setAttribute("aria-readonly",locked?"true":"false");
+    wrap.classList.toggle("locked",locked);
+    wrap.classList.toggle("unlocked",!locked);
+    btn.innerHTML=locked?LOCK_SVG:UNLOCK_SVG;
+    btn.setAttribute("aria-pressed",locked?"true":"false");
+    var aria=locked?L.lockAriaUnlock(L[f.label]):L.lockAriaLock(L[f.label]);
+    btn.setAttribute("aria-label",aria);
+    btn.title=aria;
+    if(hint){
+      hint.textContent=locked?L.lockLocked:L.lockUnlocked;
+      hint.classList.toggle("is-locked",locked);
+      hint.classList.toggle("is-unlocked",!locked);
+    }
+  });
+}
+document.querySelectorAll("[data-lock]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var key=btn.getAttribute("data-lock");
+    fieldLocks[key]=!fieldLocks[key];
+    render();
+    if(!fieldLocks[key]){
+      var input=$(LOCK_FIELDS[key].input);
+      if(input){input.focus();try{input.select();}catch(e){}}
+    }
+  });
+});
+Object.keys(LOCK_FIELDS).forEach(function(key){
+  var input=$(LOCK_FIELDS[key].input);
+  if(!input)return;
+  input.addEventListener("click",function(){
+    if(!fieldLocks[key])return;
+    var btn=$(LOCK_FIELDS[key].btn);
+    if(btn){btn.classList.remove("pulse");void btn.offsetWidth;btn.classList.add("pulse");}
+    toast(t().lockToast);
+  });
+});
 function bind(id,key,after){
-  $(id).addEventListener("input",function(e){S[key]=num(e.target.value);if(after)after();render();});
+  $(id).addEventListener("input",function(e){
+    if(fieldLocks[key])return; /* locked: cannot edit */
+    S[key]=num(e.target.value);if(after)after();render();
+  });
 }
 bind("inProduct","product",function(){
   var row=chartRow(S.product);
@@ -2810,9 +3043,11 @@ $("inFree").addEventListener("change",function(e){
   render();
 });
 $("cprReset").addEventListener("click",function(){
+  if(fieldLocks.cpr)return;
   cprManual=false;S.cpr=chartRow(S.product).cpr;$("inCpr").value=S.cpr;render();
 });
 $("roasReset").addEventListener("click",function(){
+  if(fieldLocks.roas)return;
   roasManual=false;S.roas=chartRow(S.product).roas;$("inRoas").value=S.roas;render();
 });
 document.querySelectorAll("[data-round]").forEach(function(b){
@@ -2823,10 +3058,12 @@ document.querySelectorAll("[data-days]").forEach(function(b){
 });
 $("modeA").addEventListener("click",function(){mode="a";render();});
 $("modeB").addEventListener("click",function(){mode="b";render();});
-$("langBn").addEventListener("click",function(){lang="bn";render();});
-$("langEn").addEventListener("click",function(){lang="en";render();});
+function setLang(l){lang=(l==="en"?"en":"bn");lsSet(LS.lang,lang);render();}
+$("langBn").addEventListener("click",function(){setLang("bn");});
+$("langEn").addEventListener("click",function(){setLang("en");});
 $("resetBtn").addEventListener("click",function(){
   S=Object.assign({},DEFAULTS);cprManual=false;roasManual=false;
+  fieldLocks={cpr:true,rate:true,roas:true};
   syncInputs();render();toast(t().resetToast);
 });
 function toast(msg){
@@ -2929,7 +3166,7 @@ document.querySelectorAll("[data-theme-btn]").forEach(function(b){
   b.addEventListener("click",function(){setTheme(currentTheme()==="dark"?"light":"dark",true);});
 });
 document.querySelectorAll("[data-lang-btn]").forEach(function(b){
-  b.addEventListener("click",function(){lang=b.getAttribute("data-lang-btn");render();});
+  b.addEventListener("click",function(){setLang(b.getAttribute("data-lang-btn"));});
 });
 
 /* ================= categories ================= */
@@ -3147,11 +3384,149 @@ function initCountryCombo(){
 }
 
 /* ================= profile, queue & backend API ================= */
-function loadProfile(){
-  try{var p=JSON.parse(lsGet(LS.profile)||"null");return p&&typeof p==="object"?p:null;}
-  catch(e){return null;}
+/* Multiple businesses on this device — NO limit on how many.
+   Store: {activeId, loggedInId, businesses:[profile,...]}.
+   loggedInId stays set across browser close/reopen until the user
+   explicitly logs out. Each business has its own profile here and
+   its own hisab data (handled by the hisab section below, keyed by
+   business id). Migration: an existing single profile (psc_profile)
+   becomes the first business automatically; nothing is lost. */
+var bizStoreCache=null;
+function loadBizStore(){
+  if(bizStoreCache)return bizStoreCache;
+  var store=null;
+  try{store=JSON.parse(lsGet(LS.businesses)||"null");}catch(e){store=null;}
+  if(!store||typeof store!=="object"||!Array.isArray(store.businesses)){
+    store={activeId:null,loggedInId:null,businesses:[]};
+    try{
+      var old=JSON.parse(lsGet(LS.profile)||"null");
+      if(old&&typeof old==="object"&&(old.businessName||old.fullName)){
+        if(!old.id)old.id="biz-"+Date.now().toString(36);
+        store.businesses=[old];store.activeId=old.id;store.loggedInId=old.id;
+      }
+    }catch(e){}
+    bizStoreCache=store;saveBizStore(store);
+    return store;
+  }
+  store.businesses=store.businesses.filter(function(b){return b&&typeof b==="object"&&b.id;});
+  var ids=store.businesses.map(function(b){return b.id;});
+  if(ids.indexOf(store.activeId)<0)store.activeId=ids[0]||null;
+  if(ids.indexOf(store.loggedInId)<0)store.loggedInId=null;
+  bizStoreCache=store;
+  document.body.classList.toggle("psc-logged-out",!store.loggedInId&&store.businesses.length>0);
+  return store;
 }
-function saveProfile(p){lsSet(LS.profile,JSON.stringify(p));}
+function saveBizStore(store){
+  bizStoreCache=store;
+  lsSet(LS.businesses,JSON.stringify(store));
+  /* keep psc_profile as a mirror of the logged-in business */
+  var prof=null;
+  if(store.loggedInId){
+    for(var i=0;i<store.businesses.length;i++)
+      if(store.businesses[i].id===store.loggedInId)prof=store.businesses[i];
+  }
+  if(prof)lsSet(LS.profile,JSON.stringify(prof));else lsDel(LS.profile);
+  document.body.classList.toggle("psc-logged-out",!store.loggedInId&&store.businesses.length>0);
+}
+function loadProfile(){
+  var store=loadBizStore();
+  if(!store.loggedInId)return null;
+  for(var i=0;i<store.businesses.length;i++)
+    if(store.businesses[i].id===store.loggedInId)return store.businesses[i];
+  return null;
+}
+function saveProfile(p){
+  var store=loadBizStore(),found=false;
+  store.businesses=store.businesses.map(function(b){
+    if(b.id===p.id){found=true;return p;}return b;});
+  if(!found)store.businesses.push(p);
+  store.activeId=p.id;store.loggedInId=p.id;
+  saveBizStore(store);
+}
+function notifyBusinessChanged(detail){
+  try{document.dispatchEvent(new CustomEvent("psc-business-changed",{detail:detail||{}}));}
+  catch(e){}
+}
+function enterBusiness(id,isLogin){
+  var store=loadBizStore(),prof=null;
+  store.businesses.forEach(function(b){if(b.id===id)prof=b;});
+  if(!prof)return;
+  store.activeId=id;store.loggedInId=id;saveBizStore(store);
+  $("bizListWrap").hidden=true;
+  if(!isAdminRoute()){$("adminView").hidden=true;$("calculatorWrap").hidden=false;}
+  updateOnboardingLabels();updateQueueNotice();
+  notifyBusinessChanged({id:id,loggedIn:true});
+  toast(isLogin?t().welcomeBackToast(prof.businessName||prof.fullName||"")
+               :t().switchedToast(prof.businessName||prof.fullName||""));
+  window.scrollTo(0,0);
+}
+function logoutBusiness(){
+  var store=loadBizStore();
+  store.loggedInId=null;saveBizStore(store);
+  closeMenu();
+  notifyBusinessChanged({id:null,loggedIn:false});
+  updateOnboardingLabels();
+  openBizList();
+  toast(t().logoutToast);
+}
+function bizAvatarHtml(prof){
+  var photo=safeImgSrc(prof.personalPhoto),logo=safeImgSrc(prof.businessLogo);
+  var initial=escapeHtml(((prof.businessName||prof.fullName||"?").trim().charAt(0)||"?").toUpperCase());
+  return (logo?'<img class="logothumb" alt="" src="'+logo+'">'
+    :(photo?'<img class="avatarimg" alt="" src="'+photo+'">'
+      :'<span class="avatarinitial" aria-hidden="true">'+initial+'</span>'));
+}
+var _bizListSig="";
+function renderBizLists(){
+  var L=t(),store=loadBizStore(),cur=loadProfile();
+  var sig=lang+"|"+(cur?cur.id:"")+"|"+store.businesses.map(function(b){
+    return [b.id,b.businessName,b.fullName,b.whatsapp,
+      (b.businessLogo||"").length,(b.personalPhoto||"").length].join("~");
+  }).join("|");
+  if(sig===_bizListSig&&$("menuBizList").innerHTML)return;
+  _bizListSig=sig;
+  var menuBox=$("menuBizList"),listBox=$("bizListItems");
+  if(menuBox){
+    menuBox.innerHTML=store.businesses.map(function(b){
+      var on=cur&&b.id===cur.id;
+      return '<button class="dditem" type="button" role="menuitem" data-biz-id="'+escapeHtml(b.id)+'">'+
+        bizAvatarHtml(b)+
+        '<span class="bizmeta"><span class="bn2">'+escapeHtml(b.businessName||b.fullName||"")+'</span>'+
+        '<span class="bs" style="display:block">'+escapeHtml(b.fullName||"")+'</span></span>'+
+        (on?'<span class="curtick" aria-label="'+escapeHtml(L.currentBiz)+'">✓</span>':"")+'</button>';
+    }).join("");
+  }
+  if(listBox){
+    listBox.innerHTML=store.businesses.map(function(b){
+      var on=cur&&b.id===cur.id;
+      return '<button class="bizitem'+(on?" on":"")+'" type="button" data-biz-id="'+escapeHtml(b.id)+'">'+
+        bizAvatarHtml(b)+
+        '<span class="bizmeta"><span class="bn2">'+escapeHtml(b.businessName||b.fullName||"")+'</span>'+
+        '<span class="bs" style="display:block">'+escapeHtml(
+          [b.fullName,b.whatsapp].filter(Boolean).join(" · "))+'</span>'+
+        (on?'<span class="bs" style="display:block;color:var(--green);font-weight:700">'+
+          escapeHtml(L.currentBiz)+'</span>':"")+'</span>'+
+        '<span class="go">'+escapeHtml(on?"✓":(cur?L.switchBizGo:L.enterBiz))+'</span></button>';
+    }).join("");
+  }
+  var loggedIn=!!cur;
+  setText("bizListTitle",loggedIn?L.switchTitle:L.welcomeTitle);
+  setText("bizListSub",loggedIn?L.switchSub:L.welcomeSub);
+  setText("bizListAdd","➕ "+L.menuAddBusiness);
+  setText("bizListLogout","🚪 "+L.menuLogout);
+  $("bizListClose").hidden=!loggedIn;
+  $("bizListClose").setAttribute("aria-label",L.obCloseBtn);
+  $("bizListLogout").hidden=!loggedIn;
+}
+function openBizList(){
+  renderBizLists();
+  $("bizListWrap").hidden=false;
+  document.body.style.overflow="hidden";
+}
+function closeBizList(){
+  $("bizListWrap").hidden=true;
+  if($("onboardWrap").hidden)document.body.style.overflow="";
+}
 function loadQueue(){
   try{var q=JSON.parse(lsGet(LS.queue)||"[]");return Array.isArray(q)?q:[];}
   catch(e){return [];}
@@ -3254,10 +3629,41 @@ function normalizeDigits(s){
   return String(s||"").replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d);});
 }
 function isValidEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
+/* Mobile number must be exactly 11 digits starting with 01.
+   A +880 / 880 / 00880 country-code prefix is accepted while typing
+   and normalised to the 11-digit 01XXXXXXXXX form; anything else
+   (shorter, longer, or not starting 01) is not allowed. */
+function normalizeBdPhone(v){
+  var digits=normalizeDigits(String(v||"")).replace(/\D/g,"");
+  if(digits.indexOf("00880")===0)digits="0"+digits.slice(5);
+  else if(digits.indexOf("880")===0&&digits.length===13)digits="0"+digits.slice(3);
+  return digits;
+}
 function isValidPhone(v){
-  if(!/^[+()\-.\s0-9]+$/.test(v))return false;
+  return /^01\d{9}$/.test(normalizeBdPhone(v));
+}
+function phoneDigitCount(v){
+  var d=normalizeBdPhone(v);
+  return Math.min(d.length,11);
+}
+function updatePhoneHint(){
+  var el=$("obWhatsappHint"), input=$("obWhatsapp");
+  if(!el||!input)return;
+  var raw=input.value.trim();
+  el.textContent=raw?t().phoneHint(phoneDigitCount(raw),isValidPhone(raw)):t().phoneHint(0,false);
+  el.style.color=raw&&isValidPhone(raw)?"var(--green)":"";
+}
+/* While typing: digits only (Bangla digits converted), spaces/dashes
+   stripped, one leading + kept for +880, length capped so the final
+   number can never exceed 11 digits (13 with the 880 prefix). */
+function sanitizePhoneInput(input){
+  var v=normalizeDigits(input.value);
+  var plus=v.trim().charAt(0)==="+";
   var digits=v.replace(/\D/g,"");
-  return digits.length>=7&&digits.length<=15;
+  var max=(plus||digits.indexOf("880")===0)?13:11;
+  digits=digits.slice(0,max);
+  var out=(plus?"+":"")+digits;
+  if(out!==input.value)input.value=out;
 }
 function setFieldError(id,msg){
   var input=$(id), err=$("err-"+id);
@@ -3265,14 +3671,27 @@ function setFieldError(id,msg){
   if(err){err.textContent=msg||"";err.hidden=!msg;}
 }
 function clearFieldError(id){setFieldError(id,"");}
-var obMode="new", obSubmitting=false;
+var obMode="new", obSubmitting=false, deleteBizArmed=false;
 function updateOnboardingLabels(){
   var L=t();
-  setText("obTitle",obMode==="account"?L.accountTitle:(obMode==="edit"?L.obTitleEdit:L.obTitleNew));
-  setText("obSub",obMode==="account"?L.accountSub:(obMode==="edit"?L.obSubEdit:L.obSubNew));
-  if(!obSubmitting)setText("obSubmit",obMode==="account"?L.accountSave:(obMode==="edit"?L.obSubmitEdit:L.obSubmitNew));
-  $("obClose").hidden=!((obMode==="edit"||obMode==="account")&&loadProfile());
+  setText("obTitle",obMode==="account"?L.accountTitle:(obMode==="add"?L.addBizTitle:(obMode==="edit"?L.obTitleEdit:L.obTitleNew)));
+  setText("obSub",obMode==="account"?L.accountSub:(obMode==="add"?L.addBizSub:(obMode==="edit"?L.obSubEdit:L.obSubNew)));
+  if(!obSubmitting)setText("obSubmit",obMode==="account"?L.accountSave:(obMode==="add"?L.addBizSubmit:(obMode==="edit"?L.obSubmitEdit:L.obSubmitNew)));
+  $("obClose").hidden=(obMode==="new"&&loadBizStore().businesses.length===0);
   $("obImages").hidden=obMode==="new";
+  var prof=loadProfile(),danger=$("obDanger");
+  if(danger){
+    danger.hidden=!(obMode==="account"&&prof);
+    if(prof){
+      setText("obDangerText",deleteBizArmed
+        ?L.deleteBizConfirm(prof.businessName||prof.fullName||"")
+        :L.deleteBizText(prof.businessName||prof.fullName||""));
+      setText("obDeleteBiz",deleteBizArmed?L.deleteBizYes:L.deleteBizBtn);
+      setText("obDeleteCancel",L.cancelBtn);
+      $("obDeleteCancel").hidden=!deleteBizArmed;
+    }
+  }
+  updatePhoneHint();
   setText("obLogoRemove",L.imgRemove);
   setText("obPhotoRemove",L.imgRemove);
   renderHeaderIdentity();
@@ -3299,7 +3718,7 @@ function renderHeaderIdentity(){
   var prof=loadProfile(), chip=$("identityChip"), wrap=$("menuWrap");
   if(!chip||!wrap)return;
   chip.hidden=!prof; wrap.hidden=!prof;
-  if(!prof){closeMenu();return;}
+  if(!prof){closeMenu();renderBizLists();return;}
   var photo=safeImgSrc(prof.personalPhoto), logo=safeImgSrc(prof.businessLogo);
   var initial=escapeHtml((prof.fullName||prof.businessName||"?").trim().charAt(0).toUpperCase()||"?");
   chip.innerHTML=(photo?'<img class="avatarimg" alt="" src="'+photo+'">'
@@ -3309,6 +3728,7 @@ function renderHeaderIdentity(){
   chip.title=(prof.fullName||"")+(prof.businessName?" · "+prof.businessName:"");
   $("menuHead").innerHTML='<div class="n">'+escapeHtml(prof.fullName||"")+'</div>'+
     '<div class="b">'+escapeHtml(prof.businessName||"")+(prof.whatsapp?" · "+escapeHtml(prof.whatsapp):"")+'</div>';
+  renderBizLists();
 }
 function closeMenu(){
   var dd=$("menuDropdown"); if(dd)dd.hidden=true;
@@ -3331,11 +3751,59 @@ $("menuSettings").addEventListener("click",function(){
   this.setAttribute("aria-expanded",open?"true":"false");
 });
 $("menuAccount").addEventListener("click",function(){closeMenu();openOnboarding("account");});
+$("menuAddBusiness").addEventListener("click",function(){closeMenu();openOnboarding("add");});
+$("menuLogout").addEventListener("click",function(){logoutBusiness();});
+$("menuBizList").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-biz-id]"):null;
+  if(!b)return;
+  closeMenu();
+  var cur=loadProfile();
+  if(cur&&cur.id===b.getAttribute("data-biz-id"))return;
+  enterBusiness(b.getAttribute("data-biz-id"),false);
+});
+$("bizListItems").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-biz-id]"):null;
+  if(!b)return;
+  var wasLoggedIn=!!loadProfile();
+  enterBusiness(b.getAttribute("data-biz-id"),!wasLoggedIn);
+  document.body.style.overflow="";
+});
+$("bizListAdd").addEventListener("click",function(){
+  closeBizList();openOnboarding("add");
+});
+$("bizListLogout").addEventListener("click",function(){logoutBusiness();});
+$("bizListClose").addEventListener("click",function(){closeBizList();});
+$("obDeleteCancel").addEventListener("click",function(){
+  deleteBizArmed=false;updateOnboardingLabels();
+});
+$("obDeleteBiz").addEventListener("click",function(){
+  var prof=loadProfile();if(!prof)return;
+  if(!deleteBizArmed){deleteBizArmed=true;updateOnboardingLabels();return;}
+  deleteBizArmed=false;
+  var store=loadBizStore(),name=prof.businessName||prof.fullName||"";
+  store.businesses=store.businesses.filter(function(b){return b.id!==prof.id;});
+  queueRemove(prof.id);
+  if(store.businesses.length){
+    store.activeId=store.businesses[0].id;
+    store.loggedInId=store.businesses[0].id;
+    saveBizStore(store);
+    closeOnboarding();
+    notifyBusinessChanged({id:store.activeId,loggedIn:true,deletedId:prof.id});
+    updateOnboardingLabels();updateQueueNotice();
+    toast(t().deletedToast(name));
+  }else{
+    store.activeId=null;store.loggedInId=null;
+    saveBizStore(store);
+    notifyBusinessChanged({id:null,loggedIn:false,deletedId:prof.id});
+    toast(t().deletedToast(name));
+    openOnboarding("new");
+  }
+});
 $("menuFeedback").addEventListener("click",function(){
   closeMenu();
   $("feedbackSection").scrollIntoView({behavior:"smooth",block:"start"});
 });
-$("identityChip").addEventListener("click",function(){openOnboarding("account");});
+$("identityChip").addEventListener("click",function(){openBizList();});
 
 /* image upload: resize/compress client-side to a small JPEG data URL */
 function renderImagePreviews(){
@@ -3547,13 +4015,19 @@ $("fbForm").addEventListener("submit",function(e){
 });
 function openOnboarding(mode){
   obMode=mode;
-  var p=loadProfile()||{};
+  deleteBizArmed=false;
+  var store=loadBizStore();
+  var cur=loadProfile();
+  var src=cur||store.businesses[0]||{};
+  var p=(mode==="account"||mode==="edit")?(cur||{}):
+    (mode==="add"?{fullName:src.fullName||"",whatsapp:src.whatsapp||"",
+      email:src.email||"",countryCode:src.countryCode||"BD"}:{});
   pendingLogo=safeImgSrc(p.businessLogo);
   pendingPhoto=safeImgSrc(p.personalPhoto);
   showBox("imgError","");
   renderImagePreviews();
   $("obName").value=p.fullName||"";
-  $("obWhatsapp").value=p.whatsapp||"";
+  $("obWhatsapp").value=isValidPhone(p.whatsapp||"")?normalizeBdPhone(p.whatsapp):(p.whatsapp||"");
   $("obBusiness").value=p.businessName||"";
   $("obEmail").value=p.email||"";
   $("obDomain").value=p.domain||"";
@@ -3578,8 +4052,11 @@ function closeOnboarding(){
   document.body.style.overflow="";
   closeCombo();
   updateOnboardingLabels();
+  if(!loadProfile()&&loadBizStore().businesses.length&&!isAdminRoute())openBizList();
 }
-$("obClose").addEventListener("click",function(){if(obMode!=="new")closeOnboarding();});
+$("obClose").addEventListener("click",function(){
+  if(obMode!=="new"||loadBizStore().businesses.length)closeOnboarding();
+});
 $("obSuccessBtn").addEventListener("click",closeOnboarding);
 $("obBusinessCat").addEventListener("change",function(){
   $("obBusinessOtherWrap").hidden=this.value!=="other";
@@ -3590,12 +4067,23 @@ $("obProductCat").addEventListener("change",function(){
 ["obName","obWhatsapp","obBusiness","obEmail","obDomain"].forEach(function(id){
   $(id).addEventListener("input",function(){clearFieldError(id);});
 });
+$("obWhatsapp").addEventListener("input",function(){
+  sanitizePhoneInput(this);updatePhoneHint();
+});
+$("obWhatsapp").addEventListener("blur",function(){
+  if(isValidPhone(this.value))this.value=normalizeBdPhone(this.value);
+  updatePhoneHint();
+});
+$("dWhatsapp").addEventListener("input",function(){sanitizePhoneInput(this);});
+$("dWhatsapp").addEventListener("blur",function(){
+  if(isValidPhone(this.value))this.value=normalizeBdPhone(this.value);
+});
 $("obForm").addEventListener("submit",function(e){
   e.preventDefault();
   if(obSubmitting)return;
   var L=t();
   var fullName=$("obName").value.trim();
-  var whatsapp=normalizeDigits($("obWhatsapp").value.trim()).replace(/[\s().-]/g,"");
+  var whatsapp=normalizeBdPhone($("obWhatsapp").value);
   var businessName=$("obBusiness").value.trim();
   var email=$("obEmail").value.trim().toLowerCase();
   var domain=$("obDomain").value.trim().replace(/^https?:\/\//i,"").replace(/\/+$/,"");
@@ -3616,7 +4104,7 @@ $("obForm").addEventListener("submit",function(e){
     if(firstBad)$(firstBad).focus();
     return;
   }
-  var existing=loadProfile()||{};
+  var existing=(obMode==="account"||obMode==="edit")?(loadProfile()||{}):{};
   var country=countryByCode(selectedCountryCode);
   var profile={
     id:existing.id||newId(),
@@ -3639,6 +4127,8 @@ $("obForm").addEventListener("submit",function(e){
     userAgent:navigator.userAgent||""
   };
   saveProfile(profile);
+  $("bizListWrap").hidden=true;
+  notifyBusinessChanged({id:profile.id,loggedIn:true});
   obSubmitting=true;
   $("obSubmit").disabled=true;
   setText("obSubmit",L.obSending);
@@ -4063,7 +4553,7 @@ $("detailForm").addEventListener("submit",function(e){
     var country=countryByCode($("dCountry").value);
     fields={
       fullName:$("dName").value.trim(),
-      whatsapp:normalizeDigits($("dWhatsapp").value.trim()).replace(/[\s().-]/g,""),
+      whatsapp:normalizeBdPhone($("dWhatsapp").value),
       businessName:$("dBusiness").value.trim(),
       email:$("dEmail").value.trim().toLowerCase(),
       domain:$("dDomain").value.trim().replace(/^https?:\/\//i,"").replace(/\/+$/,""),
@@ -4433,7 +4923,8 @@ function applyRoute(){
   if(isAdminRoute()){
     $("calculatorWrap").hidden=true;
     $("adminView").hidden=false;
-    if(!$("onboardWrap").hidden)closeOnboarding();
+    $("bizListWrap").hidden=true;
+    if(!$("onboardWrap").hidden){$("onboardWrap").hidden=true;document.body.style.overflow="";}
     if(!adminSession&&adminTab!=="setup")adminTab=getEndpoint()?"login":"setup";
     if(adminSession&&adminTab==="login")adminTab="submissions";
     renderAdminChrome();
@@ -4444,11 +4935,16 @@ function applyRoute(){
   }else{
     $("adminView").hidden=true;
     $("calculatorWrap").hidden=false;
-    if(!loadProfile()){
-      if($("onboardWrap").hidden)openOnboarding("new");
-    }else{
+    if(loadProfile()){
+      /* stays logged in across visits until explicit Log Out */
+      $("bizListWrap").hidden=true;
       updateOnboardingLabels();
       updateQueueNotice();
+    }else if(loadBizStore().businesses.length){
+      updateOnboardingLabels();
+      if($("onboardWrap").hidden)openBizList();
+    }else{
+      if($("onboardWrap").hidden)openOnboarding("new");
     }
   }
 }
@@ -4457,7 +4953,8 @@ document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
   closeMenu();
   if(!$("detailWrap").hidden)closeDetail();
-  else if(!$("onboardWrap").hidden&&obMode!=="new")closeOnboarding();
+  else if(!$("bizListWrap").hidden&&loadProfile())closeBizList();
+  else if(!$("onboardWrap").hidden&&(obMode!=="new"||loadBizStore().businesses.length))closeOnboarding();
 });
 
 /* keep new UI in sync with the BN/EN toggle */
@@ -4489,5 +4986,1137 @@ setTimeout(function(){retryQueue(false);},900);
 syncInputs();
 render();
 </script>
+<!-- ===== Simple business hisab (added): Dashboard / Add Hisab / Hisab list / Report =====
+     Home (price calculator above) is untouched. Each business (no limit on how
+     many) has its OWN hisab data in this browser only
+     (localStorage "psc_hisab_by_business_v1", keyed by business id;
+     legacy "psc_hisab_v1" migrates to the first business), never sent out. -->
+<style>
+body{padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.bz-admin{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.toast{bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:70}
+#bizNav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:35;width:min(680px,100%);
+  display:flex;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-bottom:0;
+  border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(20,33,58,.16);
+  padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.bz-admin #bizNav{display:none}
+#bizNav button{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--muted);border-radius:14px;
+  padding:7px 2px 5px;font-size:12px;font-weight:700;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:3.5rem}
+#bizNav button svg{width:23px;height:23px;flex:none}
+#bizNav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#bizNav button.on{color:var(--indigo);background:var(--card2)}
+html[data-theme="dark"] #bizNav button.on{color:#c7d2fe}
+#bizNav button.addbtn{color:var(--indigo)}
+#bizNav button.addbtn .plus{width:52px;height:52px;border-radius:50%;margin-top:-26px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--indigo),var(--violet) 55%,var(--teal));box-shadow:var(--shadow2);border:3px solid var(--card)}
+#bizNav button.addbtn .plus svg{width:26px;height:26px}
+#bizNav button.addbtn.on{background:transparent}
+#bizApp{max-width:860px;margin:0 auto;padding:16px 16px 40px}
+.bz-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bz-back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);
+  color:var(--text);border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px;min-height:2.7rem;box-shadow:var(--shadow)}
+.bz-back:hover{border-color:var(--indigo)}
+.bz-title{font-size:clamp(20px,4vw,26px);font-weight:700;line-height:1.25;margin:0}
+.bz-sub{color:var(--muted);font-size:13.5px;line-height:1.55;margin-top:2px}
+.bz-headbtns{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bz-iconbtn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;
+  min-width:44px;height:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;box-shadow:var(--shadow)}
+.bz-lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:var(--shadow)}
+.bz-lang button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:6px 13px;font-weight:700;font-size:13.5px;min-height:2.2rem}
+.bz-lang button.on{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff}
+.bz-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-top:16px;min-width:0}
+.bz-card h3{margin:0 0 4px;font-size:17px;line-height:1.35}
+.bz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.bz-stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;box-shadow:var(--shadow);min-width:0}
+.bz-stat .k{color:var(--muted);font-size:13px;font-weight:600;line-height:1.4}
+.bz-stat .v{font-size:clamp(19px,3vw,24px);font-weight:800;margin-top:3px;overflow-wrap:anywhere}
+.bz-stat .s{color:var(--faint);font-size:12px;margin-top:2px;line-height:1.45}
+.pos{color:var(--green)}.neg{color:var(--red)}.warn{color:var(--amber)}
+.bz-hero{border-radius:22px;padding:22px;color:#fff;box-shadow:var(--shadow2);margin-top:16px}
+.bz-hero.profit{background:linear-gradient(130deg,#065f46,#059669 55%,#0d9488)}
+.bz-hero.loss{background:linear-gradient(130deg,#7f1d1d,#dc2626 55%,#be123c)}
+.bz-hero .k{font-weight:700;font-size:15px}
+.bz-hero .ks{color:rgba(255,255,255,.85);font-size:13px;margin-top:2px}
+.bz-hero .v{font-size:clamp(36px,7vw,52px);font-weight:800;line-height:1.1;margin-top:6px}
+.bz-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.bz-chip{border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;
+  padding:8px 15px;font-weight:700;font-size:13.5px;min-height:2.6rem}
+.bz-chip.on{background:linear-gradient(135deg,var(--indigo),var(--violet));border-color:transparent;color:#fff}
+.bz-seg{display:flex;background:var(--input);border:1.5px solid var(--line);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.bz-seg button{flex:1 1 0;border:0;background:transparent;color:var(--muted);border-radius:10px;padding:11px 8px;font-weight:700;font-size:14.5px;min-height:3rem;white-space:nowrap}
+.bz-seg button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.bz-seg button.on.inc{color:var(--green)} .bz-seg button.on.exp{color:var(--red)} .bz-seg button.on.pur{color:var(--amber)}
+.bz-field{min-width:0;margin-top:16px}
+.bz-field>label{display:block;font-weight:700;font-size:15px;line-height:1.4;margin-bottom:7px}
+.bz-field .hint{margin-top:6px}
+.bz-in{width:100%;background:var(--input);border:1.5px solid var(--line);border-radius:13px;color:var(--text);
+  padding:12px 13px;font-weight:600;font-size:16px;min-height:3rem;outline:0;font-family:inherit}
+.bz-in:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(79,70,229,.16)}
+select.bz-in{appearance:auto}
+.bz-amt{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(79,70,229,.09),rgba(13,148,136,.09));
+  border:2px solid var(--indigo);border-radius:16px;padding:0 16px}
+.bz-amt .pre{font-size:24px;font-weight:800;color:var(--muted)}
+.bz-amt input{flex:1 1 0;width:0;min-width:0;background:transparent;border:0;outline:0;color:var(--text);
+  font-weight:800;font-size:32px;padding:14px 0;font-family:"Plus Jakarta Sans","Hind Siliguri",sans-serif}
+.bz-amt input::-webkit-outer-spin-button,.bz-amt input::-webkit-inner-spin-button{-webkit-appearance:none}
+.bz-amt input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.bz-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px}
+.bz-catbtn{border:1.5px solid var(--line);background:var(--card2);color:var(--text);border-radius:14px;
+  padding:12px 8px;font-weight:700;font-size:13.5px;line-height:1.35;min-height:4.4rem;display:flex;flex-direction:column;align-items:center;gap:5px;justify-content:center;text-align:center}
+.bz-catbtn .ic{font-size:22px;line-height:1}
+.bz-catbtn.on{border-color:var(--indigo);background:#e0e7ff;box-shadow:0 0 0 2px rgba(79,70,229,.25)}
+html[data-theme="dark"] .bz-catbtn.on{background:#2a2560}
+.bz-dates{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bz-dates.one{grid-template-columns:1fr}
+.bz-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:13px;
+  padding:11px 18px;font-weight:700;font-size:15px;min-height:3rem;box-shadow:var(--shadow)}
+.bz-btn:hover{border-color:var(--indigo)}
+.bz-btn.primary{background:linear-gradient(135deg,var(--indigo),var(--violet));border-color:transparent;color:#fff}
+.bz-btn.big{width:100%;padding:16px;font-size:17px;border-radius:16px;margin-top:20px}
+.bz-btn.danger{color:var(--red);border-color:var(--red)}
+.bz-btn.small{padding:7px 13px;font-size:13px;min-height:2.5rem;border-radius:11px;box-shadow:none}
+.bz-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bz-row.spread{justify-content:space-between}
+.bz-note{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 15px;
+  color:var(--muted);font-size:13.5px;line-height:1.65;margin-top:14px}
+.bz-note b{color:var(--text)}
+.bz-err{background:var(--redbg);color:var(--red);border-radius:14px;padding:12px 15px;font-weight:600;
+  font-size:14px;line-height:1.6;margin-top:14px}
+.bz-empty{text-align:center;color:var(--muted);padding:30px 18px;line-height:1.7;background:var(--card);
+  border:1.5px dashed var(--line);border-radius:18px;margin-top:16px}
+.bz-empty .big{font-size:40px;line-height:1}
+.bz-empty h3{color:var(--text);margin:10px 0 4px;font-size:18px}
+.bz-empty .bz-btn{margin-top:14px}
+.bz-entry{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:13px 14px;margin-top:9px;box-shadow:var(--shadow);min-width:0}
+.bz-entry .ic{width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center;font-size:21px;background:var(--card2)}
+.bz-entry .mid{flex:1;min-width:0}
+.bz-entry .t1{font-weight:700;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.bz-entry .t2{color:var(--muted);font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+.bz-entry .amt{font-weight:800;font-size:16.5px;text-align:right;white-space:nowrap}
+.bz-entry .acts{display:flex;gap:5px;flex:none}
+.bz-actbtn{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:10px;
+  width:38px;height:38px;display:grid;place-items:center;font-size:15px}
+.bz-grouph{font-weight:800;font-size:14.5px;margin:20px 2px 2px;color:var(--muted)}
+.bz-pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:800;white-space:nowrap;background:#e0e7ff;color:#3730a3}
+html[data-theme="dark"] .bz-pill{background:#2a2560;color:#c7d2fe}
+.bz-bar-row{display:grid;grid-template-columns:minmax(96px,170px) 1fr auto;gap:10px;align-items:center;margin-top:11px;font-size:13.5px}
+.bz-bar-track{background:var(--input);border-radius:999px;height:13px;overflow:hidden;min-width:0}
+.bz-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--amber),var(--red))}
+.bz-chart{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:18px;padding-top:8px;border-bottom:2px solid var(--line)}
+.bz-bucket{flex:1 1 0;min-width:0;display:flex;align-items:flex-end;justify-content:center;gap:3px;height:100%}
+.bz-bar{width:min(16px,42%);border-radius:6px 6px 0 0;min-height:3px}
+.bz-bar.inc{background:linear-gradient(180deg,var(--bright),var(--green))}
+.bz-bar.exp{background:linear-gradient(180deg,#f87171,var(--red))}
+.bz-chartlabels{display:flex;gap:6px;margin-top:7px}
+.bz-chartlabels span{flex:1 1 0;min-width:0;text-align:center;color:var(--muted);font-size:11.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bz-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;font-weight:700;color:var(--muted)}
+.bz-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.bz-kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bz-kv:last-child{border-bottom:0}
+.bz-kv .kk{color:var(--muted);min-width:0}
+.bz-kv .vv{font-weight:800;text-align:right;overflow-wrap:anywhere;white-space:nowrap}
+.bz-kv.subtotal{font-weight:800;border-top:2px solid var(--line)}
+.bz-kv.subtotal .kk{color:var(--text)}
+.bz-kv.grand{font-size:17px;border-top:3px solid var(--line);padding-top:13px}
+.bz-kv.grand .kk{color:var(--text);font-weight:800}
+.bz-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:12px;table-layout:fixed}
+.bz-table th{text-align:right;color:var(--muted);font-size:12px;font-weight:700;padding:9px 6px;border-bottom:2px solid var(--line)}
+.bz-table th:first-child{text-align:left}
+.bz-table td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);font-weight:600;overflow-wrap:anywhere}
+.bz-table td:first-child{text-align:left;font-weight:700}
+.bz-table tr:last-child td{border-bottom:0}
+.bz-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.bz-filters .full{grid-column:1/-1}
+.bz-success{text-align:center;padding:26px 10px 8px}
+.bz-success .mark{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;
+  background:var(--greenbg);color:var(--green);font-size:36px;font-weight:800}
+.bz-success h3{font-size:21px;margin:0}
+.bz-success p{color:var(--muted);line-height:1.7;margin:8px auto 0;max-width:44ch}
+.bz-success .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.bz-modal{position:fixed;inset:0;z-index:60;background:rgba(8,13,26,.62);backdrop-filter:blur(3px);
+  display:grid;place-items:center;padding:14px}
+.bz-modalbox{background:var(--card);border-radius:20px;padding:22px;max-width:430px;width:100%;box-shadow:var(--shadow2)}
+.bz-modalbox h3{margin:0 0 8px;font-size:17px}
+.bz-modalbox p{color:var(--muted);line-height:1.65;font-size:14px;margin:0 0 16px}
+.bz-prod{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:14px;margin-top:9px;box-shadow:var(--shadow);min-width:0}
+.bz-prod .mid{flex:1;min-width:0}
+.bz-prod .t1{font-weight:800;font-size:15.5px;overflow-wrap:anywhere}
+.bz-prod .t2{color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:640px){
+  #bizApp{padding:12px 12px 32px}
+  .bz-card{padding:16px 14px;border-radius:16px}
+  .bz-grid{grid-template-columns:1fr 1fr;gap:9px}
+  .bz-cats{grid-template-columns:repeat(3,1fr)}
+  .bz-catbtn{font-size:12.5px;padding:10px 5px;min-height:4.2rem}
+  .bz-entry .amt{font-size:15px}
+  .bz-bar-row{grid-template-columns:minmax(78px,110px) 1fr auto}
+  .bz-headbtns{margin-left:0}
+}
+@media(max-width:380px){.bz-cats{grid-template-columns:repeat(2,1fr)}.bz-dates{grid-template-columns:1fr}}
+@media print{
+  #bizNav,#calculatorWrap,.bz-headbtns,.bz-back,.bz-noprint{display:none!important}
+  body{padding-bottom:0;background:#fff}
+  .bz-card,.bz-stat,.bz-entry{box-shadow:none}
+}
+</style>
+<div id="bizApp" hidden></div>
+<nav id="bizNav" aria-label="Main"></nav>
+<div id="bizModalRoot"></div>
+
+<script>
+/* ============================================================
+   Simple business hisab — Dashboard, Add Hisab, Hisab list
+   (+ simple Products), Report. One entry type for everything:
+   বিক্রি / খরচ / পণ্য কেনা, with single-date, date-range,
+   weekly or monthly totals (prorated per day in reports).
+   Home price calculator above is untouched. Data stays on
+   this device (localStorage "psc_hisab_v1"); never sent out.
+   Currency BDT (৳), timezone Asia/Dhaka.
+   ============================================================ */
+(function(){
+"use strict";
+var LSKEY="psc_hisab_v1", OLDKEY="psc_biz_v1", MAPKEY="psc_hisab_by_business_v1";
+function currentBizId(){
+  try{
+    var store=JSON.parse(localStorage.getItem("psc_businesses_v1")||"null");
+    if(store&&(store.loggedInId||store.activeId))return store.loggedInId||store.activeId;
+  }catch(e){}
+  return "__unassigned__";
+}
+function currentBizName(){
+  try{
+    var store=JSON.parse(localStorage.getItem("psc_businesses_v1")||"null");
+    if(store&&Array.isArray(store.businesses)){
+      var id=store.loggedInId||store.activeId;
+      for(var i=0;i<store.businesses.length;i++)
+        if(store.businesses[i].id===id)
+          return store.businesses[i].businessName||store.businesses[i].fullName||"";
+    }
+  }catch(e){}
+  return "";
+}
+var activeBizId=currentBizId();
+function loadHisabMap(){
+  try{var m=JSON.parse(localStorage.getItem(MAPKEY)||"null");
+    return (m&&typeof m==="object"&&!Array.isArray(m))?m:null;}
+  catch(e){return null;}
+}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function isBn(){return (document.documentElement.lang||"bn")!=="en";}
+function t(bn,en){return isBn()?bn:en;}
+function fmt(n){n=num(n);var neg=n<0;n=Math.abs(n);
+  var s=n.toLocaleString("en-IN",{maximumFractionDigits:(Math.round(n*100)%100===0)?0:2,minimumFractionDigits:0});
+  return (neg?"-":"")+"৳"+s;}
+function fmtN(n){return num(n).toLocaleString("en-IN",{maximumFractionDigits:2});}
+function toast2(m){if(typeof window.toast==="function")window.toast(m);}
+function todayStr(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+  catch(e){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dAdd(ds,days){var d=new Date(ds+"T00:00:00");d.setDate(d.getDate()+days);return iso(d);}
+function daysIncl(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000)+1;}
+function monthStart(ds){return ds.slice(0,8)+"01";}
+function monthEnd(ds){var d=new Date(+ds.slice(0,4),+ds.slice(5,7),0);return iso(d);}
+function addMonths(ds,m){var d=new Date(ds+"T00:00:00");var day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);
+  var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d);}
+function weekStart(ds){var d=new Date(ds+"T00:00:00");var dow=(d.getDay()+6)%7;return dAdd(ds,-dow);}
+var MONTHS_BN=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+var MONTHS_EN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var MONTHS_BN_S=["জানু","ফেব্রু","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টে","অক্টো","নভে","ডিসে"];
+var MONTHS_EN_S=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function monthName(m){return isBn()?MONTHS_BN[m]:MONTHS_EN[m];}
+function monthLabel(ds){return monthName(+ds.slice(5,7)-1)+" "+ds.slice(0,4);}
+function dateLabel(ds){if(!ds)return"—";return (+ds.slice(8,10))+" "+monthName(+ds.slice(5,7)-1)+
+  (ds.slice(0,4)!==todayStr().slice(0,4)?" "+ds.slice(0,4):"");}
+function rangeLabel(e){
+  if(e.from===e.to)return dateLabel(e.from);
+  var sameMonth=e.from.slice(0,7)===e.to.slice(0,7);
+  if(sameMonth)return (+e.from.slice(8,10))+"–"+(+e.to.slice(8,10))+" "+monthName(+e.from.slice(5,7)-1)+
+    (e.from.slice(0,4)!==todayStr().slice(0,4)?" "+e.from.slice(0,4):"");
+  return dateLabel(e.from)+" – "+dateLabel(e.to);}
+function periodTag(e){
+  if(e.period==="week")return t("সাপ্তাহিক","Weekly");
+  if(e.period==="month")return t("মাসিক","Monthly");
+  if(e.period==="range")return t("কয়েকদিনের","Multi-day");
+  return "";}
+
+/* ---------- simple categories ---------- */
+var EXP_CATS=[
+ ["ads","বিজ্ঞাপন (Facebook Ads)","Ads (Facebook Ads)","📣"],
+ ["delivery","ডেলিভারি / কুরিয়ার","Delivery / Courier","🚚"],
+ ["packaging","প্যাকেজিং","Packaging","🎁"],
+ ["salary","বেতন","Salary","👥"],
+ ["rent","অফিস ভাড়া","Office Rent","🏠"],
+ ["utility","বিদ্যুৎ / ইন্টারনেট / মোবাইল","Electricity / Internet / Mobile","💡"],
+ ["website","ওয়েবসাইট / ডোমেইন / হোস্টিং","Website / Domain / Hosting","🌐"],
+ ["codfee","COD / ব্যাংক চার্জ","COD / Bank Charge","🏦"],
+ ["returnloss","রিটার্ন / ক্ষতি","Return / Loss","↩️"],
+ ["travel","যাতায়াত","Travel","🛵"],
+ ["food","খাবার / আপ্যায়ন","Food / Hospitality","🍽️"],
+ ["otherexp","অন্যান্য খরচ","Other Expense","🧾"]];
+var INC_CATS=[
+ ["sales","বিক্রি","Sales","🛒"],
+ ["delcharge","ডেলিভারি চার্জ পেয়েছি","Delivery Charge Received","🚚"],
+ ["otherinc","অন্যান্য আয়","Other Income","💰"]];
+var PURCHASE_CAT=["purchase","পণ্য কেনা","Product Purchase","📦"];
+var PAY=[["cash","ক্যাশ","Cash"],["bkash","বিকাশ","bKash"],["nagad","নগদ","Nagad"],
+ ["bank","ব্যাংক","Bank"],["cod","COD","COD"],["other","অন্যান্য","Other"]];
+function payLabel(v){for(var i=0;i<PAY.length;i++)if(PAY[i][0]===v)return t(PAY[i][1],PAY[i][2]);return v||"";}
+function catInfo(id){
+  var all=EXP_CATS.concat(INC_CATS,[PURCHASE_CAT]);
+  for(var i=0;i<all.length;i++)if(all[i][0]===id)return{id:id,bn:all[i][1],en:all[i][2],icon:all[i][3]};
+  for(var j=0;j<DB.customCats.length;j++)if(DB.customCats[j].id===id)
+    return{id:id,bn:DB.customCats[j].name,en:DB.customCats[j].name,icon:"🏷️"};
+  return{id:id||"otherexp",bn:"অন্যান্য",en:"Other",icon:"🧾"};}
+function catName(id){var c=catInfo(id);return t(c.bn,c.en);}
+function catsFor(type){
+  var base=type==="income"?INC_CATS:EXP_CATS;
+  var list=base.map(function(c){return{id:c[0],bn:c[1],en:c[2],icon:c[3]};});
+  DB.customCats.forEach(function(c){if(c.type===type)list.push({id:c.id,bn:c.name,en:c.name,icon:"🏷️"});});
+  return list;}
+
+/* ---------- state ---------- */
+function defaultDB(){return{entries:[],products:[],customCats:[]};}
+var DB=defaultDB();
+function saveDB(){
+  try{
+    var map=loadHisabMap()||{};
+    map[activeBizId]={entries:DB.entries,products:DB.products,customCats:DB.customCats};
+    localStorage.setItem(MAPKEY,JSON.stringify(map));
+  }catch(e){toast2(t("সেভ করা যায়নি — ব্রাউজার স্টোরেজ পূর্ণ হতে পারে।","Could not save — browser storage may be full."));}}
+function cleanEntry(e){
+  if(!e||typeof e!=="object")return null;
+  var type=(e.type==="income"||e.type==="purchase")?e.type:"expense";
+  var from=/^\d{4}-\d{2}-\d{2}$/.test(e.from||"")?e.from:todayStr();
+  var to=/^\d{4}-\d{2}-\d{2}$/.test(e.to||"")?e.to:from;
+  if(to<from){var tmp=from;from=to;to=tmp;}
+  return{id:e.id||uid(),type:type,catId:e.catId||(type==="income"?"sales":type==="purchase"?"purchase":"otherexp"),
+    amount:Math.abs(num(e.amount)),from:from,to:to,
+    period:["day","range","week","month"].indexOf(e.period)>=0?e.period:(from===to?"day":"range"),
+    orders:Math.max(0,num(e.orders)),note:String(e.note||""),pay:e.pay||"cash",
+    createdAt:num(e.createdAt)||Date.now()};}
+function cleanProduct(p){
+  if(!p||typeof p!=="object"||!String(p.name||"").trim())return null;
+  return{id:p.id||uid(),name:String(p.name).trim(),buy:Math.abs(num(p.buy!=null?p.buy:p.purchase)),
+    sell:Math.abs(num(p.sell!=null?p.sell:p.selling)),stock:num(p.stock)};}
+function adoptDB(p){
+  DB=defaultDB();
+  if(p&&typeof p==="object"){
+    (Array.isArray(p.entries)?p.entries:[]).forEach(function(e){var c=cleanEntry(e);if(c&&c.amount>0)DB.entries.push(c);});
+    (Array.isArray(p.products)?p.products:[]).forEach(function(x){var c=cleanProduct(x);if(c)DB.products.push(c);});
+    (Array.isArray(p.customCats)?p.customCats:[]).forEach(function(c){
+      if(c&&c.id&&c.name)DB.customCats.push({id:String(c.id),name:String(c.name),
+        type:c.type==="income"?"income":"expense"});});
+  }}
+/* migrate the previous complex version's data (psc_biz_v1), if present */
+function migrateOld(p){
+  var OLD_CAT={c1:"website",c2:"codfee",c3:"packaging",c4:"delivery",c5:"returnloss",c6:"ads",
+    c7:"salary",c8:"rent",c9:"purchase",c10:"otherexp",c11:"website",c12:"travel",c13:"food",
+    c14:"otherexp",c15:"otherexp",c16:"otherexp",c17:"otherexp"};
+  var out=defaultDB();
+  (Array.isArray(p.expenses)?p.expenses:[]).forEach(function(e){
+    if(!e||e.catId==="drawings"||!(num(e.amount)>0))return;
+    var cat=OLD_CAT[e.catId]||"otherexp";
+    var note=[e.description||"",e.sub||""].filter(Boolean).join(" · ");
+    out.entries.push({id:uid(),type:cat==="purchase"?"purchase":"expense",catId:cat,
+      amount:Math.abs(num(e.amount)),from:e.date,to:e.date,period:"day",orders:0,note:note,
+      pay:e.payMethod||"cash",createdAt:Date.now()});});
+  (Array.isArray(p.sales)?p.sales:[]).forEach(function(s){
+    if(!s)return;
+    if(num(s.revenue)>0)out.entries.push({id:uid(),type:"income",catId:"sales",
+      amount:Math.abs(num(s.revenue)),from:s.date,to:s.date,period:"day",
+      orders:Math.max(0,num(s.delivered)),note:String(s.note||""),pay:"cod",createdAt:Date.now()});
+    if(num(s.cogs)>0)out.entries.push({id:uid(),type:"purchase",catId:"purchase",
+      amount:Math.abs(num(s.cogs)),from:s.date,to:s.date,period:"day",orders:0,
+      note:t("পণ্যের খরচ","Product cost"),pay:"cash",createdAt:Date.now()});});
+  (Array.isArray(p.products)?p.products:[]).forEach(function(x){
+    var c=cleanProduct(x);if(c)out.products.push(c);});
+  return out;}
+function loadDB(){
+  /* load the active business's own hisab; legacy single-business
+     data migrates to the first/current business, nothing lost */
+  try{
+    var map=loadHisabMap();
+    if(map){
+      if(map[activeBizId]){adoptDB(map[activeBizId]);return;}
+      if(activeBizId!=="__unassigned__"&&map["__unassigned__"]){
+        adoptDB(map["__unassigned__"]);
+        delete map["__unassigned__"];
+        map[activeBizId]={entries:DB.entries,products:DB.products,customCats:DB.customCats};
+        try{localStorage.setItem(MAPKEY,JSON.stringify(map));}catch(e){}
+        return;
+      }
+      DB=defaultDB();return;
+    }
+    var raw=localStorage.getItem(LSKEY);
+    if(raw){adoptDB(JSON.parse(raw));saveDB();return;}
+    var old=localStorage.getItem(OLDKEY);
+    if(old){var p=JSON.parse(old);
+      if(p&&(Array.isArray(p.expenses)||Array.isArray(p.sales)||Array.isArray(p.products))){
+        adoptDB(migrateOld(p));saveDB();return;}}
+  }catch(e){}
+  DB=defaultDB();}
+loadDB();
+/* switching / logging in / adding / deleting a business swaps the
+   hisab data to that business's own entries, products and reports */
+document.addEventListener("psc-business-changed",function(ev){
+  var d=(ev&&ev.detail)||{};
+  if(d.deletedId){
+    var map=loadHisabMap()||{};
+    delete map[d.deletedId];
+    try{localStorage.setItem(MAPKEY,JSON.stringify(map));}catch(e){}
+  }
+  if(d.id&&d.id!==activeBizId){
+    if(activeBizId!==d.deletedId)saveDB();
+    activeBizId=d.id;
+    loadDB();
+  }else if(d.id&&d.id===activeBizId&&d.deletedId){
+    loadDB();
+  }
+  U.editingId=null;U.editingProductId=null;U.showProductForm=false;U.savedEntry=null;
+  if(typeof resetForm==="function")resetForm();
+  if(!isAdminRoute())go("home");
+  else renderNav();
+});
+
+/* ---------- money math (range totals prorated per day) ---------- */
+function prorated(e,f,to){
+  var a=e.from>f?e.from:f, b=e.to<to?e.to:to;
+  if(b<a)return 0;
+  return num(e.amount)*daysIncl(a,b)/daysIncl(e.from,e.to);}
+function proratedOrders(e,f,to){
+  var a=e.from>f?e.from:f, b=e.to<to?e.to:to;
+  if(b<a)return 0;
+  return num(e.orders)*daysIncl(a,b)/daysIncl(e.from,e.to);}
+function summarize(f,to){
+  var s={sales:0,otherInc:0,purchase:0,expTotal:0,byCat:{},orders:0,count:0};
+  DB.entries.forEach(function(e){
+    var amt=prorated(e,f,to);if(amt<=0)return;
+    s.count++;
+    if(e.type==="income"){
+      if(e.catId==="otherinc")s.otherInc+=amt;else s.sales+=amt;
+      s.orders+=proratedOrders(e,f,to);
+    }else if(e.type==="purchase"||e.catId==="purchase"){s.purchase+=amt;}
+    else{s.expTotal+=amt;s.byCat[e.catId]=(s.byCat[e.catId]||0)+amt;}
+  });
+  s.totalCost=s.purchase+s.expTotal;
+  s.gross=s.sales-s.purchase;
+  s.profit=s.sales+s.otherInc-s.totalCost;
+  s.avgOrder=s.orders>0?s.sales/s.orders:0;
+  return s;}
+function presetRange(key){
+  var td=todayStr();
+  if(key==="today")return[td,td];
+  if(key==="yesterday"){var y=dAdd(td,-1);return[y,y];}
+  if(key==="week"){var w=weekStart(td);return[w,dAdd(w,6)];}
+  if(key==="lastweek"){var lw=dAdd(weekStart(td),-7);return[lw,dAdd(lw,6)];}
+  if(key==="month")return[monthStart(td),monthEnd(td)];
+  if(key==="lastmonth"){var lm=addMonths(monthStart(td),-1);return[lm,monthEnd(lm)];}
+  if(key==="year")return[td.slice(0,4)+"-01-01",td.slice(0,4)+"-12-31"];
+  return[monthStart(td),monthEnd(td)];}
+function rangeText(f,to){return f===to?dateLabel(f):rangeLabel({from:f,to:to});}
+
+/* ---------- navigation ---------- */
+var ICONS={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
+ dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg>',
+ report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>'};
+var NAV=[["home","হোম","Home","home"],["dashboard","ড্যাশবোর্ড","Dashboard","dash"],
+ ["add","হিসাব যোগ","Add Hisab","plus"],["list","হিসাব","Hisab","list"],
+ ["report","রিপোর্ট","Report","report"]];
+var U={view:"home",dashPeriod:"month",dashCustom:null,repPeriod:"month",repCustom:null,
+ listTab:"entries",listType:"all",listPeriod:"all",listCat:"all",listQ:"",
+ editingId:null,editingProductId:null,showProductForm:false,savedEntry:null};
+function isAdminRoute(){return /^#admin(\/|$)/.test(location.hash||"");}
+function renderNav(){
+  $("bizNav").innerHTML=NAV.map(function(n){
+    var on=U.view===n[0];
+    if(n[0]==="add")return '<button type="button" data-nav="add" class="addbtn'+(on?" on":"")+'" aria-label="'+
+      esc(t(n[1],n[2]))+'"><span class="plus">'+ICONS.plus+'</span><span>'+esc(t(n[1],n[2]))+'</span></button>';
+    return '<button type="button" data-nav="'+n[0]+'" class="'+(on?"on":"")+'" aria-current="'+(on?"page":"false")+'">'+
+      ICONS[n[3]]+'<span>'+esc(t(n[1],n[2]))+'</span></button>';}).join("");
+  Array.prototype.forEach.call($("bizNav").querySelectorAll("[data-nav]"),function(b){
+    b.onclick=function(){go(b.getAttribute("data-nav"));};});}
+function go(view){
+  if(view==="add"&&U.view!=="add"){U.editingId=null;U.savedEntry=null;resetForm();}
+  U.view=view;renderNav();
+  if(view==="home"){
+    $("bizApp").hidden=true;
+    if(!isAdminRoute())$("calculatorWrap").hidden=false;
+  }else{
+    $("calculatorWrap").hidden=true;
+    $("bizApp").hidden=false;
+    VIEWS[view]();
+  }
+  window.scrollTo(0,0);}
+function refresh(){renderNav();if(U.view!=="home"&&!isAdminRoute())VIEWS[U.view]();}
+function header(titleBn,titleEn,subBn,subEn){
+  var dark=document.documentElement.getAttribute("data-theme")==="dark";
+  return '<div class="bz-head">'+
+   '<button class="bz-back" type="button" data-bz-back>← '+esc(t("ব্যাক","Back"))+'</button>'+
+   '<div><h2 class="bz-title">'+esc(t(titleBn,titleEn))+'</h2>'+
+   (currentBizName()?'<div class="bz-sub" style="font-weight:800;color:var(--indigo)">🏪 '+esc(currentBizName())+'</div>':"")+
+   (subBn?'<div class="bz-sub">'+esc(t(subBn,subEn))+'</div>':"")+'</div>'+
+   '<div class="bz-headbtns">'+
+   '<button class="bz-iconbtn" type="button" data-bz-theme aria-label="Theme">'+(dark?"☀️":"🌙")+'</button>'+
+   '<div class="bz-lang" role="group" aria-label="Language">'+
+   '<button type="button" data-bz-lang="bn" class="'+(isBn()?"on":"")+'">বাংলা</button>'+
+   '<button type="button" data-bz-lang="en" class="'+(!isBn()?"on":"")+'">English</button></div>'+
+   '</div></div>';}
+function bindHeader(){
+  var back=document.querySelector("[data-bz-back]");
+  if(back)back.onclick=function(){go("home");};
+  var th=document.querySelector("[data-bz-theme]");
+  if(th)th.onclick=function(){
+    var b=document.querySelector("[data-theme-btn]");if(b)b.click();
+    var dark=document.documentElement.getAttribute("data-theme")==="dark";
+    th.textContent=dark?"☀️":"🌙";};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-bz-lang]"),function(b){
+    b.onclick=function(){
+      if(U.view==="add")syncForm();
+      var target=document.querySelector('[data-lang-btn="'+b.getAttribute("data-bz-lang")+'"]');
+      if(target)target.click();
+      refresh();};});}
+function confirmBox(msg,onYes,yesLabel){
+  var root=$("bizModalRoot");
+  root.innerHTML='<div class="bz-modal" role="dialog" aria-modal="true"><div class="bz-modalbox">'+
+   '<h3>'+esc(t("নিশ্চিত তো?","Are you sure?"))+'</h3><p>'+esc(msg)+'</p>'+
+   '<div class="bz-row"><button class="bz-btn danger" id="bzYes" type="button">'+esc(yesLabel||t("হ্যাঁ","Yes"))+'</button>'+
+   '<button class="bz-btn" id="bzNo" type="button">'+esc(t("না, থাক","Cancel"))+'</button></div></div></div>';
+  $("bzNo").onclick=function(){root.innerHTML="";};
+  $("bzYes").onclick=function(){root.innerHTML="";onYes();};
+  root.querySelector(".bz-modal").addEventListener("click",function(ev){
+    if(ev.target===ev.currentTarget)root.innerHTML="";});}
+function download(name,content,type){
+  var blob=new Blob([content],{type:type||"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);}
+function entryRow(e,showActions){
+  var c=catInfo(e.catId), inc=e.type==="income";
+  var tag=periodTag(e);
+  var sub=rangeLabel(e)+(tag?' <span class="bz-pill">'+esc(tag)+'</span>':"")+
+    (e.orders>0?" · "+fmtN(e.orders)+" "+esc(t("অর্ডার","orders")):"")+
+    (e.note?" · "+esc(e.note):"");
+  return '<div class="bz-entry"><div class="ic" aria-hidden="true">'+c.icon+'</div>'+
+   '<div class="mid"><div class="t1">'+esc(catName(e.catId))+'</div><div class="t2">'+sub+'</div></div>'+
+   '<div class="amt '+(inc?"pos":"neg")+'">'+(inc?"+":"−")+fmt(e.amount)+'</div>'+
+   (showActions?'<div class="acts"><button class="bz-actbtn" type="button" data-edit="'+e.id+'" aria-label="'+
+     esc(t("এডিট","Edit"))+'">✏️</button>'+
+     '<button class="bz-actbtn" type="button" data-del="'+e.id+'" aria-label="'+
+     esc(t("মুছুন","Delete"))+'">🗑️</button></div>':"")+'</div>';}
+function bindEntryActions(scope){
+  Array.prototype.forEach.call(scope.querySelectorAll("[data-edit]"),function(b){
+    b.onclick=function(){startEdit(b.getAttribute("data-edit"));};});
+  Array.prototype.forEach.call(scope.querySelectorAll("[data-del]"),function(b){
+    b.onclick=function(){
+      var id=b.getAttribute("data-del");
+      confirmBox(t("এই হিসাবটা মুছে ফেলবেন?","Delete this entry?"),function(){
+        DB.entries=DB.entries.filter(function(e){return e.id!==id;});
+        saveDB();refresh();toast2(t("মুছে গেছে","Deleted"));},
+        t("হ্যাঁ, মুছুন","Yes, delete"));};});}
+function emptyState(){
+  return '<div class="bz-empty"><div class="big" aria-hidden="true">🧾</div>'+
+   '<h3>'+esc(t("এখনো কোনো হিসাব নেই","No hisab yet"))+'</h3>'+
+   '<div>'+esc(t("আজকের বিক্রি বা খরচটা যোগ করলেই এখানে সব হিসাব দেখা যাবে।",
+     "Add today's sales or expense and everything will show here."))+'</div>'+
+   '<button class="bz-btn primary" type="button" data-go-add>＋ '+
+   esc(t("প্রথম হিসাব যোগ করুন","Add your first hisab"))+'</button></div>';}
+function bindGoAdd(scope){
+  Array.prototype.forEach.call(scope.querySelectorAll("[data-go-add]"),function(b){
+    b.onclick=function(){go("add");};});}
+
+/* ---------- Add Hisab form ---------- */
+var F=null;
+function resetForm(){
+  var td=todayStr();
+  F={type:"income",catId:"sales",amount:"",mode:"day",from:td,to:td,orders:"",note:"",pay:"cash",
+     newCatOpen:false,newCatName:"",error:""};}
+resetForm();
+function startEdit(id){
+  var e=null;
+  DB.entries.forEach(function(x){if(x.id===id)e=x;});
+  if(!e)return;
+  U.editingId=id;U.savedEntry=null;
+  F={type:e.type,catId:e.catId,amount:String(e.amount),mode:e.period,from:e.from,to:e.to,
+     orders:e.orders?String(e.orders):"",note:e.note||"",pay:e.pay||"cash",
+     newCatOpen:false,newCatName:"",error:""};
+  U.view="add";renderNav();
+  $("calculatorWrap").hidden=true;$("bizApp").hidden=false;
+  VIEWS.add();window.scrollTo(0,0);}
+function syncForm(){
+  if(!$("fAmount"))return;
+  F.amount=$("fAmount").value;
+  F.from=$("fFrom").value||F.from;
+  var toEl=$("fTo");F.to=toEl?(toEl.value||F.to):F.from;
+  var o=$("fOrders");if(o)F.orders=o.value;
+  var n=$("fNote");if(n)F.note=n.value;
+  var p=$("fPay");if(p)F.pay=p.value;
+  var nc=$("fNewCat");if(nc)F.newCatName=nc.value;}
+function quickChips(){
+  var td=todayStr();
+  var defs=[["today","আজ","Today"],["yesterday","গতকাল","Yesterday"],
+   ["week","এই সপ্তাহ","This Week"],["lastweek","গত সপ্তাহ","Last Week"],
+   ["month","এই মাস","This Month"],["lastmonth","গত মাস","Last Month"]];
+  return defs.map(function(d){
+    var r=presetRange(d[0]);
+    var mode=d[0]==="today"||d[0]==="yesterday"?"day":
+      (d[0]==="week"||d[0]==="lastweek"?"week":"month");
+    var on=F.from===r[0]&&F.to===r[1]&&F.mode===mode;
+    return '<button class="bz-chip'+(on?" on":"")+'" type="button" data-quick="'+d[0]+'">'+
+      esc(t(d[1],d[2]))+'</button>';}).join("");}
+function prorateNote(){
+  if(F.from===F.to)return "";
+  var days=daysIncl(F.from,F.to), amt=num(F.amount);
+  var txt=t("এই মোট টাকাটা "+days+" দিনে ভাগ করে হিসাব হবে",
+            "This total will be split across "+days+" days in reports");
+  if(amt>0)txt+=t(" (দিনে প্রায় "+fmt(amt/days)+")"," (about "+fmt(amt/days)+" per day)");
+  return '<div class="bz-note">ℹ️ '+esc(txt)+'। '+
+    esc(t("কয়েকদিন হিসাব দিতে ভুলে গেলে এভাবেই মোটটা বসিয়ে দিন।",
+          "Forgot a few days? Just enter the total like this."))+'</div>';}
+var VIEWS={};
+VIEWS.add=function(){
+  var app=$("bizApp");
+  if(U.savedEntry){
+    var e=U.savedEntry;
+    app.innerHTML=header("হিসাব যোগ","Add Hisab","","")+
+     '<div class="bz-card"><div class="bz-success"><div class="mark">✓</div>'+
+     '<h3>'+esc(t("হিসাব যোগ হয়েছে!","Hisab added!"))+'</h3>'+
+     '<p>'+esc(catName(e.catId))+' · '+(e.type==="income"?"+":"−")+fmt(e.amount)+'<br>'+
+     esc(rangeLabel(e))+(periodTag(e)?" · "+esc(periodTag(e)):"")+'</p>'+
+     '<div class="acts"><button class="bz-btn primary" id="addAnother" type="button">＋ '+
+     esc(t("আরেকটা যোগ করুন","Add another"))+'</button>'+
+     '<button class="bz-btn" id="goDash" type="button">'+esc(t("ড্যাশবোর্ড দেখুন","See dashboard"))+'</button>'+
+     '<button class="bz-btn" id="goList" type="button">'+esc(t("হিসাবের তালিকা","Hisab list"))+'</button></div>'+
+     '</div></div>';
+    bindHeader();
+    $("addAnother").onclick=function(){
+      var keep={type:F.type,mode:F.mode,from:F.from,to:F.to};
+      resetForm();F.type=keep.type;F.mode=keep.mode;F.from=keep.from;F.to=keep.to;
+      F.catId=F.type==="income"?"sales":F.type==="purchase"?"purchase":"ads";
+      U.savedEntry=null;VIEWS.add();
+      var a=$("fAmount");if(a)a.focus();};
+    $("goDash").onclick=function(){U.savedEntry=null;go("dashboard");};
+    $("goList").onclick=function(){U.savedEntry=null;go("list");};
+    return;}
+  var editing=!!U.editingId;
+  var cats=F.type==="purchase"?[]:catsFor(F.type);
+  var typeSeg=[["income","🛒 বিক্রি","🛒 Sales","inc"],["expense","🧾 খরচ","🧾 Expense","exp"],
+    ["purchase","📦 পণ্য কেনা","📦 Buy Product","pur"]].map(function(x){
+    return '<button type="button" data-ftype="'+x[0]+'" class="'+x[3]+(F.type===x[0]?" on":"")+'">'+
+      esc(t(x[1],x[2]))+'</button>';}).join("");
+  var modeSeg=[["day","একদিনের","One Day"],["range","কয়েকদিনের","Few Days"],
+    ["week","সাপ্তাহিক","Weekly"],["month","মাসিক","Monthly"]].map(function(x){
+    return '<button type="button" data-fmode="'+x[0]+'" class="'+(F.mode===x[0]?"on":"")+'">'+
+      esc(t(x[1],x[2]))+'</button>';}).join("");
+  var catGrid=F.type==="purchase"
+    ? '<div class="bz-note">📦 '+esc(t("পণ্য কিনতে মোট কত টাকা গেছে, সেটাই বসান।",
+        "Enter the total amount spent buying products."))+'</div>'
+    : '<div class="bz-cats">'+cats.map(function(c){
+        return '<button type="button" class="bz-catbtn'+(F.catId===c.id?" on":"")+'" data-fcat="'+c.id+'">'+
+          '<span class="ic" aria-hidden="true">'+c.icon+'</span><span>'+esc(t(c.bn,c.en))+'</span></button>';}).join("")+
+      '<button type="button" class="bz-catbtn" data-newcat="1"><span class="ic" aria-hidden="true">＋</span><span>'+
+      esc(t("নিজের ক্যাটাগরি","My Category"))+'</span></button></div>'+
+      (F.newCatOpen?'<div class="bz-row" style="margin-top:10px">'+
+        '<input class="bz-in" id="fNewCat" style="flex:1 1 180px;width:auto" maxlength="40" placeholder="'+
+        esc(t("ক্যাটাগরির নাম লিখুন","Category name"))+'" value="'+esc(F.newCatName)+'">'+
+        '<button class="bz-btn primary small" id="fNewCatAdd" type="button">'+esc(t("যোগ করুন","Add"))+'</button></div>':"");
+  var dateFields=F.mode==="day"
+    ? '<div class="bz-dates one"><div><label for="fFrom" style="display:block;font-weight:600;font-size:13.5px;margin-bottom:6px">'+
+      esc(t("তারিখ","Date"))+'</label><input class="bz-in" id="fFrom" type="date" value="'+F.from+'"></div></div>'
+    : '<div class="bz-dates"><div><label for="fFrom" style="display:block;font-weight:600;font-size:13.5px;margin-bottom:6px">'+
+      esc(t("কোন তারিখ থেকে","From date"))+'</label><input class="bz-in" id="fFrom" type="date" value="'+F.from+'"></div>'+
+      '<div><label for="fTo" style="display:block;font-weight:600;font-size:13.5px;margin-bottom:6px">'+
+      esc(t("কোন তারিখ পর্যন্ত","To date"))+'</label><input class="bz-in" id="fTo" type="date" value="'+F.to+'"></div></div>';
+  app.innerHTML=header(editing?"হিসাব এডিট":"হিসাব যোগ",editing?"Edit Hisab":"Add Hisab",
+     "বিক্রি, খরচ বা পণ্য কেনা — এক জায়গা থেকেই যোগ করুন",
+     "Sales, expense or product purchase — all from one place")+
+   '<div class="bz-card">'+
+   '<div class="bz-seg" role="group" aria-label="Type">'+typeSeg+'</div>'+
+   '<div class="bz-field"><label for="fAmount">'+esc(t("টাকার পরিমাণ","Amount"))+'</label>'+
+   '<div class="bz-amt"><span class="pre">৳</span><input id="fAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="'+esc(F.amount)+'"></div>'+
+   (F.mode!=="day"?'<div class="hint">'+esc(t("পুরো সময়ের মোট টাকাটা বসান।","Enter the total for the whole period."))+'</div>':"")+
+   '</div>'+
+   (F.type!=="purchase"?'<div class="bz-field"><label>'+esc(t("কীসের হিসাব?","What is it for?"))+'</label>'+catGrid+'</div>':catGrid)+
+   '<div class="bz-field"><label>'+esc(t("কোন সময়ের হিসাব?","Which period?"))+'</label>'+
+   '<div class="bz-chips" style="margin:0 0 10px">'+quickChips()+'</div>'+
+   '<div class="bz-seg" role="group" aria-label="Period">'+modeSeg+'</div>'+
+   '<div style="margin-top:12px">'+dateFields+'</div>'+
+   '<div id="prorateNote">'+prorateNote()+'</div></div>'+
+   (F.type==="income"?'<div class="bz-field"><label for="fOrders">'+
+     esc(t("অর্ডার সংখ্যা (ইচ্ছা হলে)","Number of orders (optional)"))+'</label>'+
+     '<input class="bz-in" id="fOrders" type="number" inputmode="numeric" min="0" step="1" placeholder="'+
+     esc(t("যেমন ২৫","e.g. 25"))+'" value="'+esc(F.orders)+'"></div>':"")+
+   '<div class="bz-field"><label for="fNote">'+esc(t("নোট (ইচ্ছা হলে)","Note (optional)"))+'</label>'+
+   '<input class="bz-in" id="fNote" type="text" maxlength="120" placeholder="'+
+   esc(t("যেমন: ঈদের অফারের বিক্রি","e.g. Eid offer sales"))+'" value="'+esc(F.note)+'"></div>'+
+   '<div class="bz-field"><label for="fPay">'+esc(t("টাকা কীভাবে এলো / গেলো","Payment method"))+'</label>'+
+   '<select class="bz-in" id="fPay">'+PAY.map(function(p){
+     return '<option value="'+p[0]+'"'+(F.pay===p[0]?" selected":"")+'>'+esc(t(p[1],p[2]))+'</option>';}).join("")+
+   '</select></div>'+
+   (F.error?'<div class="bz-err">'+esc(F.error)+'</div>':"")+
+   '<button class="bz-btn primary big" id="fSave" type="button">'+
+   esc(editing?t("পরিবর্তন সেভ করুন","Save changes"):t("হিসাব সেভ করুন","Save hisab"))+'</button>'+
+   (editing?'<button class="bz-btn big" id="fCancel" type="button" style="margin-top:10px">'+
+     esc(t("বাতিল","Cancel"))+'</button>':"")+
+   '</div>';
+  bindHeader();
+  Array.prototype.forEach.call(app.querySelectorAll("[data-ftype]"),function(b){
+    b.onclick=function(){syncForm();F.type=b.getAttribute("data-ftype");F.error="";
+      F.catId=F.type==="income"?"sales":F.type==="purchase"?"purchase":"ads";
+      F.newCatOpen=false;VIEWS.add();};});
+  Array.prototype.forEach.call(app.querySelectorAll("[data-fcat]"),function(b){
+    b.onclick=function(){syncForm();F.catId=b.getAttribute("data-fcat");VIEWS.add();};});
+  var ncBtn=app.querySelector("[data-newcat]");
+  if(ncBtn)ncBtn.onclick=function(){syncForm();F.newCatOpen=true;VIEWS.add();
+    var i=$("fNewCat");if(i)i.focus();};
+  var ncAdd=$("fNewCatAdd");
+  if(ncAdd)ncAdd.onclick=function(){
+    syncForm();
+    var name=(F.newCatName||"").trim();
+    if(!name){F.error=t("ক্যাটাগরির নাম লিখুন।","Write a category name.");VIEWS.add();return;}
+    var id="custom_"+uid();
+    DB.customCats.push({id:id,name:name,type:F.type==="income"?"income":"expense"});
+    saveDB();F.catId=id;F.newCatOpen=false;F.newCatName="";F.error="";VIEWS.add();};
+  Array.prototype.forEach.call(app.querySelectorAll("[data-quick]"),function(b){
+    b.onclick=function(){syncForm();
+      var k=b.getAttribute("data-quick"),r=presetRange(k);
+      F.from=r[0];F.to=r[1];
+      F.mode=(k==="today"||k==="yesterday")?"day":(k==="week"||k==="lastweek")?"week":"month";
+      F.error="";VIEWS.add();};});
+  Array.prototype.forEach.call(app.querySelectorAll("[data-fmode]"),function(b){
+    b.onclick=function(){syncForm();F.mode=b.getAttribute("data-fmode");
+      if(F.mode==="day")F.to=F.from;
+      else if(F.mode==="week"){F.from=weekStart(F.from);F.to=dAdd(F.from,6);}
+      else if(F.mode==="month"){F.from=monthStart(F.from);F.to=monthEnd(F.from);}
+      else if(F.to<F.from)F.to=F.from;
+      F.error="";VIEWS.add();};});
+  var fromEl=$("fFrom"),toEl=$("fTo"),amtEl=$("fAmount");
+  function dateChanged(){
+    syncForm();
+    if(F.mode==="week"&&document.activeElement===fromEl)F.to=dAdd(F.from,6);
+    if(F.mode==="month"&&document.activeElement===fromEl){F.from=monthStart(F.from);F.to=monthEnd(F.from);}
+    if(F.mode==="day")F.to=F.from;
+    VIEWS.add();}
+  if(fromEl)fromEl.onchange=dateChanged;
+  if(toEl)toEl.onchange=dateChanged;
+  if(amtEl)amtEl.oninput=function(){F.amount=amtEl.value;
+    var n=$("prorateNote");if(n)n.innerHTML=prorateNote();};
+  var cancel=$("fCancel");
+  if(cancel)cancel.onclick=function(){U.editingId=null;go("list");};
+  $("fSave").onclick=function(){
+    syncForm();
+    var amt=num(F.amount);
+    if(!(amt>0)){F.error=t("টাকার পরিমাণ বসান।","Enter an amount.");VIEWS.add();return;}
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(F.from)||!/^\d{4}-\d{2}-\d{2}$/.test(F.to)){
+      F.error=t("তারিখ ঠিকমতো বেছে নিন।","Pick a valid date.");VIEWS.add();return;}
+    if(F.to<F.from){F.error=t("শেষের তারিখ শুরুর তারিখের আগে হতে পারে না।",
+      "End date cannot be before start date.");VIEWS.add();return;}
+    var entry=cleanEntry({id:U.editingId||uid(),type:F.type,
+      catId:F.type==="purchase"?"purchase":F.catId,amount:amt,from:F.from,to:F.to,
+      period:F.mode,orders:F.type==="income"?num(F.orders):0,note:(F.note||"").trim(),
+      pay:F.pay,createdAt:Date.now()});
+    if(U.editingId){
+      DB.entries=DB.entries.map(function(e){return e.id===U.editingId?entry:e;});
+      U.editingId=null;saveDB();toast2(t("পরিবর্তন সেভ হয়েছে ✓","Changes saved ✓"));go("list");
+    }else{
+      DB.entries.push(entry);saveDB();U.savedEntry=entry;VIEWS.add();window.scrollTo(0,0);}
+  };}
+
+/* ---------- period chips (dashboard / report) ---------- */
+function periodChips(current,custom,prefix){
+  var defs=[["today","আজ","Today"],["week","এই সপ্তাহ","This Week"],["month","এই মাস","This Month"],
+   ["lastmonth","গত মাস","Last Month"],["year","এই বছর","This Year"],["custom","তারিখ বেছে নিন","Pick Dates"]];
+  var html='<div class="bz-chips">'+defs.map(function(d){
+    var on=custom?d[0]==="custom":current===d[0];
+    return '<button class="bz-chip'+(on?" on":"")+'" type="button" data-'+prefix+'-period="'+d[0]+'">'+
+      esc(t(d[1],d[2]))+'</button>';}).join("")+'</div>';
+  if(custom){
+    html+='<div class="bz-card" style="margin-top:12px;padding:16px"><div class="bz-dates">'+
+     '<div><label style="display:block;font-weight:600;font-size:13.5px;margin-bottom:6px">'+
+     esc(t("কোন তারিখ থেকে","From date"))+'</label>'+
+     '<input class="bz-in" id="'+prefix+'From" type="date" value="'+custom[0]+'"></div>'+
+     '<div><label style="display:block;font-weight:600;font-size:13.5px;margin-bottom:6px">'+
+     esc(t("কোন তারিখ পর্যন্ত","To date"))+'</label>'+
+     '<input class="bz-in" id="'+prefix+'To" type="date" value="'+custom[1]+'"></div></div>'+
+     '<button class="bz-btn primary" id="'+prefix+'Apply" type="button" style="margin-top:12px;width:100%">'+
+     esc(t("এই তারিখের হিসাব দেখুন","Show this period"))+'</button></div>';}
+  return html;}
+function bindPeriodChips(prefix,getState,setState,rerender){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-"+prefix+"-period]"),function(b){
+    b.onclick=function(){
+      var k=b.getAttribute("data-"+prefix+"-period");
+      if(k==="custom"){var cur=getState();setState(cur.period,cur.custom||presetRange(cur.period));}
+      else setState(k,null);
+      rerender();};});
+  var apply=$(prefix+"Apply");
+  if(apply)apply.onclick=function(){
+    var f=$(prefix+"From").value,to=$(prefix+"To").value;
+    if(!f||!to){toast2(t("দুটো তারিখই বেছে নিন","Pick both dates"));return;}
+    if(to<f){var tmp=f;f=to;to=tmp;}
+    setState(getState().period,[f,to]);rerender();};}
+
+/* ---------- Dashboard ---------- */
+VIEWS.dashboard=function(){
+  var app=$("bizApp");
+  var range=U.dashCustom||presetRange(U.dashPeriod);
+  var s=summarize(range[0],range[1]);
+  var html=header("ড্যাশবোর্ড","Dashboard","এক নজরে আপনার ব্যবসার হিসাব","Your business at a glance")+
+    periodChips(U.dashPeriod,U.dashCustom,"dash");
+  if(DB.entries.length===0){
+    app.innerHTML=html+emptyState();
+    bindHeader();bindGoAdd(app);
+    bindPeriodChips("dash",function(){return{period:U.dashPeriod,custom:U.dashCustom};},
+      function(p,c){U.dashPeriod=p;U.dashCustom=c;},VIEWS.dashboard);
+    return;}
+  var profit=s.profit>=0;
+  html+='<div class="bz-hero '+(profit?"profit":"loss")+'">'+
+   '<div class="k">'+esc(profit?t("লাভ","Profit"):t("লস","Loss"))+'</div>'+
+   '<div class="ks">'+esc(rangeText(range[0],range[1]))+'</div>'+
+   '<div class="v num">'+fmt(Math.abs(s.profit))+'</div></div>';
+  html+='<div class="bz-grid">'+
+   '<div class="bz-stat"><div class="k">🛒 '+esc(t("মোট বিক্রি","Total Sales"))+'</div><div class="v pos num">'+fmt(s.sales)+'</div>'+
+   (s.otherInc>0?'<div class="s">'+esc(t("অন্যান্য আয়","Other income"))+" "+fmt(s.otherInc)+'</div>':"")+'</div>'+
+   '<div class="bz-stat"><div class="k">🧾 '+esc(t("মোট খরচ","Total Cost"))+'</div><div class="v neg num">'+fmt(s.totalCost)+'</div>'+
+   '<div class="s">'+esc(t("পণ্য কেনা","Product"))+" "+fmt(s.purchase)+" · "+esc(t("অন্য খরচ","Other"))+" "+fmt(s.expTotal)+'</div></div>'+
+   '<div class="bz-stat"><div class="k">📦 '+esc(t("অর্ডার সংখ্যা","Orders"))+'</div><div class="v num">'+fmtN(Math.round(s.orders))+'</div></div>'+
+   '<div class="bz-stat"><div class="k">💵 '+esc(t("গড় অর্ডার মূল্য","Average Order Value"))+'</div><div class="v num">'+
+   (s.orders>0?fmt(s.avgOrder):"—")+'</div></div></div>';
+  /* chart: last 7 days, or last 6 months for the year view */
+  var buckets=[];
+  if(U.dashPeriod==="year"&&!U.dashCustom){
+    for(var i=5;i>=0;i--){
+      var ms=addMonths(monthStart(todayStr()),-i);
+      var bs=summarize(ms,monthEnd(ms));
+      buckets.push({label:(isBn()?MONTHS_BN_S:MONTHS_EN_S)[+ms.slice(5,7)-1],
+        inc:bs.sales+bs.otherInc,exp:bs.totalCost});}
+  }else{
+    var dayNames=isBn()?["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"]:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    for(var j=6;j>=0;j--){
+      var d=dAdd(todayStr(),-j),ds=summarize(d,d);
+      buckets.push({label:dayNames[new Date(d+"T00:00:00").getDay()],
+        inc:ds.sales+ds.otherInc,exp:ds.totalCost});}
+  }
+  var maxV=0;buckets.forEach(function(b){maxV=Math.max(maxV,b.inc,b.exp);});
+  html+='<div class="bz-card"><h3>'+esc(U.dashPeriod==="year"&&!U.dashCustom
+      ?t("শেষ ৬ মাস: আয় বনাম খরচ","Last 6 months: income vs cost")
+      :t("শেষ ৭ দিন: আয় বনাম খরচ","Last 7 days: income vs cost"))+'</h3>'+
+   '<div class="bz-chart">'+buckets.map(function(b){
+     var ih=maxV>0?Math.max(2,Math.round(b.inc/maxV*100)):2;
+     var eh=maxV>0?Math.max(2,Math.round(b.exp/maxV*100)):2;
+     return '<div class="bz-bucket"><div class="bz-bar inc" style="height:'+ih+'%" title="'+
+       esc(t("আয়","Income"))+" "+fmt(b.inc)+'"></div><div class="bz-bar exp" style="height:'+eh+'%" title="'+
+       esc(t("খরচ","Cost"))+" "+fmt(b.exp)+'"></div></div>';}).join("")+'</div>'+
+   '<div class="bz-chartlabels">'+buckets.map(function(b){return "<span>"+esc(b.label)+"</span>";}).join("")+'</div>'+
+   '<div class="bz-legend"><span><i style="background:var(--green)"></i>'+esc(t("আয়","Income"))+'</span>'+
+   '<span><i style="background:var(--red)"></i>'+esc(t("খরচ (পণ্য কেনাসহ)","Cost (incl. product)"))+'</span></div></div>';
+  /* top costs */
+  var costCats=Object.keys(s.byCat).map(function(id){return{id:id,amt:s.byCat[id]};});
+  if(s.purchase>0)costCats.push({id:"purchase",amt:s.purchase});
+  costCats.sort(function(a,b){return b.amt-a.amt;});
+  costCats=costCats.slice(0,5);
+  if(costCats.length){
+    var cmax=costCats[0].amt||1;
+    html+='<div class="bz-card"><h3>'+esc(t("কোথায় বেশি খরচ হচ্ছে","Biggest costs"))+'</h3>'+
+     costCats.map(function(c){
+       var ci=catInfo(c.id);
+       return '<div class="bz-bar-row"><div>'+ci.icon+" "+esc(catName(c.id))+'</div>'+
+        '<div class="bz-bar-track"><div class="bz-bar-fill" style="width:'+
+        Math.max(3,Math.round(c.amt/cmax*100))+'%"></div></div>'+
+        '<div class="num" style="font-weight:800">'+fmt(c.amt)+'</div></div>';}).join("")+'</div>';}
+  var recent=DB.entries.slice().sort(function(a,b){
+    return b.from<a.from?-1:b.from>a.from?1:(b.createdAt-a.createdAt);}).slice(0,5);
+  html+='<div class="bz-row spread" style="margin-top:20px"><h3 style="margin:0;font-size:17px">'+
+   esc(t("সাম্প্রতিক হিসাব","Recent entries"))+'</h3>'+
+   '<button class="bz-btn small" id="dashAll" type="button">'+esc(t("সব দেখুন","See all"))+'</button></div>'+
+   recent.map(function(e){return entryRow(e,false);}).join("");
+  app.innerHTML=html;
+  bindHeader();
+  bindPeriodChips("dash",function(){return{period:U.dashPeriod,custom:U.dashCustom};},
+    function(p,c){U.dashPeriod=p;U.dashCustom=c;},VIEWS.dashboard);
+  $("dashAll").onclick=function(){go("list");};};
+
+/* ---------- Hisab list + simple Products ---------- */
+VIEWS.list=function(){
+  var app=$("bizApp");
+  var tabs='<div class="bz-seg" style="margin-top:14px" role="group">'+
+   '<button type="button" data-ltab="entries" class="'+(U.listTab==="entries"?"on":"")+'">🧾 '+
+   esc(t("হিসাব","Hisab"))+'</button>'+
+   '<button type="button" data-ltab="products" class="'+(U.listTab==="products"?"on":"")+'">📦 '+
+   esc(t("পণ্য","Products"))+'</button></div>';
+  var html=header("হিসাব","Hisab","সব বিক্রি আর খরচের তালিকা","All your sales and expenses")+tabs;
+  if(U.listTab==="products"){html+=productsHtml();app.innerHTML=html;bindHeader();bindListTabs(app);bindProducts(app);return;}
+  if(DB.entries.length===0){
+    app.innerHTML=html+emptyState();bindHeader();bindListTabs(app);bindGoAdd(app);return;}
+  var presentCats={};
+  DB.entries.forEach(function(e){presentCats[e.catId]=true;});
+  html+='<div class="bz-filters">'+
+   '<input class="bz-in full" id="listQ" type="search" placeholder="🔍 '+
+   esc(t("নোট বা ক্যাটাগরি খুঁজুন","Search note or category"))+'" value="'+esc(U.listQ)+'">'+
+   '<select class="bz-in" id="listType">'+
+   [["all","সব হিসাব","All"],["income","শুধু বিক্রি","Sales only"],["expense","শুধু খরচ","Expense only"],
+    ["purchase","শুধু পণ্য কেনা","Product purchase only"]].map(function(o){
+     return '<option value="'+o[0]+'"'+(U.listType===o[0]?" selected":"")+'>'+esc(t(o[1],o[2]))+'</option>';}).join("")+
+   '</select>'+
+   '<select class="bz-in" id="listPeriod">'+
+   [["all","সব সময়","All time"],["today","আজ","Today"],["week","এই সপ্তাহ","This week"],
+    ["month","এই মাস","This month"],["lastmonth","গত মাস","Last month"]].map(function(o){
+     return '<option value="'+o[0]+'"'+(U.listPeriod===o[0]?" selected":"")+'>'+esc(t(o[1],o[2]))+'</option>';}).join("")+
+   '</select>'+
+   '<select class="bz-in full" id="listCat"><option value="all">'+esc(t("সব ক্যাটাগরি","All categories"))+'</option>'+
+   Object.keys(presentCats).map(function(id){
+     return '<option value="'+esc(id)+'"'+(U.listCat===id?" selected":"")+'>'+
+       catInfo(id).icon+" "+esc(catName(id))+'</option>';}).join("")+
+   '</select></div>';
+  var range=U.listPeriod==="all"?null:presetRange(U.listPeriod);
+  var q=U.listQ.trim().toLowerCase();
+  var list=DB.entries.filter(function(e){
+    if(U.listType!=="all"&&e.type!==U.listType)return false;
+    if(U.listCat!=="all"&&e.catId!==U.listCat)return false;
+    if(range&&(e.to<range[0]||e.from>range[1]))return false;
+    if(q&&(e.note+" "+catName(e.catId)+" "+catInfo(e.catId).bn+" "+catInfo(e.catId).en)
+        .toLowerCase().indexOf(q)<0)return false;
+    return true;});
+  list.sort(function(a,b){return b.from<a.from?-1:b.from>a.from?1:(b.createdAt-a.createdAt);});
+  if(list.length===0){
+    html+='<div class="bz-empty"><div class="big" aria-hidden="true">🔍</div><h3>'+
+     esc(t("এই ফিল্টারে কিছু পাওয়া যায়নি","Nothing matches this filter"))+'</h3></div>';
+  }else{
+    var lastGroup="";
+    list.forEach(function(e){
+      var g=e.from.slice(0,7);
+      if(g!==lastGroup){lastGroup=g;html+='<div class="bz-grouph">'+esc(monthLabel(e.from))+'</div>';}
+      html+=entryRow(e,true);});
+  }
+  app.innerHTML=html;
+  bindHeader();bindListTabs(app);bindEntryActions(app);
+  var qEl=$("listQ");
+  qEl.oninput=function(){U.listQ=qEl.value;
+    var pos=qEl.selectionStart;VIEWS.list();
+    var n=$("listQ");n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}};
+  $("listType").onchange=function(){U.listType=this.value;VIEWS.list();};
+  $("listPeriod").onchange=function(){U.listPeriod=this.value;VIEWS.list();};
+  $("listCat").onchange=function(){U.listCat=this.value;VIEWS.list();};};
+function bindListTabs(app){
+  Array.prototype.forEach.call(app.querySelectorAll("[data-ltab]"),function(b){
+    b.onclick=function(){U.listTab=b.getAttribute("data-ltab");VIEWS.list();};});}
+function productsHtml(){
+  var editing=null;
+  DB.products.forEach(function(p){if(p.id===U.editingProductId)editing=p;});
+  var html="";
+  if(U.showProductForm||editing){
+    var p=editing||{name:"",buy:"",sell:"",stock:""};
+    html+='<div class="bz-card"><h3>'+esc(editing?t("পণ্য এডিট","Edit product"):t("নতুন পণ্য","New product"))+'</h3>'+
+     '<div class="bz-field"><label for="pName">'+esc(t("পণ্যের নাম","Product name"))+'</label>'+
+     '<input class="bz-in" id="pName" type="text" maxlength="80" value="'+esc(p.name)+'"></div>'+
+     '<div class="bz-dates"><div class="bz-field"><label for="pBuy">'+esc(t("কেনা দাম","Buying price"))+'</label>'+
+     '<input class="bz-in" id="pBuy" type="number" inputmode="decimal" min="0" step="any" value="'+esc(p.buy)+'"></div>'+
+     '<div class="bz-field"><label for="pSell">'+esc(t("বিক্রির দাম","Selling price"))+'</label>'+
+     '<input class="bz-in" id="pSell" type="number" inputmode="decimal" min="0" step="any" value="'+esc(p.sell)+'"></div></div>'+
+     '<div class="bz-field"><label for="pStock">'+esc(t("স্টকে কয়টা আছে","Stock quantity"))+'</label>'+
+     '<input class="bz-in" id="pStock" type="number" inputmode="numeric" step="1" value="'+esc(p.stock)+'"></div>'+
+     '<div class="bz-row" style="margin-top:16px"><button class="bz-btn primary" id="pSave" type="button">'+
+     esc(t("সেভ করুন","Save"))+'</button>'+
+     '<button class="bz-btn" id="pCancel" type="button">'+esc(t("বাতিল","Cancel"))+'</button></div></div>';
+  }else{
+    html+='<button class="bz-btn primary" id="pAdd" type="button" style="margin-top:14px">＋ '+
+     esc(t("পণ্য যোগ করুন","Add product"))+'</button>';
+  }
+  if(DB.products.length===0&&!U.showProductForm){
+    html+='<div class="bz-empty"><div class="big" aria-hidden="true">📦</div><h3>'+
+     esc(t("এখনো কোনো পণ্য নেই","No products yet"))+'</h3><div>'+
+     esc(t("পণ্যের নাম, কেনা দাম আর বিক্রির দাম রাখলে পিসপ্রতি লাভ দেখা যাবে।",
+       "Save name, buying and selling price to see profit per piece."))+'</div></div>';
+  }
+  html+=DB.products.map(function(p){
+    var profit=num(p.sell)-num(p.buy);
+    return '<div class="bz-prod"><div class="mid"><div class="t1">📦 '+esc(p.name)+'</div>'+
+     '<div class="t2">'+esc(t("কেনা","Buy"))+" "+fmt(p.buy)+" · "+esc(t("বিক্রি","Sell"))+" "+fmt(p.sell)+
+     " · "+esc(t("স্টক","Stock"))+" "+fmtN(p.stock)+esc(t("টা"," pcs"))+
+     '<br><span class="'+(profit>=0?"pos":"neg")+'" style="font-weight:800">'+
+     esc(t("পিসপ্রতি লাভ","Profit per piece"))+" "+fmt(profit)+'</span></div></div>'+
+     '<div class="acts" style="display:flex;gap:5px">'+
+     '<button class="bz-actbtn" type="button" data-pedit="'+p.id+'" aria-label="'+esc(t("এডিট","Edit"))+'">✏️</button>'+
+     '<button class="bz-actbtn" type="button" data-pdel="'+p.id+'" aria-label="'+esc(t("মুছুন","Delete"))+'">🗑️</button>'+
+     '</div></div>';}).join("");
+  return html;}
+function bindProducts(app){
+  var add=$("pAdd");
+  if(add)add.onclick=function(){U.showProductForm=true;U.editingProductId=null;VIEWS.list();};
+  var cancel=$("pCancel");
+  if(cancel)cancel.onclick=function(){U.showProductForm=false;U.editingProductId=null;VIEWS.list();};
+  var save=$("pSave");
+  if(save)save.onclick=function(){
+    var name=$("pName").value.trim();
+    if(!name){toast2(t("পণ্যের নাম লিখুন","Write the product name"));return;}
+    var p=cleanProduct({id:U.editingProductId||uid(),name:name,buy:$("pBuy").value,
+      sell:$("pSell").value,stock:$("pStock").value});
+    if(U.editingProductId)DB.products=DB.products.map(function(x){return x.id===p.id?p:x;});
+    else DB.products.push(p);
+    saveDB();U.showProductForm=false;U.editingProductId=null;VIEWS.list();
+    toast2(t("পণ্য সেভ হয়েছে ✓","Product saved ✓"));};
+  Array.prototype.forEach.call(app.querySelectorAll("[data-pedit]"),function(b){
+    b.onclick=function(){U.editingProductId=b.getAttribute("data-pedit");
+      U.showProductForm=true;VIEWS.list();window.scrollTo(0,0);};});
+  Array.prototype.forEach.call(app.querySelectorAll("[data-pdel]"),function(b){
+    b.onclick=function(){
+      var id=b.getAttribute("data-pdel");
+      confirmBox(t("এই পণ্যটা মুছে ফেলবেন?","Delete this product?"),function(){
+        DB.products=DB.products.filter(function(p){return p.id!==id;});
+        saveDB();VIEWS.list();toast2(t("মুছে গেছে","Deleted"));},
+        t("হ্যাঁ, মুছুন","Yes, delete"));};});}
+
+/* ---------- Report ---------- */
+function changeText(cur,prev,goodWhenUp){
+  if(prev===0)return cur===0?"—":t("নতুন","new");
+  var pct=(cur-prev)/Math.abs(prev)*100;
+  var arrow=pct>0.05?"▲":pct<-0.05?"▼":"—";
+  var good=(pct>0)===goodWhenUp;
+  return '<span class="'+(Math.abs(pct)<=0.05?"":good?"pos":"neg")+'">'+arrow+" "+
+    Math.abs(pct).toFixed(1)+"%</span>";}
+VIEWS.report=function(){
+  var app=$("bizApp");
+  var range=U.repCustom||presetRange(U.repPeriod);
+  var s=summarize(range[0],range[1]);
+  var html=header("রিপোর্ট","Report","লাভ-লসের সহজ হিসাব","Simple profit & loss")+
+    periodChips(U.repPeriod,U.repCustom,"rep");
+  if(DB.entries.length===0){
+    app.innerHTML=html+emptyState()+backupHtml();
+    bindHeader();bindGoAdd(app);bindBackup(app);
+    bindPeriodChips("rep",function(){return{period:U.repPeriod,custom:U.repCustom};},
+      function(p,c){U.repPeriod=p;U.repCustom=c;},VIEWS.report);
+    return;}
+  var expCats=Object.keys(s.byCat).map(function(id){return{id:id,amt:s.byCat[id]};})
+    .sort(function(a,b){return b.amt-a.amt;});
+  var margin=s.sales>0?s.profit/s.sales*100:0;
+  html+='<div class="bz-card"><h3>'+esc(t("লাভ-লস","Profit & Loss"))+'</h3>'+
+   '<div class="bz-sub">'+esc(rangeText(range[0],range[1]))+'</div>'+
+   '<div class="bz-kv"><span class="kk">🛒 '+esc(t("মোট বিক্রি","Total sales"))+'</span><span class="vv pos">'+fmt(s.sales)+'</span></div>'+
+   '<div class="bz-kv"><span class="kk">📦 '+esc(t("পণ্য কেনা","Product purchase"))+'</span><span class="vv neg">−'+fmt(s.purchase)+'</span></div>'+
+   '<div class="bz-kv subtotal"><span class="kk">'+esc(t("গ্রস লাভ","Gross profit"))+'</span><span class="vv '+
+   (s.gross>=0?"pos":"neg")+'">'+fmt(s.gross)+'</span></div>'+
+   (s.otherInc>0?'<div class="bz-kv"><span class="kk">💰 '+esc(t("অন্যান্য আয়","Other income"))+
+     '</span><span class="vv pos">+'+fmt(s.otherInc)+'</span></div>':"")+
+   (expCats.length?'<div class="bz-grouph" style="margin:14px 0 0">'+esc(t("খরচের তালিকা","Expenses"))+'</div>'+
+     expCats.map(function(c){
+       return '<div class="bz-kv"><span class="kk">'+catInfo(c.id).icon+" "+esc(catName(c.id))+
+        '</span><span class="vv neg">−'+fmt(c.amt)+'</span></div>';}).join(""):"")+
+   '<div class="bz-kv subtotal"><span class="kk">'+esc(t("মোট খরচ (পণ্য কেনা ছাড়া)","Total expense (excl. product)"))+
+   '</span><span class="vv neg">−'+fmt(s.expTotal)+'</span></div>'+
+   '<div class="bz-kv grand"><span class="kk">'+esc(s.profit>=0?t("নেট লাভ","Net profit"):t("নেট লস","Net loss"))+
+   '</span><span class="vv '+(s.profit>=0?"pos":"neg")+'">'+fmt(Math.abs(s.profit))+'</span></div>'+
+   '<div class="bz-kv"><span class="kk">'+esc(t("লাভের হার (বিক্রির তুলনায়)","Profit rate (of sales)"))+
+   '</span><span class="vv '+(margin>=0?"pos":"neg")+'">'+margin.toFixed(1)+'%</span></div>'+
+   (s.orders>0?'<div class="bz-kv"><span class="kk">'+esc(t("অর্ডার সংখ্যা","Orders"))+
+     '</span><span class="vv">'+fmtN(Math.round(s.orders))+'</span></div>'+
+     '<div class="bz-kv"><span class="kk">'+esc(t("গড় অর্ডার মূল্য","Average order value"))+
+     '</span><span class="vv">'+fmt(s.avgOrder)+'</span></div>':"")+
+   '</div>';
+  /* comparison with the previous period of the same length */
+  var len=daysIncl(range[0],range[1]);
+  var prevTo=dAdd(range[0],-1),prevFrom=dAdd(prevTo,-(len-1));
+  var ps=summarize(prevFrom,prevTo);
+  html+='<div class="bz-card"><h3>'+esc(t("আগের সময়ের সঙ্গে তুলনা","Compared to previous period"))+'</h3>'+
+   '<div class="bz-sub">'+esc(rangeText(prevFrom,prevTo))+'</div>'+
+   '<div class="bz-kv"><span class="kk">🛒 '+esc(t("বিক্রি","Sales"))+'</span><span class="vv">'+
+   fmt(s.sales)+" · "+changeText(s.sales,ps.sales,true)+'</span></div>'+
+   '<div class="bz-kv"><span class="kk">🧾 '+esc(t("মোট খরচ","Total cost"))+'</span><span class="vv">'+
+   fmt(s.totalCost)+" · "+changeText(s.totalCost,ps.totalCost,false)+'</span></div>'+
+   '<div class="bz-kv"><span class="kk">'+esc(t("লাভ","Profit"))+'</span><span class="vv">'+
+   fmt(s.profit)+" · "+changeText(s.profit,ps.profit,true)+'</span></div></div>';
+  /* monthly summary, last 12 months */
+  var rows="";
+  for(var i=11;i>=0;i--){
+    var ms=addMonths(monthStart(todayStr()),-i);
+    var ms2=summarize(ms,monthEnd(ms));
+    rows+='<tr><td>'+esc(monthLabel(ms))+'</td><td class="num">'+fmt(ms2.sales)+
+     '</td><td class="num">'+fmt(ms2.totalCost)+'</td><td class="num '+
+     (ms2.profit>=0?"pos":"neg")+'" style="font-weight:800">'+fmt(ms2.profit)+'</td></tr>';}
+  html+='<div class="bz-card"><h3>'+esc(t("মাসে মাসে হিসাব (শেষ ১২ মাস)","Month by month (last 12 months)"))+'</h3>'+
+   '<table class="bz-table"><thead><tr><th>'+esc(t("মাস","Month"))+'</th><th>'+esc(t("বিক্রি","Sales"))+
+   '</th><th>'+esc(t("খরচ","Cost"))+'</th><th>'+esc(t("লাভ","Profit"))+'</th></tr></thead><tbody>'+
+   rows+'</tbody></table></div>';
+  html+='<div class="bz-row bz-noprint" style="margin-top:16px">'+
+   '<button class="bz-btn" id="repCsv" type="button">⬇️ '+esc(t("CSV ডাউনলোড","Download CSV"))+'</button>'+
+   '</div>';
+  html+=backupHtml();
+  app.innerHTML=html;
+  bindHeader();bindBackup(app);
+  bindPeriodChips("rep",function(){return{period:U.repPeriod,custom:U.repCustom};},
+    function(p,c){U.repPeriod=p;U.repCustom=c;},VIEWS.report);
+  $("repCsv").onclick=function(){
+    var lines=[["From","To","Period","Type","Category","Amount (BDT)","Orders","Payment","Note"]];
+    DB.entries.filter(function(e){return e.to>=range[0]&&e.from<=range[1];})
+      .sort(function(a,b){return a.from<b.from?-1:1;})
+      .forEach(function(e){
+        lines.push([e.from,e.to,e.period,e.type,catInfo(e.catId).en,e.amount,e.orders||"",e.pay,e.note||""]);});
+    var csv="﻿"+lines.map(function(r){
+      return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\r\n");
+    download("hisab-"+range[0]+"-to-"+range[1]+".csv",csv,"text/csv;charset=utf-8");
+    toast2(t("CSV ডাউনলোড হয়েছে ✓","CSV downloaded ✓"));};};
+function backupHtml(){
+  return '<div class="bz-card bz-noprint"><h3>'+esc(t("ব্যাকআপ","Backup"))+'</h3>'+
+   '<div class="bz-sub">'+esc(t("আপনার হিসাব শুধু এই ডিভাইসেই থাকে। মাঝে মাঝে ব্যাকআপ ফাইলটা নামিয়ে রাখুন — ডিভাইস বদলালে বা ব্রাউজার ডেটা মুছলে এটা দিয়েই ফেরত আনা যাবে।",
+     "Your hisab stays only on this device. Download a backup file now and then — it restores everything on a new device."))+'</div>'+
+   '<div class="bz-row" style="margin-top:12px">'+
+   '<button class="bz-btn" id="bkExport" type="button">⬇️ '+esc(t("ব্যাকআপ ডাউনলোড","Download backup"))+'</button>'+
+   '<button class="bz-btn" id="bkImport" type="button">⬆️ '+esc(t("ব্যাকআপ ফেরত আনুন","Restore backup"))+'</button>'+
+   '<input type="file" id="bkFile" accept=".json,application/json" hidden>'+
+   '<button class="bz-btn danger" id="bkReset" type="button">'+esc(t("এই বিজনেসের সব ডেটা মুছুন","Delete this business's data"))+'</button>'+
+   '</div></div>';}
+function bindBackup(app){
+  var ex=$("bkExport"),im=$("bkImport"),file=$("bkFile"),rs=$("bkReset");
+  if(ex)ex.onclick=function(){
+    download("hisab-backup-"+todayStr()+".json",
+      JSON.stringify({app:"psc-hisab",version:1,exportedAt:new Date().toISOString(),
+        businessId:activeBizId,businessName:currentBizName(),
+        entries:DB.entries,products:DB.products,customCats:DB.customCats},null,2));
+    toast2(t("ব্যাকআপ ডাউনলোড হয়েছে ✓","Backup downloaded ✓"));};
+  if(im&&file)im.onclick=function(){file.click();};
+  if(file)file.onchange=function(){
+    var f=file.files&&file.files[0];if(!f)return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var p=JSON.parse(String(reader.result||""));
+        var data=(p&&(Array.isArray(p.entries)||Array.isArray(p.products)))?p:
+          (p&&(Array.isArray(p.expenses)||Array.isArray(p.sales)))?migrateOld(p):null;
+        if(!data)throw new Error("bad file");
+        confirmBox(t("ব্যাকআপের হিসাব দিয়ে এখনকার সব হিসাব বদলে যাবে। ঠিক আছে?",
+          "This replaces all current hisab with the backup. Continue?"),function(){
+          adoptDB(data);saveDB();refresh();
+          toast2(t("ব্যাকআপ ফেরত এসেছে ✓","Backup restored ✓"));},
+          t("হ্যাঁ, ফেরত আনুন","Yes, restore"));
+      }catch(e){toast2(t("এই ফাইলটা পড়া যায়নি","Could not read this file"));}
+      file.value="";};
+    reader.readAsText(f);};
+  if(rs)rs.onclick=function(){
+    confirmBox(t("সত্যিই এই বিজনেসের সব হিসাব মুছে ফেলবেন? অন্য বিজনেসের হিসাব থাকবে। ব্যাকআপ না থাকলে ফেরত আনা যাবে না।",
+      "Really delete all hisab of this business? Other businesses stay untouched. Without a backup it cannot be recovered."),function(){
+      DB=defaultDB();saveDB();refresh();
+      toast2(t("সব ডেটা মুছে গেছে","All data deleted"));},
+      t("হ্যাঁ, সব মুছুন","Yes, delete all"));}}
+
+/* ---------- init / route sync ---------- */
+document.body.classList.toggle("bz-admin",isAdminRoute());
+renderNav();
+window.addEventListener("hashchange",function(){
+  document.body.classList.toggle("bz-admin",isAdminRoute());
+  if(isAdminRoute()){$("bizApp").hidden=true;}
+  else if(U.view!=="home"){$("calculatorWrap").hidden=true;$("bizApp").hidden=false;}
+  renderNav();});
+document.addEventListener("click",function(ev){
+  var lb=ev.target.closest?ev.target.closest("[data-lang-btn]"):null;
+  if(lb)setTimeout(function(){renderNav();
+    if(U.view!=="home"&&!isAdminRoute()){if(U.view==="add")syncForm();VIEWS[U.view]();}},0);});
+})();
+</script>
+
 </body>
 </html>
