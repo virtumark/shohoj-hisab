@@ -1786,16 +1786,14 @@ function handleRemoveAdmin(auth, rawEmail) {
 /* ============================================================
    CONFIG — backend endpoint (Google Apps Script Web App URL)
    ------------------------------------------------------------
-   After the one-time setup (Admin > Setup), paste the Web App
-   URL (…/exec) between the quotes below so every visitor's
-   form reaches the owner's Google Sheet. Until then it can be
-   tested on one device via Admin > Setup, which saves an
-   override in localStorage ("psc_endpoint"). While this is
-   empty, submissions stay queued on the visitor's device and
-   are retried automatically — they are never silently lost.
+   Connected: every visitor's form submissions, feedback and
+   admin OTP login go to the owner's Google Sheet backend out
+   of the box. For testing another deployment, Admin > Setup
+   can save an override in localStorage ("psc_endpoint"),
+   which takes precedence over this URL on that device only.
    ============================================================ */
 var CONFIG={
-  APPS_SCRIPT_URL:""  /* <-- paste the Apps Script Web App URL here */
+  APPS_SCRIPT_URL:"https://script.google.com/macros/s/AKfycbwDC05lefHGbmuy14bzEb7D9LlCaKaXip4JijDGCN7aPs3Z51vXONncdPnfKfJlrgTbUQ/exec"
 };
 var LS={theme:"psc_theme",profile:"psc_profile",queue:"psc_queue",endpoint:"psc_endpoint"};
 var SS={admin:"psc_admin_session"};
@@ -2023,17 +2021,17 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
  confirmRemoveAdmin:function(email){return email+"-এর অ্যাডমিন অ্যাক্সেস বাদ দেবেন?";},
  rolesNote:"রোলসমূহ: সুপার অ্যাডমিন = সব নিয়ন্ত্রণ (অ্যাডমিন যোগ/বাদসহ) · অ্যাডমিন = দেখা, এডিট, ডিলিট · মডারেটর = দেখা + শুধু স্ট্যাটাস/নোট · এডিটর = দেখা + তথ্য এডিট (ডিলিট নয়) · ভিউয়ার = শুধু দেখা।",
  roleNames:{superadmin:"সুপার অ্যাডমিন",admin:"অ্যাডমিন",moderator:"মডারেটর",editor:"এডিটর",viewer:"ভিউয়ার (শুধু দেখা)"},
- setupTitle:"একবারের সেটআপ (Google Sheet ব্যাকএন্ড)",
- setupSub:"ফর্মের তথ্য আপনার নিজের Google Sheet-এ আসবে এবং অ্যাডমিন লগইনও সেখান থেকেই নিয়ন্ত্রিত হবে। নিচের ধাপগুলো একবারই করতে হবে।",
+ setupTitle:"ব্যাকএন্ড সেটআপ (Google Sheet)",
+ setupSub:"✅ ব্যাকএন্ড ইতিমধ্যে কানেক্ট করা আছে — সব ভিজিটরের ফর্ম, রিভিউ আর অ্যাডমিন লগইন (OTP) সরাসরি আপনার Google Sheet-এ যাবে, নতুন করে সেটআপ লাগবে না। নিচের ধাপগুলো শুধু রেফারেন্সের জন্য — ভবিষ্যতে আবার ডিপ্লয় করতে হলে কাজে লাগবে।",
  endpointLabel:"Apps Script Web App URL",
- endpointHint:"এই URL এই ডিভাইসের ব্রাউজারে সেভ থাকবে (টেস্টের জন্য)। সব ভিজিটরের জন্য চালু করতে URLটি Muse-কে পাঠান — কোডে বসিয়ে দিলে সবার ফর্ম আপনার শিটে আসবে।",
+ endpointHint:"কানেক্ট করা URL-টি কোডেই বসানো আছে, তাই সবার জন্য চালু। এখানে অন্য URL সেভ করলে শুধু এই ডিভাইসে টেস্টের জন্য সেটি ব্যবহার হবে; মুছে ফেললে আবার কানেক্ট করা URL-টাই চলবে।",
  endpointSave:"URL সেভ করুন",endpointTest:"সংযোগ টেস্ট করুন",endpointClear:"মুছে ফেলুন",
  endpointSaved:"URL সেভ হয়েছে ✓ এখন লগইন/টেস্ট করে দেখুন।",
  endpointCleared:"সেভ করা URL মুছে ফেলা হয়েছে।",
  endpointInvalid:"URLটি সঠিক মনে হচ্ছে না — https://script.google.com/macros/s/…/exec আকারের হতে হবে।",
  endpointTestOk:"সংযোগ ঠিক আছে ✓ ব্যাকএন্ড কাজ করছে।",
  endpointTestFail:"সংযোগ হয়নি। URL, ডিপ্লয় সেটিং (Execute as: Me, Access: Anyone) আর ইন্টারনেট দেখে আবার চেষ্টা করুন।",
- setupStatusReady:"✅ ব্যাকএন্ড URL সেট করা আছে।",
+ setupStatusReady:"✅ ব্যাকএন্ড কানেক্ট করা আছে — ফর্ম, রিভিউ আর অ্যাডমিন লগইন সবার জন্য চালু।",
  setupStatusMissing:"⚠️ এখনো ব্যাকএন্ড URL সেট হয়নি। সেটআপ শেষ না হওয়া পর্যন্ত ভিজিটরদের ফর্মের তথ্য তাদের নিজের ডিভাইসেই জমা থাকবে (হারাবে না, পরে পাঠানো হবে) — কিন্তু আপনার কাছে আসবে না।",
  scriptCodeTitle:"Apps Script কোড (পুরোটা কপি করুন)",copyCode:"⧉ কোড কপি করুন",codeCopied:"কোড কপি হয়েছে ✓",
  setupSteps:[
@@ -2044,7 +2042,7 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
   ["<b>Deploy → New deployment</b> চাপুন, টাইপ হিসেবে <b>Web app</b> বেছে নিন।","Click <b>Deploy → New deployment</b> and choose type <b>Web app</b>."],
   ["<b>Execute as: Me</b> এবং <b>Who has access: Anyone</b> সিলেক্ট করে Deploy করুন। Google অনুমতি চাইলে Allow করুন (নিজের শিট/ইমেইল ব্যবহারের অনুমতি)।","Select <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then Deploy. Allow the Google permissions when asked."],
   ["ডিপ্লয়ের পর পাওয়া <b>Web App URL</b> (…/exec দিয়ে শেষ) কপি করে উপরের ঘরে পেস্ট করে <b>URL সেভ করুন</b> চাপুন, তারপর <b>সংযোগ টেস্ট করুন</b>।","Copy the <b>Web App URL</b> (ends with /exec), paste it in the field above, click <b>Save URL</b>, then <b>Test connection</b>."],
-  ["টেস্ট ঠিক হলে এই পেজের <b>লগইন</b> ট্যাবে আপনার ইমেইল দিয়ে OTP নিয়ে লগইন করুন। তারপর <b>URLটি Muse-কে পাঠান</b> যাতে কোডে বসিয়ে সব ভিজিটরের জন্য চালু করা যায়।","When the test passes, log in from the <b>Login</b> tab with your email + OTP. Then <b>send the URL to Muse</b> so it can be hardcoded for all visitors."],
+  ["টেস্ট ঠিক হলে এই পেজের <b>লগইন</b> ট্যাবে আপনার ইমেইল দিয়ে OTP নিয়ে লগইন করুন। বর্তমান URL-টি ইতিমধ্যে কোডে বসানো আছে; নতুন করে ডিপ্লয় করে URL বদলালে নতুন URL-টি কোডে বসাতে হবে।","When the test passes, log in from the <b>Login</b> tab with your email + OTP. The current URL is already built into the code; if a redeployment changes the URL, the new one must be put into the code."],
   ["পরে কোড বদলালে <b>Deploy → Manage deployments → Edit → New version</b> দিয়ে আবার ডিপ্লয় করতে হবে, নাহলে পুরনো কোডই চলবে।","If you change the code later, redeploy via <b>Deploy → Manage deployments → Edit → New version</b>, otherwise the old code keeps running."]
  ],
  menuSettings:"সেটিংস",menuAccount:"অ্যাকাউন্ট",menuFeedback:"ফিডব্যাক / রিভিউ দিন",
@@ -2276,17 +2274,17 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
  confirmRemoveAdmin:function(email){return "Remove admin access for "+email+"?";},
  rolesNote:"Roles: Super Admin = full control (including managing admins) · Admin = view, edit, delete · Moderator = view + status/note only · Editor = view + edit fields (no delete) · Viewer = view only.",
  roleNames:{superadmin:"Super Admin",admin:"Admin",moderator:"Moderator",editor:"Editor",viewer:"Viewer (view only)"},
- setupTitle:"One-Time Setup (Google Sheet backend)",
- setupSub:"Form submissions will arrive in your own Google Sheet, and admin login is controlled from there too. These steps are needed only once.",
+ setupTitle:"Backend Setup (Google Sheet)",
+ setupSub:"✅ The backend is already connected — every visitor's form submissions, feedback and admin OTP login go straight to your Google Sheet, no setup needed. The steps below are kept for reference, in case you ever need to redeploy.",
  endpointLabel:"Apps Script Web App URL",
- endpointHint:"This URL is saved in this device's browser (for testing). To enable it for all visitors, send the URL to Muse — once hardcoded, every visitor's form reaches your sheet.",
+ endpointHint:"The connected URL is built into the code, so it works for all visitors. Saving a different URL here only overrides it on this device for testing; clearing it restores the connected URL.",
  endpointSave:"Save URL",endpointTest:"Test connection",endpointClear:"Clear",
  endpointSaved:"URL saved ✓ Now test / log in.",
  endpointCleared:"Saved URL cleared.",
  endpointInvalid:"That URL doesn't look right — it should look like https://script.google.com/macros/s/…/exec",
  endpointTestOk:"Connection OK ✓ The backend is working.",
  endpointTestFail:"Connection failed. Check the URL, deploy settings (Execute as: Me, Access: Anyone) and your internet, then try again.",
- setupStatusReady:"✅ Backend URL is set.",
+ setupStatusReady:"✅ Backend connected — forms, feedback and admin login work for all visitors.",
  setupStatusMissing:"⚠️ Backend URL is not set yet. Until setup is finished, visitors' form data stays queued on their own devices (not lost, sent later) — but it does not reach you.",
  scriptCodeTitle:"Apps Script code (copy it all)",copyCode:"⧉ Copy code",codeCopied:"Code copied ✓",
  setupSteps:[
@@ -2297,7 +2295,7 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
   ["<b>Deploy → New deployment</b> চাপুন, টাইপ হিসেবে <b>Web app</b> বেছে নিন।","Click <b>Deploy → New deployment</b> and choose type <b>Web app</b>."],
   ["<b>Execute as: Me</b> এবং <b>Who has access: Anyone</b> সিলেক্ট করে Deploy করুন। Google অনুমতি চাইলে Allow করুন।","Select <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then Deploy. Allow the Google permissions when asked."],
   ["ডিপ্লয়ের পর পাওয়া <b>Web App URL</b> (…/exec দিয়ে শেষ) কপি করে উপরের ঘরে পেস্ট করে <b>URL সেভ করুন</b> চাপুন, তারপর <b>সংযোগ টেস্ট করুন</b>।","Copy the <b>Web App URL</b> (ends with /exec), paste it in the field above, click <b>Save URL</b>, then <b>Test connection</b>."],
-  ["টেস্ট ঠিক হলে <b>লগইন</b> ট্যাবে আপনার ইমেইল দিয়ে OTP নিয়ে লগইন করুন। তারপর <b>URLটি Muse-কে পাঠান</b> যাতে কোডে বসিয়ে সব ভিজিটরের জন্য চালু করা যায়।","When the test passes, log in from the <b>Login</b> tab with your email + OTP. Then <b>send the URL to Muse</b> so it can be hardcoded for all visitors."],
+  ["টেস্ট ঠিক হলে <b>লগইন</b> ট্যাবে আপনার ইমেইল দিয়ে OTP নিয়ে লগইন করুন। বর্তমান URL-টি ইতিমধ্যে কোডে বসানো আছে; নতুন করে ডিপ্লয় করে URL বদলালে নতুন URL-টি কোডে বসাতে হবে।","When the test passes, log in from the <b>Login</b> tab with your email + OTP. The current URL is already built into the code; if a redeployment changes the URL, the new one must be put into the code."],
   ["পরে কোড বদলালে <b>Deploy → Manage deployments → Edit → New version</b> দিয়ে আবার ডিপ্লয় করতে হবে।","If you change the code later, redeploy via <b>Deploy → Manage deployments → Edit → New version</b>, otherwise the old code keeps running."]
  ],
  menuSettings:"Settings",menuAccount:"Account",menuFeedback:"Give feedback / review",
