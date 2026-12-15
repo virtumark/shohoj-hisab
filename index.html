@@ -24,12 +24,12 @@
   --line:#dde5f0; --text:#14213a; --muted:#5b6b84; --faint:#8494ad;
   --indigo:#4f46e5; --violet:#7c3aed; --teal:#0d9488; --green:#059669; --bright:#10b981;
   --amber:#d97706; --amberbg:#fef3c7; --red:#dc2626; --redbg:#fee2e2; --greenbg:#d1fae5;
-  --blue:#2563eb; --shadow:0 10px 30px rgba(20,33,58,.08); --shadow2:0 18px 44px rgba(79,70,229,.18);
+  --blue:#2563eb; --cost:#4338ca; --profit:#047857; --costbg:rgba(79,70,229,.10); --profitbg:rgba(5,150,105,.12); --shadow:0 10px 30px rgba(20,33,58,.08); --shadow2:0 18px 44px rgba(79,70,229,.18);
 }
 html[data-theme="light"]{color-scheme:light}
 html[data-theme="dark"]{color-scheme:dark;
   --bg:#0b1120;--bg2:#111a30;--card:#141e33;--card2:#1a2742;--input:#1c2a47;--line:#27375a;
-  --text:#eef2fb;--muted:#a5b3cc;--faint:#7e8fb0;--amberbg:#3a2c07;--redbg:#3d1114;--greenbg:#06392a;
+  --text:#eef2fb;--muted:#a5b3cc;--cost:#a5b4fc;--profit:#6ee7b7;--costbg:rgba(99,102,241,.20);--profitbg:rgba(16,185,129,.18);--faint:#7e8fb0;--amberbg:#3a2c07;--redbg:#3d1114;--greenbg:#06392a;
   --shadow:0 10px 30px rgba(0,0,0,.35);--shadow2:0 18px 44px rgba(0,0,0,.45)}
 html{background:var(--bg)}
 body{margin:0;color:var(--text);font-family:"Hind Siliguri","Plus Jakarta Sans",system-ui,sans-serif;
@@ -105,6 +105,21 @@ html[data-theme="dark"] .badge{background:#2a2560;color:#c7d2fe}
 .inwrap input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .inwrap.big{background:linear-gradient(135deg,rgba(79,70,229,.09),rgba(13,148,136,.09));border-color:var(--indigo)}
 .inwrap.big input{font-size:24px;padding:14px 0}
+/* main manual inputs: product cost + desired net profit */
+.field.manual-cost>label,.field.manual-profit>label{font-weight:700}
+.field.manual-cost>label>span:first-child{color:var(--cost)}
+.field.manual-profit>label>span:first-child{color:var(--profit)}
+.inwrap.manual-cost,.inwrap.manual-profit{position:relative}
+.inwrap.manual-cost{background:var(--costbg);border-color:var(--indigo);box-shadow:0 0 0 3px rgba(79,70,229,.14)}
+.inwrap.manual-profit{background:var(--profitbg);border-color:var(--green);box-shadow:0 0 0 3px rgba(5,150,105,.16)}
+.inwrap.manual-cost:focus-within{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(79,70,229,.30)}
+.inwrap.manual-profit:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(5,150,105,.32)}
+.inwrap.manual-cost .pre{color:var(--cost);font-weight:800}
+.inwrap.manual-profit .pre{color:var(--profit);font-weight:800}
+.manualtag{position:absolute;top:-9px;right:10px;z-index:1;border-radius:999px;color:#fff;
+  font-size:10.5px;font-weight:800;line-height:1.5;padding:1px 8px;white-space:nowrap;pointer-events:none}
+.manual-cost .manualtag{background:var(--indigo)}
+.manual-profit .manualtag{background:var(--green)}
 .inwrap input::placeholder{color:var(--faint);font-size:14.5px;font-weight:500;opacity:1}
 .inwrap input:focus::placeholder{color:transparent}
 .tcard .inwrap{padding:0 11px}
@@ -464,6 +479,12 @@ html[data-theme="dark"] .codeblock{background:#070d1a;border:1px solid var(--lin
 .dangerzone p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65}
 .dangerzone .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
 body.psc-logged-out #bizNav{display:none!important}
+body.psc-guest:not(.bz-admin) #bizNav{display:flex!important}
+body.psc-guest .identitychip{border-style:dashed;border-color:var(--indigo);color:var(--indigo)}
+.skiplink{display:block;width:100%;background:none;border:0;color:var(--indigo);font-weight:700;
+  font-size:15.5px;padding:13px 10px 4px;min-height:2.9rem;text-decoration:underline;text-underline-offset:4px}
+.skiplink:hover{color:var(--violet)}
+.skiplink:focus-visible{outline:3px solid rgba(79,70,229,.35);outline-offset:2px;border-radius:10px}
 .feedbackcard{margin-top:18px}
 .stars{display:flex;gap:4px;margin-top:8px}
 .stars button{border:0;background:transparent;font-size:38px;line-height:1;padding:4px 2px;color:var(--line);min-width:44px;min-height:44px}
@@ -541,8 +562,8 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
           <div class="ddhead" id="menuHead"></div>
           <button class="dditem" id="menuSettings" type="button" role="menuitem" aria-expanded="false"><span aria-hidden="true">⚙️</span><span data-i18n="menuSettings"></span><span class="chev" aria-hidden="true">▾</span></button>
           <div class="ddsub" id="menuSettingsSub" hidden>
-            <button class="dditem" id="menuAccount" type="button" role="menuitem"><span aria-hidden="true">👤</span><span data-i18n="menuAccount"></span></button>
-            <div class="ddlabel" data-i18n="menuMyBusinesses"></div>
+            <button class="dditem" id="menuAccount" type="button" role="menuitem"><span aria-hidden="true">👤</span><span id="menuAccountLabel" data-i18n="menuAccount"></span></button>
+            <div class="ddlabel" id="menuBizLabel" data-i18n="menuMyBusinesses"></div>
             <div id="menuBizList"></div>
             <button class="dditem" id="menuAddBusiness" type="button" role="menuitem"><span aria-hidden="true">➕</span><span data-i18n="menuAddBusiness"></span></button>
             <button class="dditem danger" id="menuLogout" type="button" role="menuitem"><span aria-hidden="true">🚪</span><span data-i18n="menuLogout"></span></button>
@@ -602,14 +623,14 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
           <span class="badge" id="rangeBadge"></span>
         </div>
         <div class="grid2">
-          <div class="field">
+          <div class="field manual-cost">
             <label for="inProduct"><span data-i18n="productCost"></span><br><span class="en" data-i18n="productCostSub"></span></label>
-            <div class="inwrap"><span class="pre">৳</span><input id="inProduct" type="number" inputmode="decimal" min="0" step="any"></div>
+            <div class="inwrap manual-cost"><span class="manualtag" data-i18n="manualTag" aria-hidden="true"></span><span class="pre">৳</span><input id="inProduct" type="number" inputmode="decimal" min="0" step="any"></div>
             <div class="hint" id="productHint"></div>
           </div>
-          <div class="field">
+          <div class="field manual-profit">
             <label for="inProfit"><span data-i18n="desiredProfit"></span><br><span class="en" data-i18n="desiredProfitSub"></span></label>
-            <div class="inwrap"><span class="pre">৳</span><input id="inProfit" type="number" inputmode="decimal" step="any"></div>
+            <div class="inwrap manual-profit"><span class="manualtag" data-i18n="manualTag" aria-hidden="true"></span><span class="pre">৳</span><input id="inProfit" type="number" inputmode="decimal" step="any"></div>
             <div class="hint onlyB" data-i18n="profitHintB"></div>
           </div>
         </div>
@@ -1024,6 +1045,10 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
         <div class="formactions">
           <button class="btn primary" id="obSubmit" type="submit"></button>
         </div>
+        <div id="obSkipWrap" hidden>
+          <button class="skiplink" id="obSkip" type="button"></button>
+          <div class="hint" id="obSkipNote" style="text-align:center"></div>
+        </div>
       </form>
       <div class="dangerzone" id="obDanger" hidden>
         <h3 data-i18n="deleteBizTitle"></h3>
@@ -1065,6 +1090,7 @@ input[type=file].hiddenfile{position:absolute;width:1px;height:1px;opacity:0;ove
     <div class="bizlist" id="bizListItems"></div>
     <div class="formactions">
       <button class="btn primary" id="bizListAdd" type="button"></button>
+      <button class="btn" id="bizListGuest" type="button" hidden></button>
       <button class="btn" id="bizListLogout" type="button" hidden></button>
     </div>
   </div>
@@ -1961,7 +1987,7 @@ function handleRemoveAdmin(auth, rawEmail) {
 var CONFIG={
   APPS_SCRIPT_URL:"https://script.google.com/macros/s/AKfycbwDC05lefHGbmuy14bzEb7D9LlCaKaXip4JijDGCN7aPs3Z51vXONncdPnfKfJlrgTbUQ/exec"
 };
-var LS={theme:"psc_theme",lang:"psc_lang",profile:"psc_profile",businesses:"psc_businesses_v1",calc:"psc_calc_settings_v1",queue:"psc_queue",endpoint:"psc_endpoint"};
+var LS={theme:"psc_theme",lang:"psc_lang",profile:"psc_profile",businesses:"psc_businesses_v1",calc:"psc_calc_settings_v1",queue:"psc_queue",endpoint:"psc_endpoint",guest:"psc_guest_mode_v1"};
 var SS={admin:"psc_admin_session"};
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
@@ -2029,7 +2055,7 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
  profitHintB:"এই লাভ পেতে CPR কত পর্যন্ত চলবে, সেটাও দেখাবে।",
  productProfit:"পণ্য ও লাভ",productProfitSub:"পণ্য কিনতে কত খরচ, আর প্রতি সফল ডেলিভারিতে কত লাভ চান।",
  productCost:"পণ্যের খরচ (বাইং প্রাইস)",productCostSub:"Product Cost",productCostShort:"পণ্যের খরচ",
- desiredProfit:"কাঙ্ক্ষিত নেট লাভ",desiredProfitSub:"প্রতি সফল ডেলিভারিতে",
+ desiredProfit:"কাঙ্ক্ষিত নেট লাভ",desiredProfitSub:"প্রতি সফল ডেলিভারিতে",manualTag:"✎ নিজে বসান",
  advertising:"বিজ্ঞাপন",advertisingSub:"CPR, ডলার রেট আর টার্গেট ROAS লক করা থাকে — বদলাতে লক আইকনে ক্লিক করে আনলক করুন।",
  adCostOrder:"বিজ্ঞাপন খরচ / অর্ডার (CPR)",adCostOrderSub:"Ad Cost / Order",cprSub:"CPR · চার্ট অনুযায়ী",
  dollarRate:"ডলার রেট",dollarRateSub:"USD → BDT",dollarRateHint:"ডলার রেট বদলালে অ্যাড খরচও বদলাবে।",
@@ -2153,8 +2179,8 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
   "বর্তমান CPR $"+x.cpr+"-এ নেট লাভ = <b>৳"+x.net+"</b> প্রতি সফল ডেলিভারিতে"];},
  /* theme / profile / onboarding */
  themeDark:"ডার্ক মোড",themeLight:"লাইট মোড",profileBtn:"👤 প্রোফাইল",
- obTitleNew:"স্বাগতম! প্রথমে আপনার তথ্য দিন",
- obSubNew:"ক্যালকুলেটর ব্যবহারের আগে আপনার ব্যবসার কিছু তথ্য দিন। তারকা (*) দেওয়া ঘরগুলো বাধ্যতামূলক, বাকিগুলো চাইলে দিতে পারেন।",
+ obTitleNew:"স্বাগতম! অ্যাকাউন্ট খুলুন (ঐচ্ছিক)",
+ obSubNew:"অ্যাকাউন্ট খুললে আপনার তথ্য সেভ থাকবে। তারকা (*) দেওয়া ঘরগুলো বাধ্যতামূলক, বাকিগুলো ঐচ্ছিক। চাইলে নিচের “পরে অ্যাকাউন্ট খুলুন” দিয়ে অ্যাকাউন্ট ছাড়াও টেস্টিং করতে পারবেন।",
  obTitleEdit:"আপনার প্রোফাইল",
  obSubEdit:"তথ্য বদলে আবার সাবমিট করলে আপডেট হয়ে যাবে। তারকা (*) দেওয়া ঘরগুলো বাধ্যতামূলক।",
  fFullName:"পুরো নাম",fFullNamePh:"যেমন: মোঃ রাহিম উদ্দিন",
@@ -2166,7 +2192,7 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
  fBusinessCat:"বিজনেস ক্যাটাগরি",fProductCat:"প্রোডাক্ট ক্যাটাগরি",
  fBusinessOther:"বিজনেস ক্যাটাগরি লিখুন",fProductOther:"প্রোডাক্ট ক্যাটাগরি লিখুন",
  fOtherPh:"নিজের মতো করে লিখুন",fOptional:"(ঐচ্ছিক)",fSelectOptional:"সিলেক্ট করুন (ঐচ্ছিক)",
- obSubmitNew:"সাবমিট করে ক্যালকুলেটর শুরু করুন",obSubmitEdit:"আপডেট সাবমিট করুন",
+ obSubmitNew:"অ্যাকাউন্ট খুলে শুরু করুন",obSubmitEdit:"আপডেট সাবমিট করুন",
  obSending:"পাঠানো হচ্ছে…",
  obQueueNote:"নোট: সেটআপ সম্পূর্ণ না হওয়া পর্যন্ত আপনার তথ্য এই ডিভাইসেই সংরক্ষিত থাকবে এবং সেটআপ হলেই স্বয়ংক্রিয়ভাবে পাঠিয়ে দেওয়া হবে।",
  errName:"পুরো নাম লিখুন।",errPhone:"সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।",
@@ -2179,6 +2205,12 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
  obSuccessSent:"আপনার তথ্য ওয়েবসাইটের মালিকের কাছে পৌঁছে গেছে। এখন ক্যালকুলেটর ব্যবহার করুন।",
  obSuccessQueued:"আপনার তথ্য এই ডিভাইসে সংরক্ষিত হয়েছে। সংযোগ/সেটআপ ঠিক হলেই এটি স্বয়ংক্রিয়ভাবে মালিকের কাছে পাঠিয়ে দেওয়া হবে — হারিয়ে যাবে না।",
  obSuccessBtn:"ক্যালকুলেটর ব্যবহার করুন",obCloseBtn:"বন্ধ করুন",
+ skipAccount:"পরে অ্যাকাউন্ট খুলুন",
+ skipAccountNote:"অ্যাকাউন্ট না খুলেও টেস্টিংয়ের জন্য পুরো ক্যালকুলেটর ও হিসাব ব্যবহার করতে পারবেন। পরে উপরের “অ্যাকাউন্ট খুলুন” বাটন থেকে যেকোনো সময় অ্যাকাউন্ট খুলতে পারবেন — গেস্ট হিসেবে করা হিসাবও তখন আপনার বিজনেসে চলে যাবে, কিছু হারাবে না।",
+ createAccount:"অ্যাকাউন্ট খুলুন",guestChip:"অ্যাকাউন্ট খুলুন",
+ guestMenuHead:"গেস্ট হিসেবে ব্যবহার করছেন",guestMenuSub:"তথ্য সেভ রাখতে অ্যাকাউন্ট খুলুন",
+ guestToast:"গেস্ট হিসেবে ঢুকেছেন — অ্যাকাউন্ট ছাড়াই টেস্টিং করতে পারবেন ✓",
+ continueGuest:"অ্যাকাউন্ট ছাড়া ব্যবহার করুন",
  queueNotice:function(n){return "⏳ "+n+"টি তথ্য পাঠানো বাকি আছে — এই ডিভাইসে সংরক্ষিত আছে, সুযোগ হলেই পাঠিয়ে দেওয়া হবে।";},
  queueRetry:"এখনই পাঠানোর চেষ্টা করুন",queueSent:"বাকি তথ্য পাঠিয়ে দেওয়া হয়েছে ✓",
  countryNone:"কোনো দেশ মেলেনি — অন্য বানানে খুঁজুন।",
@@ -2251,7 +2283,7 @@ bn:{title:"প্রফিট ও সেলিং প্রাইস ক্য�
  accountSub:"আপনার বিজনেস প্রোফাইল সাজান — তথ্য এডিট করুন, বিজনেসের লোগো আর নিজের ছবি যোগ করুন। সেভ করলে আপডেট হয়ে যাবে।",
  accountSave:"সেভ করুন",
  menuMyBusinesses:"আমার বিজনেসসমূহ",menuAddBusiness:"নতুন বিজনেস যোগ করুন",menuLogout:"লগ আউট",
- welcomeTitle:"আবার স্বাগতম!",welcomeSub:"কোন বিজনেসে ঢুকবেন, সেটাতে ট্যাপ করুন। পাসওয়ার্ড লাগবে না — এই ডিভাইসেই আপনার বিজনেসগুলো সেভ আছে।",
+ welcomeTitle:"আবার স্বাগতম!",welcomeSub:"কোন বিজনেসে ঢুকবেন, সেটাতে ট্যাপ করুন। পাসওয়ার্ড লাগবে না — এই ডিভাইসেই আপনার বিজনেসগুলো সেভ আছে। অথবা অ্যাকাউন্ট ছাড়াই গেস্ট হিসেবে ব্যবহার করুন।",
  switchTitle:"বিজনেস বদলান",switchSub:"যে বিজনেসের হিসাব দেখতে চান, সেটাতে ট্যাপ করুন। প্রতিটা বিজনেসের হিসাব আলাদা আলাদা থাকবে। যত খুশি বিজনেস যোগ করা যাবে — কোনো সীমা নেই।",
  currentBiz:"এখন এই বিজনেসে আছেন ✓",enterBiz:"ঢুকুন →",switchBizGo:"বদলান →",
  addBizTitle:"নতুন বিজনেস যোগ করুন",addBizSub:"আরেকটা বিজনেসের তথ্য দিন — এর হিসাব সম্পূর্ণ আলাদা থাকবে। যত খুশি বিজনেস যোগ করা যাবে, কোনো সীমা নেই।",
@@ -2312,7 +2344,7 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
  profitHintB:"It also shows the CPR ceiling needed to earn this profit.",
  productProfit:"Product & Profit",productProfitSub:"What the product costs you, and the profit you want per successful delivery.",
  productCost:"Product Cost (Buying Price)",productCostSub:"পণ্যের খরচ",productCostShort:"Product Cost",
- desiredProfit:"Desired Net Profit",desiredProfitSub:"Per successful delivery",
+ desiredProfit:"Desired Net Profit",desiredProfitSub:"Per successful delivery",manualTag:"✎ Enter here",
  advertising:"Advertising",advertisingSub:"CPR, dollar rate and target ROAS stay locked — click the lock icon to unlock and edit.",
  adCostOrder:"Ad Cost / Order (CPR)",adCostOrderSub:"Ad Cost / Order",cprSub:"CPR · from chart",
  dollarRate:"Dollar Rate",dollarRateSub:"USD → BDT",dollarRateHint:"Ad cost follows the dollar rate.",
@@ -2435,8 +2467,8 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
   "At the current CPR of $"+x.cpr+", net profit = <b>৳"+x.net+"</b> per successful delivery"];},
  /* theme / profile / onboarding */
  themeDark:"Dark mode",themeLight:"Light mode",profileBtn:"👤 Profile",
- obTitleNew:"Welcome! Tell us about your business",
- obSubNew:"Before using the calculator, share a few details about your business. Fields marked (*) are required; the rest are optional.",
+ obTitleNew:"Welcome! Create your account (optional)",
+ obSubNew:"Creating an account saves your information. Fields marked (*) are required; the rest are optional. Or tap “Create account later” below to test everything without an account.",
  obTitleEdit:"Your Profile",
  obSubEdit:"Change anything and submit again to update. Fields marked (*) are required.",
  fFullName:"Full name",fFullNamePh:"e.g. Md. Rahim Uddin",
@@ -2448,7 +2480,7 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
  fBusinessCat:"Business category",fProductCat:"Product category",
  fBusinessOther:"Your business category",fProductOther:"Your product category",
  fOtherPh:"Type your own",fOptional:"(optional)",fSelectOptional:"Select (optional)",
- obSubmitNew:"Submit & start calculator",obSubmitEdit:"Submit update",
+ obSubmitNew:"Create account & start",obSubmitEdit:"Submit update",
  obSending:"Sending…",
  obQueueNote:"Note: until setup is complete, your information stays saved on this device and will be sent automatically once setup is done.",
  errName:"Please enter your full name.",errPhone:"Please enter a correct 11-digit mobile number (starting with 01).",
@@ -2461,6 +2493,12 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
  obSuccessSent:"Your information has reached the website owner. Now use the calculator.",
  obSuccessQueued:"Your information is saved on this device. As soon as the connection/setup is ready it will be sent to the owner automatically — it won't be lost.",
  obSuccessBtn:"Use the calculator",obCloseBtn:"Close",
+ skipAccount:"Create account later",
+ skipAccountNote:"You can use the full calculator and hisab for testing without an account. Create one any time later from the “Create account” button at the top — hisab you added as a guest will carry over into your business, nothing will be lost.",
+ createAccount:"Create account",guestChip:"Create account",
+ guestMenuHead:"Using as a guest",guestMenuSub:"Create an account to save your information",
+ guestToast:"You are in as a guest — test everything without an account ✓",
+ continueGuest:"Continue without account",
  queueNotice:function(n){return "⏳ "+n+" submission(s) still to send — saved on this device and will be sent as soon as possible.";},
  queueRetry:"Try sending now",queueSent:"Pending information sent ✓",
  countryNone:"No country matched — try another spelling.",
@@ -2533,7 +2571,7 @@ en:{title:"Profit & Selling Price Calculator",subtitle:"Set your price, understa
  accountSub:"Build your business profile — edit your information, add your business logo and your own photo. Saving updates it everywhere.",
  accountSave:"Save",
  menuMyBusinesses:"My businesses",menuAddBusiness:"Add a new business",menuLogout:"Log out",
- welcomeTitle:"Welcome back!",welcomeSub:"Tap the business you want to enter. No password needed — your businesses are saved on this device.",
+ welcomeTitle:"Welcome back!",welcomeSub:"Tap the business you want to enter. No password needed — your businesses are saved on this device. Or continue as a guest without an account.",
  switchTitle:"Switch business",switchSub:"Tap the business whose hisab you want to see. Each business keeps its own separate hisab. Add as many businesses as you like — there is no limit.",
  currentBiz:"You are in this business ✓",enterBiz:"Enter →",switchBizGo:"Switch →",
  addBizTitle:"Add a new business",addBizSub:"Enter the details of another business — its hisab will stay completely separate. Add as many businesses as you like, there is no limit.",
@@ -3443,6 +3481,32 @@ function saveProfile(p){
   store.activeId=p.id;store.loggedInId=p.id;
   saveBizStore(store);
 }
+/* Guest / testing mode: account creation is OPTIONAL. Skipping the
+   first-entry form (X or "Create account later") enters the full app
+   as a guest; the choice is remembered so the form does not block
+   again on later visits — only the subtle "Create account" chip /
+   menu item stays. Guest hisab lives in the hisab section's
+   "__unassigned__" bucket and merges into the business when an
+   account is created (or a saved business is entered). */
+function isGuestMode(){return !loadProfile()&&lsGet(LS.guest)==="1";}
+function clearGuestMode(){
+  lsDel(LS.guest);
+  document.body.classList.remove("psc-guest");
+}
+function enterGuestMode(){
+  var wasGuest=isGuestMode();
+  lsSet(LS.guest,"1");
+  document.body.classList.add("psc-guest");
+  closeMenu();
+  $("onboardWrap").hidden=true;
+  $("bizListWrap").hidden=true;
+  document.body.style.overflow="";
+  if(!isAdminRoute()){$("adminView").hidden=true;$("calculatorWrap").hidden=false;}
+  updateOnboardingLabels();updateQueueNotice();
+  notifyBusinessChanged({id:"__unassigned__",loggedIn:false,guest:true});
+  if(!wasGuest)toast(t().guestToast);
+  window.scrollTo(0,0);
+}
 function notifyBusinessChanged(detail){
   try{document.dispatchEvent(new CustomEvent("psc-business-changed",{detail:detail||{}}));}
   catch(e){}
@@ -3452,6 +3516,7 @@ function enterBusiness(id,isLogin){
   store.businesses.forEach(function(b){if(b.id===id)prof=b;});
   if(!prof)return;
   store.activeId=id;store.loggedInId=id;saveBizStore(store);
+  clearGuestMode();
   $("bizListWrap").hidden=true;
   if(!isAdminRoute()){$("adminView").hidden=true;$("calculatorWrap").hidden=false;}
   updateOnboardingLabels();updateQueueNotice();
@@ -3463,6 +3528,7 @@ function enterBusiness(id,isLogin){
 function logoutBusiness(){
   var store=loadBizStore();
   store.loggedInId=null;saveBizStore(store);
+  clearGuestMode();
   closeMenu();
   notifyBusinessChanged({id:null,loggedIn:false});
   updateOnboardingLabels();
@@ -3513,8 +3579,10 @@ function renderBizLists(){
   setText("bizListTitle",loggedIn?L.switchTitle:L.welcomeTitle);
   setText("bizListSub",loggedIn?L.switchSub:L.welcomeSub);
   setText("bizListAdd","➕ "+L.menuAddBusiness);
+  setText("bizListGuest","👀 "+L.continueGuest);
   setText("bizListLogout","🚪 "+L.menuLogout);
-  $("bizListClose").hidden=!loggedIn;
+  $("bizListGuest").hidden=loggedIn;
+  $("bizListClose").hidden=false;
   $("bizListClose").setAttribute("aria-label",L.obCloseBtn);
   $("bizListLogout").hidden=!loggedIn;
 }
@@ -3677,7 +3745,10 @@ function updateOnboardingLabels(){
   setText("obTitle",obMode==="account"?L.accountTitle:(obMode==="add"?L.addBizTitle:(obMode==="edit"?L.obTitleEdit:L.obTitleNew)));
   setText("obSub",obMode==="account"?L.accountSub:(obMode==="add"?L.addBizSub:(obMode==="edit"?L.obSubEdit:L.obSubNew)));
   if(!obSubmitting)setText("obSubmit",obMode==="account"?L.accountSave:(obMode==="add"?L.addBizSubmit:(obMode==="edit"?L.obSubmitEdit:L.obSubmitNew)));
-  $("obClose").hidden=(obMode==="new"&&loadBizStore().businesses.length===0);
+  $("obClose").hidden=false;
+  $("obSkipWrap").hidden=!!loadProfile();
+  setText("obSkip",L.skipAccount);
+  setText("obSkipNote",L.skipAccountNote);
   $("obImages").hidden=obMode==="new";
   var prof=loadProfile(),danger=$("obDanger");
   if(danger){
@@ -3717,7 +3788,22 @@ function safeImgSrc(v){
 function renderHeaderIdentity(){
   var prof=loadProfile(), chip=$("identityChip"), wrap=$("menuWrap");
   if(!chip||!wrap)return;
-  chip.hidden=!prof; wrap.hidden=!prof;
+  var guest=!prof&&isGuestMode(), L=t();
+  document.body.classList.toggle("psc-guest",guest);
+  chip.hidden=!prof&&!guest; wrap.hidden=!prof&&!guest;
+  setText("menuAccountLabel",guest?L.createAccount:L.menuAccount);
+  $("menuBizLabel").hidden=guest;
+  $("menuBizList").hidden=guest;
+  $("menuAddBusiness").hidden=guest;
+  $("menuLogout").hidden=guest;
+  if(guest){
+    chip.innerHTML='<span class="avatarinitial" aria-hidden="true">👤</span>'+
+      '<span class="bizname">'+escapeHtml(L.guestChip)+'</span>';
+    chip.title=L.guestMenuSub;
+    $("menuHead").innerHTML='<div class="n">'+escapeHtml(L.guestMenuHead)+'</div>'+
+      '<div class="b">'+escapeHtml(L.guestMenuSub)+'</div>';
+    renderBizLists();return;
+  }
   if(!prof){closeMenu();renderBizLists();return;}
   var photo=safeImgSrc(prof.personalPhoto), logo=safeImgSrc(prof.businessLogo);
   var initial=escapeHtml((prof.fullName||prof.businessName||"?").trim().charAt(0).toUpperCase()||"?");
@@ -3750,7 +3836,7 @@ $("menuSettings").addEventListener("click",function(){
   sub.hidden=!open;
   this.setAttribute("aria-expanded",open?"true":"false");
 });
-$("menuAccount").addEventListener("click",function(){closeMenu();openOnboarding("account");});
+$("menuAccount").addEventListener("click",function(){closeMenu();openOnboarding(loadProfile()?"account":"new");});
 $("menuAddBusiness").addEventListener("click",function(){closeMenu();openOnboarding("add");});
 $("menuLogout").addEventListener("click",function(){logoutBusiness();});
 $("menuBizList").addEventListener("click",function(e){
@@ -3772,7 +3858,10 @@ $("bizListAdd").addEventListener("click",function(){
   closeBizList();openOnboarding("add");
 });
 $("bizListLogout").addEventListener("click",function(){logoutBusiness();});
-$("bizListClose").addEventListener("click",function(){closeBizList();});
+$("bizListGuest").addEventListener("click",function(){enterGuestMode();});
+$("bizListClose").addEventListener("click",function(){
+  if(loadProfile())closeBizList();else enterGuestMode();
+});
 $("obDeleteCancel").addEventListener("click",function(){
   deleteBizArmed=false;updateOnboardingLabels();
 });
@@ -3803,7 +3892,7 @@ $("menuFeedback").addEventListener("click",function(){
   closeMenu();
   $("feedbackSection").scrollIntoView({behavior:"smooth",block:"start"});
 });
-$("identityChip").addEventListener("click",function(){openBizList();});
+$("identityChip").addEventListener("click",function(){if(isGuestMode())openOnboarding("new");else openBizList();});
 
 /* image upload: resize/compress client-side to a small JPEG data URL */
 function renderImagePreviews(){
@@ -4052,11 +4141,16 @@ function closeOnboarding(){
   document.body.style.overflow="";
   closeCombo();
   updateOnboardingLabels();
-  if(!loadProfile()&&loadBizStore().businesses.length&&!isAdminRoute())openBizList();
+  if(!loadProfile()&&!isGuestMode()&&loadBizStore().businesses.length&&!isAdminRoute())openBizList();
 }
-$("obClose").addEventListener("click",function(){
-  if(obMode!=="new"||loadBizStore().businesses.length)closeOnboarding();
-});
+/* X (cross) and "Create account later" both skip account creation:
+   a logged-out visitor enters the full app as a guest instead of
+   being blocked by the form. Logged-in users just close the form. */
+function skipOnboarding(){
+  if(!loadProfile())enterGuestMode();else closeOnboarding();
+}
+$("obClose").addEventListener("click",skipOnboarding);
+$("obSkip").addEventListener("click",skipOnboarding);
 $("obSuccessBtn").addEventListener("click",closeOnboarding);
 $("obBusinessCat").addEventListener("change",function(){
   $("obBusinessOtherWrap").hidden=this.value!=="other";
@@ -4127,6 +4221,7 @@ $("obForm").addEventListener("submit",function(e){
     userAgent:navigator.userAgent||""
   };
   saveProfile(profile);
+  clearGuestMode();
   $("bizListWrap").hidden=true;
   notifyBusinessChanged({id:profile.id,loggedIn:true});
   obSubmitting=true;
@@ -4940,6 +5035,13 @@ function applyRoute(){
       $("bizListWrap").hidden=true;
       updateOnboardingLabels();
       updateQueueNotice();
+    }else if(isGuestMode()){
+      /* skipped account creation earlier — straight into the app,
+         no blocking form again; only the create-account chip stays */
+      $("bizListWrap").hidden=true;
+      if(!$("onboardWrap").hidden){$("onboardWrap").hidden=true;document.body.style.overflow="";}
+      updateOnboardingLabels();
+      updateQueueNotice();
     }else if(loadBizStore().businesses.length){
       updateOnboardingLabels();
       if($("onboardWrap").hidden)openBizList();
@@ -4953,8 +5055,8 @@ document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
   closeMenu();
   if(!$("detailWrap").hidden)closeDetail();
-  else if(!$("bizListWrap").hidden&&loadProfile())closeBizList();
-  else if(!$("onboardWrap").hidden&&(obMode!=="new"||loadBizStore().businesses.length))closeOnboarding();
+  else if(!$("bizListWrap").hidden){if(loadProfile())closeBizList();else enterGuestMode();}
+  else if(!$("onboardWrap").hidden)skipOnboarding();
 });
 
 /* keep new UI in sync with the BN/EN toggle */
@@ -5178,16 +5280,25 @@ html[data-theme="dark"] .bz-pill{background:#2a2560;color:#c7d2fe}
 (function(){
 "use strict";
 var LSKEY="psc_hisab_v1", OLDKEY="psc_biz_v1", MAPKEY="psc_hisab_by_business_v1";
+function isGuestHisab(){
+  try{return localStorage.getItem("psc_guest_mode_v1")==="1";}catch(e){return false;}
+}
 function currentBizId(){
   try{
     var store=JSON.parse(localStorage.getItem("psc_businesses_v1")||"null");
-    if(store&&(store.loggedInId||store.activeId))return store.loggedInId||store.activeId;
+    if(store&&store.loggedInId)return store.loggedInId;
+    /* guest/testing mode: hisab goes to the guest bucket, never to a
+       logged-out saved business; it merges into the business when an
+       account is created or a saved business is entered */
+    if(isGuestHisab())return "__unassigned__";
+    if(store&&store.activeId)return store.activeId;
   }catch(e){}
   return "__unassigned__";
 }
 function currentBizName(){
   try{
     var store=JSON.parse(localStorage.getItem("psc_businesses_v1")||"null");
+    if(store&&!store.loggedInId&&isGuestHisab())return t("গেস্ট হিসাব","Guest hisab");
     if(store&&Array.isArray(store.businesses)){
       var id=store.loggedInId||store.activeId;
       for(var i=0;i<store.businesses.length;i++)
@@ -5209,10 +5320,17 @@ function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function isBn(){return (document.documentElement.lang||"bn")!=="en";}
 function t(bn,en){return isBn()?bn:en;}
-function fmt(n){n=num(n);var neg=n<0;n=Math.abs(n);
-  var s=n.toLocaleString("en-IN",{maximumFractionDigits:(Math.round(n*100)%100===0)?0:2,minimumFractionDigits:0});
+/* money is kept exact to the paisa (2 decimals): every total below is
+   derived from paisa-rounded parts, so displayed lines always add up */
+function round2(n){n=num(n);var r=Math.round(Math.abs(n)*100+1e-7)/100;return n<0?-r:r;}
+function fmt(n){n=round2(n);var neg=n<0;n=Math.abs(n);
+  var frac=Math.round(n*100)%100!==0;
+  var s=n.toLocaleString("en-IN",{maximumFractionDigits:frac?2:0,minimumFractionDigits:frac?2:0});
   return (neg?"-":"")+"৳"+s;}
-function fmtN(n){return num(n).toLocaleString("en-IN",{maximumFractionDigits:2});}
+function fmtN(n){return round2(n).toLocaleString("en-IN",{maximumFractionDigits:2});}
+function validDate(ds){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(ds||""))return false;
+  return iso(new Date(ds+"T00:00:00"))===ds;}
 function toast2(m){if(typeof window.toast==="function")window.toast(m);}
 function todayStr(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
   catch(e){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}}
@@ -5290,27 +5408,45 @@ function saveDB(){
   }catch(e){toast2(t("সেভ করা যায়নি — ব্রাউজার স্টোরেজ পূর্ণ হতে পারে।","Could not save — browser storage may be full."));}}
 function cleanEntry(e){
   if(!e||typeof e!=="object")return null;
+  /* an entry with an impossible date (e.g. 31 Feb in an imported file)
+     is rejected, never silently moved to another day */
+  if(!validDate(e.from))return null;
+  if(e.to&&!validDate(e.to))return null;
   var type=(e.type==="income"||e.type==="purchase")?e.type:"expense";
-  var from=/^\d{4}-\d{2}-\d{2}$/.test(e.from||"")?e.from:todayStr();
-  var to=/^\d{4}-\d{2}-\d{2}$/.test(e.to||"")?e.to:from;
+  var catId=String(e.catId||(type==="income"?"sales":type==="purchase"?"purchase":"otherexp"));
+  /* product purchase is counted once, as purchase — never also as expense */
+  if(catId==="purchase")type="purchase";
+  if(type==="purchase")catId="purchase";
+  var from=e.from,to=e.to||from;
   if(to<from){var tmp=from;from=to;to=tmp;}
-  return{id:e.id||uid(),type:type,catId:e.catId||(type==="income"?"sales":type==="purchase"?"purchase":"otherexp"),
-    amount:Math.abs(num(e.amount)),from:from,to:to,
+  return{id:e.id||uid(),type:type,catId:catId,
+    amount:round2(Math.abs(num(e.amount))),from:from,to:to,
     period:["day","range","week","month"].indexOf(e.period)>=0?e.period:(from===to?"day":"range"),
-    orders:Math.max(0,num(e.orders)),note:String(e.note||""),pay:e.pay||"cash",
+    /* orders belong to sales entries only, so average order value
+       (sales / orders) can never be skewed by other income */
+    orders:(type==="income"&&catId!=="otherinc")?Math.max(0,Math.round(num(e.orders))):0,
+    note:String(e.note||""),pay:e.pay||"cash",
     createdAt:num(e.createdAt)||Date.now()};}
 function cleanProduct(p){
   if(!p||typeof p!=="object"||!String(p.name||"").trim())return null;
-  return{id:p.id||uid(),name:String(p.name).trim(),buy:Math.abs(num(p.buy!=null?p.buy:p.purchase)),
-    sell:Math.abs(num(p.sell!=null?p.sell:p.selling)),stock:num(p.stock)};}
+  return{id:p.id||uid(),name:String(p.name).trim(),
+    buy:round2(Math.abs(num(p.buy!=null?p.buy:p.purchase))),
+    sell:round2(Math.abs(num(p.sell!=null?p.sell:p.selling))),
+    stock:Math.max(0,Math.round(num(p.stock)))};}
 function adoptDB(p){
   DB=defaultDB();
   if(p&&typeof p==="object"){
-    (Array.isArray(p.entries)?p.entries:[]).forEach(function(e){var c=cleanEntry(e);if(c&&c.amount>0)DB.entries.push(c);});
-    (Array.isArray(p.products)?p.products:[]).forEach(function(x){var c=cleanProduct(x);if(c)DB.products.push(c);});
+    /* duplicate ids in an imported/stored file are kept once only,
+       so nothing can be double-counted */
+    var seenE={},seenP={},seenC={};
+    (Array.isArray(p.entries)?p.entries:[]).forEach(function(e){var c=cleanEntry(e);
+      if(c&&c.amount>0&&!seenE[c.id]){seenE[c.id]=1;DB.entries.push(c);}});
+    (Array.isArray(p.products)?p.products:[]).forEach(function(x){var c=cleanProduct(x);
+      if(c&&!seenP[c.id]){seenP[c.id]=1;DB.products.push(c);}});
     (Array.isArray(p.customCats)?p.customCats:[]).forEach(function(c){
-      if(c&&c.id&&c.name)DB.customCats.push({id:String(c.id),name:String(c.name),
-        type:c.type==="income"?"income":"expense"});});
+      if(c&&c.id&&c.name&&!seenC[c.id]){seenC[c.id]=1;
+        DB.customCats.push({id:String(c.id),name:String(c.name),
+        type:c.type==="income"?"income":"expense"});}});
   }}
 /* migrate the previous complex version's data (psc_biz_v1), if present */
 function migrateOld(p){
@@ -5322,17 +5458,20 @@ function migrateOld(p){
     if(!e||e.catId==="drawings"||!(num(e.amount)>0))return;
     var cat=OLD_CAT[e.catId]||"otherexp";
     var note=[e.description||"",e.sub||""].filter(Boolean).join(" · ");
-    out.entries.push({id:uid(),type:cat==="purchase"?"purchase":"expense",catId:cat,
-      amount:Math.abs(num(e.amount)),from:e.date,to:e.date,period:"day",orders:0,note:note,
-      pay:e.payMethod||"cash",createdAt:Date.now()});});
+    var ce=cleanEntry({id:uid(),type:cat==="purchase"?"purchase":"expense",catId:cat,
+      amount:e.amount,from:e.date,to:e.date,period:"day",orders:0,note:note,
+      pay:e.payMethod||"cash",createdAt:Date.now()});
+    if(ce&&ce.amount>0)out.entries.push(ce);});
   (Array.isArray(p.sales)?p.sales:[]).forEach(function(s){
     if(!s)return;
-    if(num(s.revenue)>0)out.entries.push({id:uid(),type:"income",catId:"sales",
-      amount:Math.abs(num(s.revenue)),from:s.date,to:s.date,period:"day",
-      orders:Math.max(0,num(s.delivered)),note:String(s.note||""),pay:"cod",createdAt:Date.now()});
-    if(num(s.cogs)>0)out.entries.push({id:uid(),type:"purchase",catId:"purchase",
-      amount:Math.abs(num(s.cogs)),from:s.date,to:s.date,period:"day",orders:0,
-      note:t("পণ্যের খরচ","Product cost"),pay:"cash",createdAt:Date.now()});});
+    if(num(s.revenue)>0){var cs=cleanEntry({id:uid(),type:"income",catId:"sales",
+      amount:s.revenue,from:s.date,to:s.date,period:"day",
+      orders:s.delivered,note:String(s.note||""),pay:"cod",createdAt:Date.now()});
+      if(cs&&cs.amount>0)out.entries.push(cs);}
+    if(num(s.cogs)>0){var cp=cleanEntry({id:uid(),type:"purchase",catId:"purchase",
+      amount:s.cogs,from:s.date,to:s.date,period:"day",orders:0,
+      note:t("পণ্যের খরচ","Product cost"),pay:"cash",createdAt:Date.now()});
+      if(cp&&cp.amount>0)out.entries.push(cp);}});
   (Array.isArray(p.products)?p.products:[]).forEach(function(x){
     var c=cleanProduct(x);if(c)out.products.push(c);});
   return out;}
@@ -5342,14 +5481,29 @@ function loadDB(){
   try{
     var map=loadHisabMap();
     if(map){
-      if(map[activeBizId]){adoptDB(map[activeBizId]);return;}
       if(activeBizId!=="__unassigned__"&&map["__unassigned__"]){
-        adoptDB(map["__unassigned__"]);
+        /* guest hisab carries over into this business — merged in
+           (deduplicated by id) so nothing the guest added is lost,
+           whether the business is brand new or already had hisab */
+        adoptDB(map[activeBizId]||null);
+        var g=map["__unassigned__"]||{};
+        var haveE={},haveP={},haveC={};
+        DB.entries.forEach(function(e){haveE[e.id]=1;});
+        DB.products.forEach(function(x){haveP[x.id]=1;});
+        DB.customCats.forEach(function(c){haveC[c.id]=1;});
+        (Array.isArray(g.entries)?g.entries:[]).forEach(function(e){
+          var c=cleanEntry(e);if(c&&c.amount>0&&!haveE[c.id])DB.entries.push(c);});
+        (Array.isArray(g.products)?g.products:[]).forEach(function(x){
+          var c=cleanProduct(x);if(c&&!haveP[c.id])DB.products.push(c);});
+        (Array.isArray(g.customCats)?g.customCats:[]).forEach(function(c){
+          if(c&&c.id&&c.name&&!haveC[c.id])DB.customCats.push({id:String(c.id),
+            name:String(c.name),type:c.type==="income"?"income":"expense"});});
         delete map["__unassigned__"];
         map[activeBizId]={entries:DB.entries,products:DB.products,customCats:DB.customCats};
         try{localStorage.setItem(MAPKEY,JSON.stringify(map));}catch(e){}
         return;
       }
+      if(map[activeBizId]){adoptDB(map[activeBizId]);return;}
       DB=defaultDB();return;
     }
     var raw=localStorage.getItem(LSKEY);
@@ -5376,6 +5530,8 @@ document.addEventListener("psc-business-changed",function(ev){
     loadDB();
   }else if(d.id&&d.id===activeBizId&&d.deletedId){
     loadDB();
+  }else if(d.deletedId&&activeBizId===d.deletedId){
+    activeBizId="__unassigned__";DB=defaultDB();
   }
   U.editingId=null;U.editingProductId=null;U.showProductForm=false;U.savedEntry=null;
   if(typeof resetForm==="function")resetForm();
@@ -5384,14 +5540,24 @@ document.addEventListener("psc-business-changed",function(ev){
 });
 
 /* ---------- money math (range totals prorated per day) ---------- */
+/* A multi-day total is split per day by CUMULATIVE rounding: the share
+   up to any date is rounded once, and a period's share is the
+   difference. Splitting an entry across days / weeks / months / years
+   therefore always adds back up to the exact entered total — no paisa
+   is lost or invented at a period boundary. Orders split the same way
+   in whole numbers. */
+function allocUpto(total,e,upto,roundFn){
+  if(upto<e.from)return 0;
+  if(upto>=e.to)return total;
+  return roundFn(total*daysIncl(e.from,upto)/daysIncl(e.from,e.to));}
 function prorated(e,f,to){
-  var a=e.from>f?e.from:f, b=e.to<to?e.to:to;
-  if(b<a)return 0;
-  return num(e.amount)*daysIncl(a,b)/daysIncl(e.from,e.to);}
+  if(e.to<f||e.from>to)return 0;
+  return round2(allocUpto(num(e.amount),e,to,round2)-
+                allocUpto(num(e.amount),e,dAdd(f,-1),round2));}
 function proratedOrders(e,f,to){
-  var a=e.from>f?e.from:f, b=e.to<to?e.to:to;
-  if(b<a)return 0;
-  return num(e.orders)*daysIncl(a,b)/daysIncl(e.from,e.to);}
+  if(e.to<f||e.from>to)return 0;
+  return allocUpto(num(e.orders),e,to,Math.round)-
+         allocUpto(num(e.orders),e,dAdd(f,-1),Math.round);}
 function summarize(f,to){
   var s={sales:0,otherInc:0,purchase:0,expTotal:0,byCat:{},orders:0,count:0};
   DB.entries.forEach(function(e){
@@ -5399,14 +5565,20 @@ function summarize(f,to){
     s.count++;
     if(e.type==="income"){
       if(e.catId==="otherinc")s.otherInc+=amt;else s.sales+=amt;
-      s.orders+=proratedOrders(e,f,to);
+      if(e.catId!=="otherinc")s.orders+=proratedOrders(e,f,to);
     }else if(e.type==="purchase"||e.catId==="purchase"){s.purchase+=amt;}
-    else{s.expTotal+=amt;s.byCat[e.catId]=(s.byCat[e.catId]||0)+amt;}
+    else{s.byCat[e.catId]=(s.byCat[e.catId]||0)+amt;}
   });
-  s.totalCost=s.purchase+s.expTotal;
-  s.gross=s.sales-s.purchase;
-  s.profit=s.sales+s.otherInc-s.totalCost;
-  s.avgOrder=s.orders>0?s.sales/s.orders:0;
+  /* every figure is paisa-exact and derived from the parts shown on
+     screen, so Dashboard and Report always agree line by line */
+  s.sales=round2(s.sales);s.otherInc=round2(s.otherInc);s.purchase=round2(s.purchase);
+  Object.keys(s.byCat).forEach(function(id){
+    s.byCat[id]=round2(s.byCat[id]);s.expTotal+=s.byCat[id];});
+  s.expTotal=round2(s.expTotal);
+  s.totalCost=round2(s.purchase+s.expTotal);
+  s.gross=round2(s.sales-s.purchase);
+  s.profit=round2(s.sales+s.otherInc-s.totalCost);
+  s.avgOrder=s.orders>0?round2(s.sales/s.orders):0;
   return s;}
 function presetRange(key){
   var td=todayStr();
@@ -5649,7 +5821,7 @@ VIEWS.add=function(){
    '<div class="bz-seg" role="group" aria-label="Period">'+modeSeg+'</div>'+
    '<div style="margin-top:12px">'+dateFields+'</div>'+
    '<div id="prorateNote">'+prorateNote()+'</div></div>'+
-   (F.type==="income"?'<div class="bz-field"><label for="fOrders">'+
+   (F.type==="income"&&F.catId!=="otherinc"?'<div class="bz-field"><label for="fOrders">'+
      esc(t("অর্ডার সংখ্যা (ইচ্ছা হলে)","Number of orders (optional)"))+'</label>'+
      '<input class="bz-in" id="fOrders" type="number" inputmode="numeric" min="0" step="1" placeholder="'+
      esc(t("যেমন ২৫","e.g. 25"))+'" value="'+esc(F.orders)+'"></div>':"")+
@@ -5700,7 +5872,7 @@ VIEWS.add=function(){
   var fromEl=$("fFrom"),toEl=$("fTo"),amtEl=$("fAmount");
   function dateChanged(){
     syncForm();
-    if(F.mode==="week"&&document.activeElement===fromEl)F.to=dAdd(F.from,6);
+    if(F.mode==="week"&&document.activeElement===fromEl){F.from=weekStart(F.from);F.to=dAdd(F.from,6);}
     if(F.mode==="month"&&document.activeElement===fromEl){F.from=monthStart(F.from);F.to=monthEnd(F.from);}
     if(F.mode==="day")F.to=F.from;
     VIEWS.add();}
@@ -5718,10 +5890,13 @@ VIEWS.add=function(){
       F.error=t("তারিখ ঠিকমতো বেছে নিন।","Pick a valid date.");VIEWS.add();return;}
     if(F.to<F.from){F.error=t("শেষের তারিখ শুরুর তারিখের আগে হতে পারে না।",
       "End date cannot be before start date.");VIEWS.add();return;}
+    var oldEntry=null;
+    DB.entries.forEach(function(e){if(e.id===U.editingId)oldEntry=e;});
     var entry=cleanEntry({id:U.editingId||uid(),type:F.type,
       catId:F.type==="purchase"?"purchase":F.catId,amount:amt,from:F.from,to:F.to,
-      period:F.mode,orders:F.type==="income"?num(F.orders):0,note:(F.note||"").trim(),
-      pay:F.pay,createdAt:Date.now()});
+      period:F.mode,orders:(F.type==="income"&&F.catId!=="otherinc")?num(F.orders):0,
+      note:(F.note||"").trim(),pay:F.pay,
+      createdAt:oldEntry?oldEntry.createdAt:Date.now()});
     if(U.editingId){
       DB.entries=DB.entries.map(function(e){return e.id===U.editingId?entry:e;});
       U.editingId=null;saveDB();toast2(t("পরিবর্তন সেভ হয়েছে ✓","Changes saved ✓"));go("list");
@@ -5785,7 +5960,7 @@ VIEWS.dashboard=function(){
    (s.otherInc>0?'<div class="s">'+esc(t("অন্যান্য আয়","Other income"))+" "+fmt(s.otherInc)+'</div>':"")+'</div>'+
    '<div class="bz-stat"><div class="k">🧾 '+esc(t("মোট খরচ","Total Cost"))+'</div><div class="v neg num">'+fmt(s.totalCost)+'</div>'+
    '<div class="s">'+esc(t("পণ্য কেনা","Product"))+" "+fmt(s.purchase)+" · "+esc(t("অন্য খরচ","Other"))+" "+fmt(s.expTotal)+'</div></div>'+
-   '<div class="bz-stat"><div class="k">📦 '+esc(t("অর্ডার সংখ্যা","Orders"))+'</div><div class="v num">'+fmtN(Math.round(s.orders))+'</div></div>'+
+   '<div class="bz-stat"><div class="k">📦 '+esc(t("অর্ডার সংখ্যা","Orders"))+'</div><div class="v num">'+fmtN(s.orders)+'</div></div>'+
    '<div class="bz-stat"><div class="k">💵 '+esc(t("গড় অর্ডার মূল্য","Average Order Value"))+'</div><div class="v num">'+
    (s.orders>0?fmt(s.avgOrder):"—")+'</div></div></div>';
   /* chart: last 7 days, or last 6 months for the year view */
@@ -5820,13 +5995,17 @@ VIEWS.dashboard=function(){
   var costCats=Object.keys(s.byCat).map(function(id){return{id:id,amt:s.byCat[id]};});
   if(s.purchase>0)costCats.push({id:"purchase",amt:s.purchase});
   costCats.sort(function(a,b){return b.amt-a.amt;});
-  costCats=costCats.slice(0,5);
+  if(costCats.length>5){
+    var rest=0;costCats.slice(5).forEach(function(c){rest+=c.amt;});
+    costCats=costCats.slice(0,5);
+    costCats.push({id:"__rest__",amt:round2(rest)});}
   if(costCats.length){
     var cmax=costCats[0].amt||1;
     html+='<div class="bz-card"><h3>'+esc(t("কোথায় বেশি খরচ হচ্ছে","Biggest costs"))+'</h3>'+
      costCats.map(function(c){
-       var ci=catInfo(c.id);
-       return '<div class="bz-bar-row"><div>'+ci.icon+" "+esc(catName(c.id))+'</div>'+
+       var ci=c.id==="__rest__"?{icon:"🧾"}:catInfo(c.id);
+       var cname=c.id==="__rest__"?t("বাকি সব খরচ","All other costs"):catName(c.id);
+       return '<div class="bz-bar-row"><div>'+ci.icon+" "+esc(cname)+'</div>'+
         '<div class="bz-bar-track"><div class="bz-bar-fill" style="width:'+
         Math.max(3,Math.round(c.amt/cmax*100))+'%"></div></div>'+
         '<div class="num" style="font-weight:800">'+fmt(c.amt)+'</div></div>';}).join("")+'</div>';}
@@ -5934,11 +6113,29 @@ function productsHtml(){
      esc(t("পণ্যের নাম, কেনা দাম আর বিক্রির দাম রাখলে পিসপ্রতি লাভ দেখা যাবে।",
        "Save name, buying and selling price to see profit per piece."))+'</div></div>';
   }
+  if(DB.products.length){
+    var totStock=0,totValue=0,totPotential=0;
+    DB.products.forEach(function(p){
+      totStock+=num(p.stock);
+      totValue+=round2(num(p.buy)*num(p.stock));
+      totPotential+=round2((num(p.sell)-num(p.buy))*num(p.stock));});
+    html+='<div class="bz-card" style="margin-top:14px"><h3>'+
+     esc(t("স্টকের হিসাব","Stock summary"))+'</h3>'+
+     '<div class="bz-kv"><span class="kk">'+esc(t("মোট স্টক","Total stock"))+
+     '</span><span class="vv">'+fmtN(totStock)+esc(t("টা"," pcs"))+'</span></div>'+
+     '<div class="bz-kv"><span class="kk">'+esc(t("স্টকের মূল্য (কেনা দামে)","Stock value (at buying price)"))+
+     '</span><span class="vv">'+fmt(round2(totValue))+'</span></div>'+
+     '<div class="bz-kv"><span class="kk">'+
+     esc(t("সব বিক্রি হলে সম্ভাব্য লাভ","Potential profit if all sold"))+
+     '</span><span class="vv '+(totPotential>=0?"pos":"neg")+'">'+fmt(round2(totPotential))+
+     '</span></div></div>';}
   html+=DB.products.map(function(p){
-    var profit=num(p.sell)-num(p.buy);
+    var profit=round2(num(p.sell)-num(p.buy));
     return '<div class="bz-prod"><div class="mid"><div class="t1">📦 '+esc(p.name)+'</div>'+
      '<div class="t2">'+esc(t("কেনা","Buy"))+" "+fmt(p.buy)+" · "+esc(t("বিক্রি","Sell"))+" "+fmt(p.sell)+
      " · "+esc(t("স্টক","Stock"))+" "+fmtN(p.stock)+esc(t("টা"," pcs"))+
+     (num(p.stock)>0?" · "+esc(t("স্টক মূল্য","Stock value"))+" "+
+       fmt(round2(num(p.buy)*num(p.stock))):"")+
      '<br><span class="'+(profit>=0?"pos":"neg")+'" style="font-weight:800">'+
      esc(t("পিসপ্রতি লাভ","Profit per piece"))+" "+fmt(profit)+'</span></div></div>'+
      '<div class="acts" style="display:flex;gap:5px">'+
@@ -5998,7 +6195,7 @@ VIEWS.report=function(){
   html+='<div class="bz-card"><h3>'+esc(t("লাভ-লস","Profit & Loss"))+'</h3>'+
    '<div class="bz-sub">'+esc(rangeText(range[0],range[1]))+'</div>'+
    '<div class="bz-kv"><span class="kk">🛒 '+esc(t("মোট বিক্রি","Total sales"))+'</span><span class="vv pos">'+fmt(s.sales)+'</span></div>'+
-   '<div class="bz-kv"><span class="kk">📦 '+esc(t("পণ্য কেনা","Product purchase"))+'</span><span class="vv neg">−'+fmt(s.purchase)+'</span></div>'+
+   '<div class="bz-kv"><span class="kk">📦 '+esc(t("পণ্য কেনা","Product purchase"))+'</span><span class="vv neg">'+(s.purchase>0?"−":"")+fmt(s.purchase)+'</span></div>'+
    '<div class="bz-kv subtotal"><span class="kk">'+esc(t("গ্রস লাভ","Gross profit"))+'</span><span class="vv '+
    (s.gross>=0?"pos":"neg")+'">'+fmt(s.gross)+'</span></div>'+
    (s.otherInc>0?'<div class="bz-kv"><span class="kk">💰 '+esc(t("অন্যান্য আয়","Other income"))+
@@ -6008,24 +6205,35 @@ VIEWS.report=function(){
        return '<div class="bz-kv"><span class="kk">'+catInfo(c.id).icon+" "+esc(catName(c.id))+
         '</span><span class="vv neg">−'+fmt(c.amt)+'</span></div>';}).join(""):"")+
    '<div class="bz-kv subtotal"><span class="kk">'+esc(t("মোট খরচ (পণ্য কেনা ছাড়া)","Total expense (excl. product)"))+
-   '</span><span class="vv neg">−'+fmt(s.expTotal)+'</span></div>'+
+   '</span><span class="vv neg">'+(s.expTotal>0?"−":"")+fmt(s.expTotal)+'</span></div>'+
    '<div class="bz-kv grand"><span class="kk">'+esc(s.profit>=0?t("নেট লাভ","Net profit"):t("নেট লস","Net loss"))+
    '</span><span class="vv '+(s.profit>=0?"pos":"neg")+'">'+fmt(Math.abs(s.profit))+'</span></div>'+
    '<div class="bz-kv"><span class="kk">'+esc(t("লাভের হার (বিক্রির তুলনায়)","Profit rate (of sales)"))+
-   '</span><span class="vv '+(margin>=0?"pos":"neg")+'">'+margin.toFixed(1)+'%</span></div>'+
+   '</span><span class="vv '+(margin>=0?"pos":"neg")+'">'+(s.sales>0?margin.toFixed(1)+'%':'—')+'</span></div>'+
    (s.orders>0?'<div class="bz-kv"><span class="kk">'+esc(t("অর্ডার সংখ্যা","Orders"))+
-     '</span><span class="vv">'+fmtN(Math.round(s.orders))+'</span></div>'+
+     '</span><span class="vv">'+fmtN(s.orders)+'</span></div>'+
      '<div class="bz-kv"><span class="kk">'+esc(t("গড় অর্ডার মূল্য","Average order value"))+
      '</span><span class="vv">'+fmt(s.avgOrder)+'</span></div>':"")+
    '</div>';
-  /* comparison with the previous period of the same length */
-  var len=daysIncl(range[0],range[1]);
-  var prevTo=dAdd(range[0],-1),prevFrom=dAdd(prevTo,-(len-1));
+  /* comparison with the previous calendar period (previous month /
+     year / week / day for presets; same length for custom ranges) */
+  var prevFrom,prevTo;
+  if(!U.repCustom&&(U.repPeriod==="month"||U.repPeriod==="lastmonth")){
+    prevFrom=addMonths(range[0],-1);prevTo=monthEnd(prevFrom);
+  }else if(!U.repCustom&&U.repPeriod==="year"){
+    var py=+range[0].slice(0,4)-1;prevFrom=py+"-01-01";prevTo=py+"-12-31";
+  }else{
+    var len=daysIncl(range[0],range[1]);
+    prevTo=dAdd(range[0],-1);prevFrom=dAdd(prevTo,-(len-1));
+  }
   var ps=summarize(prevFrom,prevTo);
   html+='<div class="bz-card"><h3>'+esc(t("আগের সময়ের সঙ্গে তুলনা","Compared to previous period"))+'</h3>'+
    '<div class="bz-sub">'+esc(rangeText(prevFrom,prevTo))+'</div>'+
    '<div class="bz-kv"><span class="kk">🛒 '+esc(t("বিক্রি","Sales"))+'</span><span class="vv">'+
    fmt(s.sales)+" · "+changeText(s.sales,ps.sales,true)+'</span></div>'+
+   ((s.otherInc>0||ps.otherInc>0)?'<div class="bz-kv"><span class="kk">💰 '+
+     esc(t("অন্যান্য আয়","Other income"))+'</span><span class="vv">'+
+     fmt(s.otherInc)+" · "+changeText(s.otherInc,ps.otherInc,true)+'</span></div>':"")+
    '<div class="bz-kv"><span class="kk">🧾 '+esc(t("মোট খরচ","Total cost"))+'</span><span class="vv">'+
    fmt(s.totalCost)+" · "+changeText(s.totalCost,ps.totalCost,false)+'</span></div>'+
    '<div class="bz-kv"><span class="kk">'+esc(t("লাভ","Profit"))+'</span><span class="vv">'+
@@ -6035,11 +6243,11 @@ VIEWS.report=function(){
   for(var i=11;i>=0;i--){
     var ms=addMonths(monthStart(todayStr()),-i);
     var ms2=summarize(ms,monthEnd(ms));
-    rows+='<tr><td>'+esc(monthLabel(ms))+'</td><td class="num">'+fmt(ms2.sales)+
+    rows+='<tr><td>'+esc(monthLabel(ms))+'</td><td class="num">'+fmt(round2(ms2.sales+ms2.otherInc))+
      '</td><td class="num">'+fmt(ms2.totalCost)+'</td><td class="num '+
      (ms2.profit>=0?"pos":"neg")+'" style="font-weight:800">'+fmt(ms2.profit)+'</td></tr>';}
   html+='<div class="bz-card"><h3>'+esc(t("মাসে মাসে হিসাব (শেষ ১২ মাস)","Month by month (last 12 months)"))+'</h3>'+
-   '<table class="bz-table"><thead><tr><th>'+esc(t("মাস","Month"))+'</th><th>'+esc(t("বিক্রি","Sales"))+
+   '<table class="bz-table"><thead><tr><th>'+esc(t("মাস","Month"))+'</th><th>'+esc(t("মোট আয়","Total income"))+
    '</th><th>'+esc(t("খরচ","Cost"))+'</th><th>'+esc(t("লাভ","Profit"))+'</th></tr></thead><tbody>'+
    rows+'</tbody></table></div>';
   html+='<div class="bz-row bz-noprint" style="margin-top:16px">'+
@@ -6051,11 +6259,18 @@ VIEWS.report=function(){
   bindPeriodChips("rep",function(){return{period:U.repPeriod,custom:U.repCustom};},
     function(p,c){U.repPeriod=p;U.repCustom=c;},VIEWS.report);
   $("repCsv").onclick=function(){
-    var lines=[["From","To","Period","Type","Category","Amount (BDT)","Orders","Payment","Note"]];
+    /* "in period" columns carry the prorated share inside the chosen
+       dates, so summing them by type gives exactly the on-screen
+       sales / other income / expense / purchase totals */
+    var lines=[["From","To","Period","Type","Category","Amount (BDT)",
+      "Amount in period (BDT)","Orders","Orders in period","Payment","Note"]];
     DB.entries.filter(function(e){return e.to>=range[0]&&e.from<=range[1];})
-      .sort(function(a,b){return a.from<b.from?-1:1;})
+      .sort(function(a,b){return a.from<b.from?-1:a.from>b.from?1:(a.createdAt-b.createdAt);})
       .forEach(function(e){
-        lines.push([e.from,e.to,e.period,e.type,catInfo(e.catId).en,e.amount,e.orders||"",e.pay,e.note||""]);});
+        lines.push([e.from,e.to,e.period,e.type,catInfo(e.catId).en,e.amount,
+          prorated(e,range[0],range[1]),e.orders||"",
+          e.type==="income"&&e.catId!=="otherinc"?proratedOrders(e,range[0],range[1]):"",
+          e.pay,e.note||""]);});
     var csv="﻿"+lines.map(function(r){
       return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\r\n");
     download("hisab-"+range[0]+"-to-"+range[1]+".csv",csv,"text/csv;charset=utf-8");
