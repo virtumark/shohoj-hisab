@@ -110,7 +110,32 @@ window.pscIcon=function(name,cls,style){
   'aria-hidden="true" focusable="false"'+(style?' style="'+style+'"':"")+'>'+
   (window.PSC_ICON_PATHS[name]||window.PSC_ICON_PATHS.receipt)+'</svg>';};
 </script>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="data:,">
+<script>
+/* ===== সহজ হিসাব brand logo — two owner-supplied variants =====
+   LIGHT mode: darker navy "P" (clear on white/light backgrounds).
+   DARK mode: brighter cyan/blue-green "P" (clear on dark).
+   Both are transparent, normalised onto the identical square
+   canvas with the mark at the exact same position and size, and
+   shown in a fixed-size box — so switching mode never moves the
+   logo or the "সহজ হিসাব" text beside it, at any viewport. */
+window.PSC_BRAND_LOGO_LIGHT="data:image/png;base64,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";
+window.PSC_BRAND_LOGO_DARK="data:image/png;base64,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";
+window.PSC_BRAND_LOGO=window.PSC_BRAND_LOGO_LIGHT; /* favicon */
+window.pscBrandLogo=function(){
+ return document.documentElement.getAttribute("data-theme")==="dark"
+  ?window.PSC_BRAND_LOGO_DARK:window.PSC_BRAND_LOGO_LIGHT;};
+window.pscApplyBrandLogos=function(){
+ var src=window.pscBrandLogo();
+ var imgs=document.querySelectorAll("img[data-brand-logo]");
+ for(var i=0;i<imgs.length;i++)if(imgs[i].src!==src)imgs[i].src=src;};
+(function(){var f=document.querySelector('link[rel="icon"]');
+ if(f)f.href=window.PSC_BRAND_LOGO_LIGHT;
+ /* decode both up front so a mode switch is instant, no flicker */
+ [window.PSC_BRAND_LOGO_LIGHT,window.PSC_BRAND_LOGO_DARK].forEach(function(s){
+  var im=new Image();im.src=s;});
+ document.addEventListener("DOMContentLoaded",window.pscApplyBrandLogos);})();
+</script>
 <title>সহজ হিসাব</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,8 +170,15 @@ button{cursor:pointer}
 /* top bar */
 .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.logo{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;
-  background:linear-gradient(135deg,var(--indigo),var(--violet) 55%,var(--teal));box-shadow:var(--shadow2)}
+/* fixed box, same in light & dark and at every viewport: the
+   mode-appropriate transparent logo fits inside it, vertically
+   centred with the brand text — nothing shifts on a mode switch */
+.brand-logo{width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;
+  aspect-ratio:1/1;flex:none;align-self:center;display:block;object-fit:contain;
+  object-position:center;background:transparent}
+.brand-logo.hub{width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px}
+.brand>div,.brandrow>div{min-width:0}
+.brandrow{display:flex;align-items:center;gap:12px;min-width:0}
 .brand h1{margin:0;font-size:clamp(19px,3.4vw,26px);line-height:1.2;font-weight:700}
 .brand .sub{color:var(--muted);font-size:13px}
 .topbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -679,7 +711,6 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
 .chipchev .cat-ic{width:14px;height:14px;vertical-align:-2px}
 .dditem .chev .cat-ic{width:16px;height:16px}
 .curtick .cat-ic{width:17px;height:17px}
-.logo .cat-ic{width:26px;height:26px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -688,7 +719,7 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
   <div class="pricebackbar"><button class="price-back-btn" id="priceBackBtn" type="button"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg><span id="priceBackLabel"></span></button></div>
   <div class="topbar">
     <div class="brand">
-      <div class="logo" aria-hidden="true"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M3 20h18"/></svg></div>
+      <img class="brand-logo" data-brand-logo alt="" aria-hidden="true" width="42" height="42">
       <div>
         <h1 data-i18n="title"></h1>
         <div class="sub" data-i18n="subtitle"></div>
@@ -1023,9 +1054,12 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="obTitle">
     <div id="obFormView">
       <div class="modalhead">
-        <div>
-          <h2 id="obTitle"></h2>
-          <div class="cardsub" id="obSub"></div>
+        <div class="brandrow">
+          <img class="brand-logo" data-brand-logo alt="" aria-hidden="true" width="42" height="42">
+          <div>
+            <h2 id="obTitle"></h2>
+            <div class="cardsub" id="obSub"></div>
+          </div>
         </div>
         <div class="modaltools">
           <button class="btn themebtn" type="button" data-theme-btn aria-label="Theme"></button>
@@ -1158,9 +1192,12 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
 <div class="modalwrap" id="bizListWrap" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bizListTitle">
     <div class="modalhead">
-      <div>
-        <h2 id="bizListTitle"></h2>
-        <div class="cardsub" id="bizListSub"></div>
+      <div class="brandrow">
+        <img class="brand-logo" data-brand-logo alt="" aria-hidden="true" width="42" height="42">
+        <div>
+          <h2 id="bizListTitle"></h2>
+          <div class="cardsub" id="bizListSub"></div>
+        </div>
       </div>
       <div class="modaltools">
         <button class="btn themebtn" type="button" data-theme-btn aria-label="Theme"></button>
@@ -1183,9 +1220,12 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
 <!-- ============ ADMIN PANEL ============ -->
 <div class="wrap" id="adminView" hidden>
   <div class="adminhead">
-    <div>
-      <h1 data-i18n="adminTitle"></h1>
-      <div class="adminmeta" id="adminMeta"></div>
+    <div class="brandrow">
+      <img class="brand-logo" data-brand-logo alt="" aria-hidden="true" width="42" height="42">
+      <div>
+        <h1 data-i18n="adminTitle"></h1>
+        <div class="adminmeta" id="adminMeta"></div>
+      </div>
     </div>
     <div class="topbtns">
       <button class="btn themebtn" type="button" data-theme-btn aria-label="Theme"></button>
@@ -3276,6 +3316,7 @@ var MOON_SVG=window.pscIcon("moon");
 function currentTheme(){return document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";}
 function setTheme(th,save){
   document.documentElement.setAttribute("data-theme",th);
+  if(window.pscApplyBrandLogos)window.pscApplyBrandLogos();
   var meta=document.querySelector('meta[name="color-scheme"]');
   if(meta)meta.setAttribute("content",th);
   if(save)lsSet(LS.theme,th);
@@ -5752,8 +5793,7 @@ html[data-theme="dark"] .bz-pill{background:#2a2560;color:#c7d2fe}
   border:2px solid var(--card)}
 .bellbadge[hidden]{display:none}
 .hub-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.hub-logo{width:48px;height:48px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;
-  background:linear-gradient(135deg,var(--indigo),var(--violet) 55%,var(--teal));box-shadow:var(--shadow2)}
+
 .hub-title{margin:0;font-size:clamp(19px,3.6vw,25px);line-height:1.25;font-weight:800}
 .hub-sub{color:var(--muted);font-size:13px;line-height:1.5}
 .hub-chiprow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px;align-items:center}
@@ -5927,7 +5967,6 @@ html[data-theme="dark"] .hub-card .hic,html[data-theme="dark"] .svc-card .hic{
 .hub-card .hic .cat-ic,.svc-card .hic .cat-ic{width:27px;height:27px}
 .hub-card.support-card .hic{background:rgba(255,255,255,.18);color:#fff}
 .hub-card.support-card .sgo .cat-ic{width:24px;height:24px}
-.hub-logo .cat-ic{width:27px;height:27px}
 .price-hero .ph-ic .cat-ic{width:44px;height:44px}
 @media(max-width:640px){.price-hero .ph-ic .cat-ic{width:35px;height:35px}}
 .svc-title{display:flex;align-items:center;gap:11px}
@@ -7177,7 +7216,7 @@ VIEWS.home=function(){
      '<span class="ht">'+esc(t(bn,en))+'</span></button>';};
   app.innerHTML=
    '<div class="hub-head">'+
-   '<div class="hub-logo" aria-hidden="true">'+ICONS.calc+'</div>'+
+   '<img class="brand-logo hub" data-brand-logo src="'+window.pscBrandLogo()+'" alt="" aria-hidden="true" width="44" height="44">'+
    '<div style="min-width:0"><h2 class="hub-title">'+
    esc(t("সহজ হিসাব","Shohoj Hisab"))+'</h2>'+
    '<div class="hub-sub">'+esc(t("দাম, লাভ ও ব্যবসার হিসাব","Price, profit & business accounts"))+'</div></div>'+
