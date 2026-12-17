@@ -3601,8 +3601,28 @@ function shopMeta(b){
     .filter(Boolean).join(" \u00b7 ");
 }
 var bizStoreCache=null;
+/* account login lasts 24 hours from logging in (closing the
+   browser does not log out); after that, entering the shop
+   again is required. Logging out ends it immediately. */
+var LOGIN_MS=24*60*60*1000;
+function applyLoginExpiry(store){
+  if(!store.loggedInId){store.loginExpiresAt=null;return false;}
+  if(!store.loginExpiresAt){
+    /* logged in before this rule existed: start its 24 hours now */
+    store.loginExpiresAt=Date.now()+LOGIN_MS;return false;}
+  if(store.loginExpiresAt<=Date.now()){
+    store.loggedInId=null;store.loginExpiresAt=null;
+    /* account logout also ends the Order Data login */
+    try{localStorage.removeItem("psc_orderdata_session_v1");}catch(e){}
+    try{sessionStorage.removeItem("psc_orderdata_session_v1");}catch(e){}
+    return true;}
+  return false;}
 function loadBizStore(){
-  if(bizStoreCache)return bizStoreCache;
+  if(bizStoreCache){
+    if(applyLoginExpiry(bizStoreCache)){
+      bizStoreCache._loginJustExpired=true;
+      saveBizStore(bizStoreCache);}
+    return bizStoreCache;}
   var store=null;
   try{store=JSON.parse(lsGet(LS.businesses)||"null");}catch(e){store=null;}
   if(!store||typeof store!=="object"||!Array.isArray(store.businesses)){
@@ -3612,6 +3632,7 @@ function loadBizStore(){
       if(old&&typeof old==="object"&&(old.businessName||old.fullName)){
         if(!old.id)old.id="biz-"+Date.now().toString(36);
         store.businesses=[old];store.activeId=old.id;store.loggedInId=old.id;
+        store.loginExpiresAt=Date.now()+LOGIN_MS;
         store.account=accountFromShop(old);
       }
     }catch(e){}
@@ -3622,6 +3643,7 @@ function loadBizStore(){
   var ids=store.businesses.map(function(b){return b.id;});
   if(ids.indexOf(store.activeId)<0)store.activeId=ids[0]||null;
   if(ids.indexOf(store.loggedInId)<0)store.loggedInId=null;
+  applyLoginExpiry(store);
   ensureAccount(store);
   bizStoreCache=store;
   lsSet(LS.businesses,JSON.stringify(store));
@@ -3630,8 +3652,12 @@ function loadBizStore(){
 }
 function saveBizStore(store){
   ensureAccount(store);
+  if(!store.loggedInId)store.loginExpiresAt=null;
   bizStoreCache=store;
+  var justExpired=store._loginJustExpired;
+  delete store._loginJustExpired;
   lsSet(LS.businesses,JSON.stringify(store));
+  if(justExpired)store._loginJustExpired=justExpired;
   /* keep psc_profile as a mirror of the logged-in business */
   var prof=null;
   if(store.loggedInId){
@@ -3657,6 +3683,8 @@ function saveProfile(p){
     if(b.id===p.id){found=true;return p;}return b;});
   if(!found)store.businesses.push(p);
   store.activeId=p.id;store.loggedInId=p.id;
+  store.loginExpiresAt=Date.now()+LOGIN_MS;
+  delete store._loginJustExpired;
   saveBizStore(store);
 }
 /* Guest / testing mode: account creation is OPTIONAL. Skipping the
@@ -3673,6 +3701,7 @@ function clearGuestMode(){
 }
 function enterGuestMode(){
   var wasGuest=isGuestMode();
+  var gs=loadBizStore();delete gs._loginJustExpired;
   lsSet(LS.guest,"1");
   document.body.classList.add("psc-guest");
   closeMenu();
@@ -3693,7 +3722,10 @@ function enterBusiness(id,isLogin){
   var store=loadBizStore(),prof=null;
   store.businesses.forEach(function(b){if(b.id===id)prof=b;});
   if(!prof)return;
-  store.activeId=id;store.loggedInId=id;saveBizStore(store);
+  store.activeId=id;store.loggedInId=id;
+  store.loginExpiresAt=Date.now()+LOGIN_MS;
+  delete store._loginJustExpired;
+  saveBizStore(store);
   clearGuestMode();
   $("bizListWrap").hidden=true;
   if(!isAdminRoute()){$("adminView").hidden=true;$("calculatorWrap").hidden=false;}
@@ -3705,7 +3737,9 @@ function enterBusiness(id,isLogin){
 }
 function logoutBusiness(){
   var store=loadBizStore();
-  store.loggedInId=null;saveBizStore(store);
+  store.loggedInId=null;store.loginExpiresAt=null;
+  delete store._loginJustExpired;
+  saveBizStore(store);
   clearGuestMode();
   closeMenu();
   notifyBusinessChanged({id:null,loggedIn:false});
@@ -3713,6 +3747,15 @@ function logoutBusiness(){
   openBizList();
   toast(t().logoutToast);
 }
+function checkLoginExpiry(){
+  var store=loadBizStore();
+  if(store._loginJustExpired){
+    delete store._loginJustExpired;
+    logoutBusiness();
+    toast(lang==="bn"
+      ?"২৪ ঘণ্টা শেষ — আবার লগইন করুন।"
+      :"24 hours are over — please log in again.");}}
+window.pscCheckLoginExpiry=checkLoginExpiry;
 function bizAvatarHtml(prof){
   var photo=safeImgSrc(prof.personalPhoto),logo=safeImgSrc(prof.businessLogo);
   var initial=escapeHtml(((prof.businessName||prof.fullName||"?").trim().charAt(0)||"?").toUpperCase());
@@ -6105,6 +6148,14 @@ html[data-theme="dark"] .od-st-refunded{color:#c4b5fd}
 .od-table td:first-child{border-left:1.5px solid var(--line);border-radius:15px 0 0 15px;padding-left:14px}
 .od-table td:last-child{border-right:1.5px solid var(--line);border-radius:0 15px 15px 0;padding-right:14px}
 .od-table .sub{color:var(--muted);font-size:12.5px}
+/* a date, a time and an amount are single units: they must never
+   break across lines (that split "ডিসেম্বর" and could split an
+   amount in a narrow column) — wrapping happens between units */
+.od-date,.od-time,.od-amt{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.od-table td.od-datecell{min-width:126px}
+.od-table td.od-amtcell{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.bz-stat .v.od-num{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.od-ocard .r2 .meta{min-width:0}
 .od-orow{cursor:pointer}
 .od-orow:hover td,.od-orow:focus-visible td{
   background:color-mix(in srgb,var(--indigo) 7%,var(--card2));border-color:var(--indigo)}
@@ -8172,11 +8223,13 @@ function bindBackup(app){
      Gmail + 6-digit code, sent by the existing Apps Script
      backend (requestOtp / verifyOtp, same endpoint as admin)
      ONLY if that Gmail has admin access granted. Verify
-     unlocks Order Data for this browser session only
-     (sessionStorage; Lock clears it and the loaded orders).
-     A restored session is NOT trusted on its own: its token
-     is re-validated with the backend (whoami) before anything
-     unlocks, so a fabricated browser record gets nothing.
+     unlocks Order Data for 24 hours (localStorage with an
+     expiry timestamp, so closing the browser does not log
+     out; after 24 hours the Gmail code is required again,
+     and Lock logs out immediately). A restored session is
+     NOT trusted on its own: its token is re-validated with
+     the backend (whoami) before anything unlocks, so a
+     fabricated browser record gets nothing.
    - Each Shohoj Hisab shop/business has its OWN WooCommerce
      connection (site URL + Consumer Key/Secret), stored on
      this device only, keyed by business id
@@ -8188,9 +8241,11 @@ function bindBackup(app){
      to our backend — only to that business's own website
      when fetching its orders (read-only GET). */
 var OD_WOO_KEY="psc_woo_by_business_v1",OD_SESS_KEY="psc_orderdata_session_v1",
- OD_SYNC_KEY="psc_woo_sync_v1";
+ OD_SYNC_KEY="psc_woo_sync_v1",OD_LOGIN_MS=24*60*60*1000;
 var OD={unlocked:false,email:"",role:"",token:"",step:1,msg:"",err:"",
  gateBusy:false,restoring:false,restoreToken:"",
+ expiresAt:0,restoreExpiresAt:0,restoreServerExpiresAt:"",
+ expiryTimer:null,
  orders:null,loadedKey:"",loading:false,loadErr:"",okMsg:"",truncated:false,
  from:dAdd(todayStr(),-29),to:todayStr(),preset:"30",status:"",q:"",
  perPage:20,page:1,detailId:null,listScroll:0,
@@ -8199,16 +8254,65 @@ var OD={unlocked:false,email:"",role:"",token:"",step:1,msg:"",err:"",
  syncing:false,syncErr:"",syncAttempt:0,
  showConnect:false,connecting:false,formErr:"",gen:0,
  form:{site:"",key:"",secret:""}};
+function odClearSavedSession(){
+ try{localStorage.removeItem(OD_SESS_KEY);}catch(e){}
+ try{sessionStorage.removeItem(OD_SESS_KEY);}catch(e){}}
+function odReadSavedSession(){
+ /* localStorage record (24-hour login); a legacy
+    sessionStorage record from before this change is read
+    once and migrated on successful re-validation */
+ var raw=null;
+ try{raw=localStorage.getItem(OD_SESS_KEY);}catch(e){}
+ if(!raw){try{raw=sessionStorage.getItem(OD_SESS_KEY);}catch(e){}}
+ try{var s=JSON.parse(raw||"null");
+  return (s&&s.token&&s.email)?s:null;}
+ catch(e){return null;}}
+function odSessionLocalExpiry(s){
+ var serverExp=Date.parse(s.expiresAt||"")||0;
+ var localExp=Number(s.localExpiresAt)||
+  (Number(s.savedAt)?Number(s.savedAt)+OD_LOGIN_MS:0);
+ if(!localExp)
+  localExp=Math.min(Date.now()+OD_LOGIN_MS,serverExp||Infinity);
+ return Math.min(localExp,serverExp||Infinity);}
+function odSaveSession(token,email,role,serverExpiresAt,localExpiresAt){
+ var localExp=localExpiresAt||
+  Math.min(Date.now()+OD_LOGIN_MS,Date.parse(serverExpiresAt||"")||Infinity);
+ try{localStorage.setItem(OD_SESS_KEY,JSON.stringify(
+  {token:token,email:email,role:role||"",
+   expiresAt:serverExpiresAt||"",savedAt:Date.now(),
+   localExpiresAt:localExp}));}catch(e){}
+ try{sessionStorage.removeItem(OD_SESS_KEY);}catch(e){}
+ return localExp;}
+function odScheduleExpiry(ts){
+ if(OD.expiryTimer){clearTimeout(OD.expiryTimer);OD.expiryTimer=null;}
+ if(!ts)return;
+ var delay=ts-Date.now();
+ if(delay<=0){odExpireSession();return;}
+ OD.expiryTimer=setTimeout(odExpireSession,
+  Math.min(delay,2147483647));}
+function odExpireSession(){
+ odLock();
+ OD.err=t("২৪ ঘণ্টা শেষ — আবার লগইন করুন। main Gmail-এ কোড পাঠিয়ে ঢুকুন।",
+  "24 hours are over — please log in again. Send a code to your main Gmail to enter.");
+ if(U.view==="orderdata")VIEWS.orderdata();}
 (function(){
  /* a saved session record only prefills the Gmail and asks the
     backend to re-validate its token on entry — it never
-    unlocks anything by itself */
- try{
-  var s=JSON.parse(sessionStorage.getItem(OD_SESS_KEY)||"null");
-  if(s&&s.token&&s.email&&(!s.expiresAt||Date.parse(s.expiresAt)>Date.now())){
-   OD.email=s.email;OD.role=s.role||"";
-   OD.restoring=true;OD.restoreToken=s.token;}
- }catch(e){}
+    unlocks anything by itself. Past its 24-hour expiry it is
+    discarded and the Gmail code is required again. */
+ var s=odReadSavedSession();
+ if(!s)return;
+ var localExp=odSessionLocalExpiry(s);
+ if(localExp>Date.now()){
+  OD.email=s.email;OD.role=s.role||"";
+  OD.restoring=true;OD.restoreToken=s.token;
+  OD.restoreExpiresAt=localExp;
+  OD.restoreServerExpiresAt=s.expiresAt||"";}
+ else{
+  odClearSavedSession();
+  OD.email=s.email;
+  OD.err=t("২৪ ঘণ্টা শেষ — আবার লগইন করুন। main Gmail-এ কোড পাঠিয়ে ঢুকুন।",
+   "24 hours are over — please log in again. Send a code to your main Gmail to enter.");}
 })();
 function odLoadConns(){
  try{var m=JSON.parse(localStorage.getItem(OD_WOO_KEY)||"null");
@@ -8247,7 +8351,13 @@ function odHost(site){return odNormSite(site).replace(/^https?:\/\//i,"");}
 function odMaskKey(k){return k?String(k).slice(0,3)+"••••"+String(k).slice(-4):"—";}
 function odDigits(s){
  return String(s||"").replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d);});}
-function odLock(){
+function odLock(serverLogout){
+ var tok=OD.token||OD.restoreToken;
+ if(serverLogout&&tok&&typeof apiPost==="function"){
+  try{apiPost({action:"logout",token:tok}).catch(function(){});}
+  catch(e){}}
+ if(OD.expiryTimer){clearTimeout(OD.expiryTimer);OD.expiryTimer=null;}
+ OD.expiresAt=0;OD.restoreExpiresAt=0;OD.restoreServerExpiresAt="";
  OD.gen++;OD.unlocked=false;OD.role="";OD.token="";OD.restoring=false;
  OD.restoreToken="";OD.step=1;OD.msg="";OD.err="";
  OD.orders=null;OD.loadedKey="";OD.showConnect=false;
@@ -8256,7 +8366,7 @@ function odLock(){
  OD.allTruncated=false;OD.histLoading=false;OD.histErr="";OD.histFor="";
  OD.syncing=false;OD.syncErr="";OD.syncAttempt=0;
  OD.okMsg="";OD.loadErr="";OD.form={site:"",key:"",secret:""};
- try{sessionStorage.removeItem(OD_SESS_KEY);}catch(e){}}
+ odClearSavedSession();}
 /* business switch / delete: orders, form and messages in memory
    belong to the old shop, so drop them all — the new shop shows
    its OWN saved WooCommerce connection (or a fresh connect form
@@ -8282,7 +8392,7 @@ document.addEventListener("psc-business-changed",function(ev){
  OD.okMsg="";OD.loadErr="";OD.formErr="";
  OD.form={site:"",key:"",secret:""};
  var acct=odAccountGmail();
- if(!d.id||(OD.unlocked&&acct&&acct!==OD.email))odLock();});
+ if(!d.id||(OD.unlocked&&acct&&acct!==OD.email))odLock(true);});
 
 /* ----- WooCommerce REST (read-only) ----- */
 function odHttpMsg(status,detail){
@@ -8408,20 +8518,40 @@ function odStatusLabel(st){
  for(var i=0;i<OD_STATUSES.length;i++)
   if(OD_STATUSES[i][0]===st)return t(OD_STATUSES[i][1],OD_STATUSES[i][2]);
  return st||"—";}
+function odGmtDs(v){
+ if(!v)return "";
+ try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",
+  year:"numeric",month:"2-digit",day:"2-digit"})
+  .format(new Date(String(v).replace(" ","T")+"Z"));}
+ catch(e){return "";}}
 function odOrderDs(o){
- if(o.date_created_gmt){
-  try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",
-   year:"numeric",month:"2-digit",day:"2-digit"})
-   .format(new Date(String(o.date_created_gmt).replace(" ","T")+"Z"));}
-  catch(e){}}
- return String(o.date_created||"").slice(0,10);}
+ return odGmtDs(o.date_created_gmt)||
+  String(o.date_created||"").slice(0,10);}
+function odBnDigits(v){
+ return isBn()?String(v).replace(/\d/g,function(d){
+  return "০১২৩৪৫৬৭৮৯".charAt(+d);}):String(v);}
+/* one clear date format everywhere in Order Data, year always
+   shown: "১৭ ডিসেম্বর ২০২৬" / "17 Dec 2026" (Dhaka date) */
+function odFullDateLabel(ds){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(ds||""))return "—";
+ var day=+ds.slice(8,10),mon=+ds.slice(5,7)-1,year=ds.slice(0,4);
+ if(mon<0||mon>11||day<1||day>31)return "—";
+ return isBn()
+  ?odBnDigits(day)+" "+MONTHS_BN[mon]+" "+odBnDigits(year)
+  :day+" "+MONTHS_EN_S[mon]+" "+year;}
+function odOrderDateLabel(o){return odFullDateLabel(odOrderDs(o));}
 function odOrderTime(o){
  if(o.date_created_gmt){
   try{return new Intl.DateTimeFormat(isBn()?"bn-BD":"en-GB",
    {timeZone:"Asia/Dhaka",hour:"numeric",minute:"2-digit",hour12:true})
    .format(new Date(String(o.date_created_gmt).replace(" ","T")+"Z"));}
   catch(e){}}
- return String(o.date_created||"").slice(11,16);}
+ return odBnDigits(String(o.date_created||"").slice(11,16));}
+/* date and time as unbreakable units; a line may wrap between
+   them, never inside the month name or the time */
+function odOrderDateTimeHtml(o){
+ return '<span class="od-date">'+esc(odOrderDateLabel(o))+'</span>'+
+  ' · <span class="od-time">'+esc(odOrderTime(o))+'</span>';}
 function odInRange(o){
  var ds=odOrderDs(o);
  return (!OD.from||ds>=OD.from)&&(!OD.to||ds<=OD.to);}
@@ -8562,18 +8692,17 @@ function odSyncMeta(){
  return meta;}
 function odSyncTimeLabel(ts){
  if(!ts)return t("এখনো সিঙ্ক হয়নি","Not synced yet");
- try{return new Intl.DateTimeFormat(isBn()?"bn-BD":"en-GB",
-  {timeZone:"Asia/Dhaka",day:"numeric",month:"short",
-   hour:"numeric",minute:"2-digit",hour12:true}).format(new Date(ts));}
+ try{
+  var ds=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",
+   year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(ts));
+  var tm=new Intl.DateTimeFormat(isBn()?"bn-BD":"en-GB",
+   {timeZone:"Asia/Dhaka",hour:"numeric",minute:"2-digit",
+    hour12:true}).format(new Date(ts));
+  return odFullDateLabel(ds)+" · "+tm;}
  catch(e){return new Date(ts).toLocaleString();}}
 function odCompletedDs(o){
- if(o.date_completed_gmt){
-  try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",
-   year:"numeric",month:"2-digit",day:"2-digit"})
-   .format(new Date(String(o.date_completed_gmt).replace(" ","T")+"Z"));}
-  catch(e){}}
- if(o.date_completed)return String(o.date_completed).slice(0,10);
- return odOrderDs(o);}
+ return odGmtDs(o.date_completed_gmt)||
+  (o.date_completed?String(o.date_completed).slice(0,10):odOrderDs(o));}
 function odNormName(s){
  return String(s||"").toLowerCase()
   .replace(/[-_/]+/g," ").replace(/[.,()\[\]{}'"’‘“”|]+/g," ")
@@ -8755,7 +8884,8 @@ function odDetailHtml(o){
  var kv=function(k,v){
   return v?'<div class="row"><span class="k">'+esc(k)+
    '</span><span class="v">'+v+'</span></div>':"";};
- var paidDs=o.date_paid?String(o.date_paid).slice(0,10):"";
+ var paidDs=odGmtDs(o.date_paid_gmt)||
+  (o.date_paid?String(o.date_paid).slice(0,10):"");
  var html='<div class="od-backrow od-noprint">'+
   '<button class="bz-btn" type="button" data-od-backlist>'+
   lineIcon("arrowLeft")+esc(t("অর্ডার তালিকায় ফিরুন","Back to order list"))+
@@ -8775,26 +8905,26 @@ function odDetailHtml(o){
    ' <span class="sub">×'+esc(li.quantity==null?1:li.quantity)+'</span></div>'+
    ((li.sku||meta)?'<div class="sub">'+
     (li.sku?"SKU: "+esc(li.sku):"")+(li.sku&&meta?" · ":"")+meta+'</div>':"")+
-   '</div><div class="amt">'+esc(odMoney({total:lineTotal,
+   '</div><div class="amt od-amt">'+esc(odMoney({total:lineTotal,
     currency_symbol:o.currency_symbol}))+'</div></div>';}).join("");
  var shipping=num(o.shipping_total),discount=num(o.discount_total),
      tax=num(o.total_tax),total=num(o.total);
  var subtotal=total-shipping-tax+discount;
  var trow=function(k,v,grand){
   return '<div class="row'+(grand?" grand":"")+'"><span class="k">'+esc(k)+
-   '</span><span class="v">'+esc(odMoney({total:v,
+   '</span><span class="v od-amt">'+esc(odMoney({total:v,
     currency_symbol:o.currency_symbol}))+'</span></div>';};
  html+='<div class="bz-card"><div class="od-detailhead"><div>'+
   '<div class="ono">'+esc(t("অর্ডার #","Order #"))+esc(o.number||o.id)+
   ' '+odPill(o)+'</div>'+
-  '<div class="bz-sub">'+esc(dateLabel(odOrderDs(o)))+' · '+
-  esc(odOrderTime(o))+'</div></div>'+
-  '<div class="tot">'+esc(odMoney(o))+'</div></div>'+
+  '<div class="bz-sub">'+odOrderDateTimeHtml(o)+'</div></div>'+
+  '<div class="tot od-amt">'+esc(odMoney(o))+'</div></div>'+
   '<div class="od-kv">'+
   kv(t("স্ট্যাটাস","Status"),esc(odStatusLabel(o.status)))+
   kv(t("পেমেন্ট","Payment"),esc(o.payment_method_title||""))+
-  kv(t("তারিখ","Date"),esc(dateLabel(odOrderDs(o))+" · "+odOrderTime(o)))+
-  (paidDs?kv(t("পেমেন্টের তারিখ","Paid on"),esc(dateLabel(paidDs))):"")+
+  kv(t("তারিখ","Date"),odOrderDateTimeHtml(o))+
+  (paidDs?kv(t("পেমেন্টের তারিখ","Paid on"),
+   '<span class="od-date">'+esc(odFullDateLabel(paidDs))+'</span>'):"")+
   (o.transaction_id?kv(t("ট্রানজেকশন আইডি","Transaction ID"),
    esc(o.transaction_id)):"")+
   (o.customer_note?kv(t("কাস্টমারের নোট","Customer note"),
@@ -8847,7 +8977,7 @@ function odDetailHtml(o){
  var stat=function(icon,fg,k,v,cls){
   return '<div class="bz-stat"><div class="k" style="color:'+fg+'">'+
    lineIcon(icon)+'<span style="color:var(--muted)">'+esc(k)+'</span></div>'+
-   '<div class="v '+(cls||"")+'">'+esc(v)+'</div></div>';};
+   '<div class="v od-num '+(cls||"")+'">'+esc(v)+'</div></div>';};
  html+='<div class="bz-card"><h3>'+lineIcon("clipboard")+" "+
   esc(t("কাস্টমারের অর্ডার হিস্ট্রি","Customer Order History"))+'</h3>'+
   '<div class="bz-sub">'+esc(t(
@@ -8897,10 +9027,9 @@ function odDetailHtml(o){
     '<div class="mid"><div class="t1">#'+esc(x.number||x.id)+
     (cur?'<span class="od-curtag">'+esc(t("এই অর্ডার","This order"))+
      '</span>':"")+'</div>'+
-    '<div class="t2">'+esc(dateLabel(odOrderDs(x)))+' · '+
-    esc(odOrderTime(x))+
+    '<div class="t2">'+odOrderDateTimeHtml(x)+
     (odItems(x,", ")?" · "+odItems(x,", "):"")+'</div></div>'+
-    '<div style="text-align:right"><div class="amt">'+esc(odMoney(x))+
+    '<div style="text-align:right"><div class="amt od-amt">'+esc(odMoney(x))+
     '</div>'+odPill(x)+'</div>'+
     (cur?"":'<span class="od-chev" aria-hidden="true">'+
      lineIcon("chevronRight")+'</span>')+'</div>';}).join("")+'</div>';
@@ -8972,7 +9101,7 @@ function odResultsHtml(){
  var stat=function(icon,fg,k,v,cls,s){
   return '<div class="bz-stat"><div class="k" style="color:'+fg+'">'+
    lineIcon(icon)+'<span style="color:var(--muted)">'+esc(k)+'</span></div>'+
-   '<div class="v '+(cls||"")+'">'+esc(v)+'</div>'+
+   '<div class="v od-num '+(cls||"")+'">'+esc(v)+'</div>'+
    (s?'<div class="s">'+esc(s)+'</div>':"")+'</div>';};
  var html='<div class="bz-grid">'+
   stat("cart","#ea580c",t("মোট অর্ডার","Total Orders"),String(range.length),"","")+
@@ -9024,14 +9153,15 @@ function odResultsHtml(){
      esc(t("কাস্টমার ও অর্ডারের বিস্তারিত দেখুন",
       "View customer & order details"))+'">'+
      '<td><b>#'+esc(o.number||o.id)+'</b></td>'+
-     '<td>'+esc(dateLabel(odOrderDs(o)))+
-     '<br><span class="sub">'+esc(odOrderTime(o))+'</span></td>'+
+     '<td class="od-datecell"><span class="od-date">'+
+     esc(odOrderDateLabel(o))+'</span>'+
+     '<br><span class="sub od-time">'+esc(odOrderTime(o))+'</span></td>'+
      '<td><span class="custname">'+esc(odCustomer(o))+'</span>'+
      (b.phone?'<br><span class="sub">'+esc(b.phone)+'</span>':"")+
      (b.email?'<br><span class="sub">'+esc(b.email)+'</span>':"")+'</td>'+
      '<td>'+odItems(o,"<br>")+'</td>'+
      '<td>'+esc(o.payment_method_title||"")+'</td>'+
-     '<td><b>'+esc(odMoney(o))+'</b></td>'+
+     '<td class="od-amtcell"><b class="od-amt">'+esc(odMoney(o))+'</b></td>'+
      '<td>'+odPill(o)+'<span class="od-chev" aria-hidden="true">'+
      lineIcon("chevronRight")+'</span></td></tr>';}).join("")+
    '</tbody></table></div>'+
@@ -9045,10 +9175,9 @@ function odResultsHtml(){
      '<div class="cust">'+esc(odCustomer(o))+'</div>'+
      (b.phone?'<div class="meta">'+esc(b.phone)+'</div>':"")+
      '<div class="meta">'+odItems(o,", ")+'</div>'+
-     '<div class="r2"><span class="meta">'+esc(dateLabel(odOrderDs(o)))+
-     ' · '+esc(odOrderTime(o))+
+     '<div class="r2"><span class="meta">'+odOrderDateTimeHtml(o)+
      (o.payment_method_title?' · '+esc(o.payment_method_title):"")+'</span>'+
-     '<span class="tot">'+esc(odMoney(o))+'</span></div></div>';}).join("")+
+     '<span class="tot od-amt">'+esc(odMoney(o))+'</span></div></div>';}).join("")+
    '</div>';
   html+=odPagerHtml(rows.length,pages);
  }
@@ -9093,8 +9222,8 @@ VIEWS.orderdata=function(){
    '<div class="od-gate-ic" aria-hidden="true">'+lineIcon("shield")+'</div>'+
    '<h3>'+esc(t("অ্যাডমিন যাচাই","Admin Verification"))+'</h3>'+
    '<div class="od-gate-sub">'+esc(t(
-    "আপনার main Gmail-এ কোড যাবে। কোড ছাড়া অর্ডার ডেটা দেখা যাবে না।",
-    "The code will be sent to your main Gmail. Order data stays hidden without the code."))+'</div>'+
+    "আপনার main Gmail-এ কোড যাবে। কোড ছাড়া অর্ডার ডেটা দেখা যাবে না। একবার লগইন করলে ব্রাউজার বন্ধ করলেও ২৪ ঘণ্টা লগইন থাকবে।",
+    "The code will be sent to your main Gmail. Order data stays hidden without the code. Once logged in, you stay logged in for 24 hours, even after closing the browser."))+'</div>'+
    (OD.err?'<div class="bz-err" role="alert">'+esc(OD.err)+'</div>':"")+
    (OD.msg?'<div class="od-msg" role="status">'+esc(OD.msg)+'</div>':"")+
    (OD.restoring
@@ -9112,7 +9241,13 @@ VIEWS.orderdata=function(){
      '<button class="bz-btn primary big" type="submit"'+
      (OD.gateBusy?" disabled":"")+'>'+lineIcon("mail")+
      esc(OD.gateBusy?t("কোড পাঠানো হচ্ছে…","Sending code…")
-      :t("Gmail-এ কোড পাঠান","Send code to Gmail"))+'</button></form>'
+      :t("Gmail-এ কোড পাঠান","Send code to Gmail"))+'</button>'+
+     (odReadSavedSession()
+      ?'<div class="bz-row" style="margin-top:12px;justify-content:center">'+
+       '<button class="bz-btn small" type="button" id="odRetrySession">'+
+       lineIcon("refresh")+
+       esc(t("আগের সেশন আবার যাচাই করুন","Verify previous session again"))+
+       '</button></div>':"")+'</form>'
     :'<form id="odGateForm2" novalidate>'+
      (acctGmail?'<div class="od-gate-sub" style="margin-bottom:4px">'+esc(acctGmail)+'</div>':"")+
      '<div class="bz-field"><label for="odCode">'+
@@ -9139,6 +9274,22 @@ VIEWS.orderdata=function(){
   var f2=$("odGateForm2");
   if(f2)f2.onsubmit=function(ev){ev.preventDefault();odVerifyCode();};
   var rs=$("odResend");if(rs)rs.onclick=odRequestCode;
+  var retrySess=$("odRetrySession");
+  if(retrySess)retrySess.onclick=function(){
+   var s=odReadSavedSession();
+   if(!s){VIEWS.orderdata();return;}
+   var localExp=odSessionLocalExpiry(s);
+   if(localExp<=Date.now()){
+    odClearSavedSession();
+    OD.err=t("২৪ ঘণ্টা শেষ — আবার লগইন করুন। main Gmail-এ কোড পাঠিয়ে ঢুকুন।",
+     "24 hours are over — please log in again. Send a code to your main Gmail to enter.");
+    VIEWS.orderdata();return;}
+   OD.email=s.email;OD.role=s.role||"";
+   OD.restoring=true;OD.restoreToken=s.token;
+   OD.restoreExpiresAt=localExp;
+   OD.restoreServerExpiresAt=s.expiresAt||"";
+   OD.err="";OD.msg="";
+   VIEWS.orderdata();};
   var ce=$("odChangeEmail");
   if(ce)ce.onclick=function(){OD.step=1;OD.msg="";OD.err="";VIEWS.orderdata();};
   return;}
@@ -9270,7 +9421,7 @@ VIEWS.orderdata=function(){
  odRenderResults();
  /* status bar actions */
  var lockBtn=$("odLockBtn");
- if(lockBtn)lockBtn.onclick=function(){odLock();VIEWS.orderdata();};
+ if(lockBtn)lockBtn.onclick=function(){odLock(true);VIEWS.orderdata();};
  var connBtn=$("odConnectBtn");
  if(connBtn)connBtn.onclick=function(){
   OD.showConnect=!OD.showConnect;OD.formErr="";VIEWS.orderdata();};
@@ -9416,8 +9567,10 @@ function odRestoreSession(){
     unlocking; anything but a confirmed admin session fails
     closed and the Gmail code is required again */
  if(typeof apiPost!=="function"||typeof getEndpoint!=="function"||!getEndpoint()){
+  /* keep the saved 24-hour record: it is only ever unlocked
+     after backend re-validation, on retry or next open */
   OD.restoring=false;OD.restoreToken="";
-  try{sessionStorage.removeItem(OD_SESS_KEY);}catch(e){}
+  OD.restoreExpiresAt=0;OD.restoreServerExpiresAt="";
   if(U.view==="orderdata")OD.err=t("সার্ভার কানেক্ট করা নেই — কোড দিয়ে আবার ঢুকুন।",
    "The server is not connected — please enter with a code again.");
   if(U.view==="orderdata")VIEWS.orderdata();return;}
@@ -9433,11 +9586,19 @@ function odRestoreSession(){
    OD.unlocked=true;OD.token=OD.restoreToken;
    if(data.email)OD.email=data.email;
    if(data.role)OD.role=data.role;
-   OD.restoring=false;OD.restoreToken="";OD.err="";OD.msg="";
+   /* persist for the rest of the original 24 hours (never
+      extended by restoring) and lock automatically at expiry */
+   OD.expiresAt=odSaveSession(OD.token,OD.email,OD.role,
+    OD.restoreServerExpiresAt,OD.restoreExpiresAt||0);
+   odScheduleExpiry(OD.expiresAt);
+   OD.restoring=false;OD.restoreToken="";
+   OD.restoreExpiresAt=0;OD.restoreServerExpiresAt="";
+   OD.err="";OD.msg="";
    OD.orders=null;OD.loadedKey="";OD.loadErr="";
   }else{
    OD.restoring=false;OD.restoreToken="";OD.step=1;
-   try{sessionStorage.removeItem(OD_SESS_KEY);}catch(e){}
+   OD.restoreExpiresAt=0;OD.restoreServerExpiresAt="";
+   odClearSavedSession();
    if(U.view==="orderdata")OD.err=t("সেশনের মেয়াদ শেষ — main Gmail-এ কোড পাঠিয়ে আবার ঢুকুন।",
     "Session expired — send a code to your main Gmail and enter again.");}
   if(U.view==="orderdata")VIEWS.orderdata();
@@ -9445,10 +9606,13 @@ function odRestoreSession(){
      hisab / stock right away, no manual entry needed */
   if(valid)odAutoSync(false);
  },function(){
+  /* network failure proves nothing about the token: stay
+     locked, but keep the saved record so it can be
+     re-validated on retry / next open within its 24 hours */
   OD.gateBusy=false;OD.restoring=false;OD.restoreToken="";OD.step=1;
-  try{sessionStorage.removeItem(OD_SESS_KEY);}catch(e){}
-  if(U.view==="orderdata")OD.err=t("সেশন যাচাই করা যায়নি — main Gmail-এ কোড পাঠিয়ে আবার ঢুকুন।",
-   "The session could not be verified — send a code to your main Gmail and enter again.");
+  OD.restoreExpiresAt=0;OD.restoreServerExpiresAt="";
+  if(U.view==="orderdata")OD.err=t("সেশন যাচাই করা যায়নি — ইন্টারনেট দেখে আবার যাচাই করুন, অথবা main Gmail-এ কোড পাঠিয়ে ঢুকুন।",
+   "The session could not be verified — check your connection and verify again, or send a code to your main Gmail.");
   if(U.view==="orderdata")VIEWS.orderdata();});}
 function odRequestCode(){
  var acctGmail=odAccountGmail();
@@ -9488,10 +9652,13 @@ function odVerifyCode(){
   if(!data||!data.ok)throw new Error("verify_failed");
   OD.unlocked=true;OD.email=data.email||email;OD.role=data.role||"";
   OD.token=data.token||"";OD.restoring=false;OD.restoreToken="";
+  OD.restoreExpiresAt=0;OD.restoreServerExpiresAt="";
   OD.step=1;OD.orders=null;OD.loadedKey="";OD.loadErr="";OD.okMsg="";
-  try{sessionStorage.setItem(OD_SESS_KEY,JSON.stringify(
-   {token:data.token,email:OD.email,role:OD.role,
-    expiresAt:data.expiresAt||""}));}catch(e){}
+  /* 24-hour login: survives closing the browser, then the
+     Gmail code is required again (Lock ends it at once) */
+  OD.expiresAt=odSaveSession(data.token,OD.email,OD.role,
+   data.expiresAt||"",0);
+  odScheduleExpiry(OD.expiresAt);
   VIEWS.orderdata();
   odAutoSync(true);
  },function(){
@@ -9529,7 +9696,11 @@ else go("home");
 if(!isAdminRoute()&&OD.restoring&&!OD.gateBusy)odRestoreSession();
 updateBell();
 checkBrowserReminder();
-setInterval(function(){updateBell();checkBrowserReminder();},60000);
+setInterval(function(){updateBell();checkBrowserReminder();
+  if(window.pscCheckLoginExpiry)window.pscCheckLoginExpiry();},60000);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&window.pscCheckLoginExpiry)
+    window.pscCheckLoginExpiry();});
 window.addEventListener("hashchange",function(){
   document.body.classList.toggle("bz-admin",isAdminRoute());
   if(isAdminRoute()){$("bizApp").hidden=true;renderNav();}
