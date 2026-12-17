@@ -473,6 +473,8 @@ td .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5p
   width:40px;height:40px;display:grid;place-items:center;font-size:17px;box-shadow:var(--shadow)}
 .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
 .formgrid .full{grid-column:1/-1}
+.formsection{grid-column:1/-1;font-weight:800;font-size:15px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
+.formsection:first-child{margin-top:0;padding-top:0;border-top:0}
 .req{color:var(--red);font-weight:800}
 .opt{color:var(--faint);font-size:12px;font-weight:500}
 .textin{width:100%;background:var(--input);border:1.5px solid var(--line);border-radius:13px;color:var(--text);
@@ -1072,27 +1074,29 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
       </div>
       <form id="obForm" novalidate>
         <div class="formgrid">
-          <div class="field">
+          <div class="formsection" id="obAccountHead"></div>
+          <div class="field" id="obNameWrap">
             <label for="obName"><span data-i18n="fFullName"></span> <span class="req">*</span></label>
             <input class="textin" id="obName" type="text" autocomplete="name" data-i18n-ph="fFullNamePh">
             <div class="ferr" id="err-obName" hidden></div>
           </div>
-          <div class="field">
+          <div class="field" id="obWhatsappWrap">
             <label for="obWhatsapp"><span data-i18n="fWhatsapp"></span> <span class="req">*</span></label>
             <input class="textin" id="obWhatsapp" type="tel" autocomplete="tel" inputmode="numeric" maxlength="14" placeholder="01XXXXXXXXX">
             <div class="hint" id="obWhatsappHint"></div>
             <div class="ferr" id="err-obWhatsapp" hidden></div>
           </div>
-          <div class="field full">
-            <label for="obBusiness"><span data-i18n="fBusinessName"></span> <span class="req">*</span></label>
-            <input class="textin" id="obBusiness" type="text" autocomplete="organization" data-i18n-ph="fBusinessNamePh">
-            <div class="ferr" id="err-obBusiness" hidden></div>
-          </div>
-          <div class="field">
+          <div class="field full" id="obEmailWrap">
             <label for="obEmail"><span data-i18n="fMainGmail"></span> <span class="opt" data-i18n="fOptional"></span></label>
             <input class="textin" id="obEmail" type="email" autocomplete="email" placeholder="you@gmail.com">
             <div class="hint" data-i18n="fMainGmailHint"></div>
             <div class="ferr" id="err-obEmail" hidden></div>
+          </div>
+          <div class="formsection" id="obShopHead"></div>
+          <div class="field full">
+            <label for="obBusiness"><span data-i18n="fBusinessName"></span> <span class="req">*</span></label>
+            <input class="textin" id="obBusiness" type="text" autocomplete="organization" data-i18n-ph="fBusinessNamePh">
+            <div class="ferr" id="err-obBusiness" hidden></div>
           </div>
           <div class="field">
             <label for="obDomain"><span data-i18n="fDomain"></span> <span class="opt" data-i18n="fOptional"></span></label>
@@ -1113,13 +1117,13 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
             <label for="obBusinessCat"><span data-i18n="fBusinessCat"></span> <span class="opt" data-i18n="fOptional"></span></label>
             <select class="textin" id="obBusinessCat"></select>
           </div>
+          <div class="field">
+            <label for="obProductCat"><span data-i18n="fProductCat"></span> <span class="opt" data-i18n="fOptional"></span></label>
+            <select class="textin" id="obProductCat"></select>
+          </div>
           <div class="field full" id="obBusinessOtherWrap" hidden>
             <label for="obBusinessOther"><span data-i18n="fBusinessOther"></span></label>
             <input class="textin" id="obBusinessOther" type="text" data-i18n-ph="fOtherPh">
-          </div>
-          <div class="field full">
-            <label for="obProductCat"><span data-i18n="fProductCat"></span> <span class="opt" data-i18n="fOptional"></span></label>
-            <select class="textin" id="obProductCat"></select>
           </div>
           <div class="field full" id="obProductOtherWrap" hidden>
             <label for="obProductOther"><span data-i18n="fProductOther"></span></label>
@@ -1128,7 +1132,7 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
         </div>
         <div id="obImages" hidden>
           <div class="formgrid">
-            <div class="field">
+            <div class="field" id="obLogoWrap">
               <label data-i18n="fBusinessLogo"></label>
               <div class="imgupload">
                 <span id="logoPreviewWrap"></span>
@@ -1142,7 +1146,7 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
                 </div>
               </div>
             </div>
-            <div class="field">
+            <div class="field" id="obPhotoWrap">
               <label data-i18n="fPersonalPhoto"></label>
               <div class="imgupload">
                 <span id="photoPreviewWrap"></span>
@@ -2336,10 +2340,10 @@ bn:{title:"সহজ হিসাব",subtitle:"দাম, লাভ ও ব্�
  obSubEdit:"তথ্য বদলে আবার সাবমিট করলে আপডেট হয়ে যাবে। তারকা (*) দেওয়া ঘরগুলো বাধ্যতামূলক।",
  fFullName:"পুরো নাম",fFullNamePh:"যেমন: মোঃ রাহিম উদ্দিন",
  fWhatsapp:"হোয়াটসঅ্যাপ / ফোন নম্বর",
- fBusinessName:"বিজনেস / পেজ / শপের নাম",fBusinessNamePh:"যেমন: Rahim Fashion House",
+ fBusinessName:"শপের নাম",fBusinessNamePh:"যেমন: Rahim Fashion House",
  fEmail:"ইমেইল",fMainGmail:"main Gmail",
  fMainGmailHint:"অর্ডার ডেটায় ঢোকার কোড এই Gmail-এই যাবে।",
- fDomain:"ওয়েবসাইট ডোমেইন",fCountry:"দেশ",
+ fDomain:"শপের ডোমেইন / ওয়েবসাইট",fCountry:"দেশ",
  fCountryPh:"দেশ খুঁজুন — বাংলাদেশ / Bangladesh",
  fCountryHint:"বাংলা বা ইংরেজি, যেকোনো ভাষায় লিখে খুঁজতে পারবেন।",
  fBusinessCat:"বিজনেস ক্যাটাগরি",fProductCat:"প্রোডাক্ট ক্যাটাগরি",
@@ -2350,7 +2354,7 @@ bn:{title:"সহজ হিসাব",subtitle:"দাম, লাভ ও ব্�
  obQueueNote:"নোট: সেটআপ সম্পূর্ণ না হওয়া পর্যন্ত আপনার তথ্য এই ডিভাইসেই সংরক্ষিত থাকবে এবং সেটআপ হলেই স্বয়ংক্রিয়ভাবে পাঠিয়ে দেওয়া হবে।",
  errName:"পুরো নাম লিখুন।",errPhone:"সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।",
  phoneHint:function(n,ok){return ok?"✓ সঠিক ১১ ডিজিটের নম্বর ("+n+"/11)":"১১ ডিজিটের মোবাইল নম্বর দিন, 01 দিয়ে শুরু ("+n+"/11)";},
- errBusiness:"বিজনেস / পেজ / শপের নাম লিখুন।",errEmail:"ইমেইল ঠিকানাটি সঠিক নয়।",
+ errBusiness:"শপের নাম লিখুন।",errEmail:"ইমেইল ঠিকানাটি সঠিক নয়।",
  errDomain:"ডোমেইনটি সঠিক মনে হচ্ছে না (যেমন: yourshop.com)।",
  errCountry:"তালিকা থেকে একটি দেশ সিলেক্ট করুন।",
  errForm:"লাল ঘরগুলো ঠিক করে আবার সাবমিট করুন।",
@@ -2359,7 +2363,7 @@ bn:{title:"সহজ হিসাব",subtitle:"দাম, লাভ ও ব্�
  obSuccessQueued:"আপনার তথ্য এই ডিভাইসে সংরক্ষিত হয়েছে। সংযোগ/সেটআপ ঠিক হলেই এটি স্বয়ংক্রিয়ভাবে মালিকের কাছে পাঠিয়ে দেওয়া হবে — হারিয়ে যাবে না।",
  obSuccessBtn:"শুরু করুন",obCloseBtn:"বন্ধ করুন",
  skipAccount:"পরে অ্যাকাউন্ট খুলুন",
- skipAccountNote:"গেস্ট হিসেবে করা হিসাব পরে অ্যাকাউন্ট খুললে বিজনেসে চলে যাবে।",
+ skipAccountNote:"গেস্ট হিসেবে করা হিসাব পরে অ্যাকাউন্ট খুললে শপে চলে যাবে।",
  createAccount:"অ্যাকাউন্ট খুলুন",guestChip:"অ্যাকাউন্ট খুলুন",
  guestMenuHead:"গেস্ট হিসেবে ব্যবহার করছেন",guestMenuSub:"তথ্য সেভ রাখতে অ্যাকাউন্ট খুলুন",
  guestToast:"গেস্ট হিসেবে ঢুকেছেন — অ্যাকাউন্ট ছাড়াই টেস্টিং করতে পারবেন ✓",
@@ -2434,27 +2438,27 @@ bn:{title:"সহজ হিসাব",subtitle:"দাম, লাভ ও ব্�
  menuSettings:"সেটিংস",menuAccount:"অ্যাকাউন্ট",menuFeedback:"ফিডব্যাক / রিভিউ দিন",
  menuLabel:"মেনু",menuMoreSettings:"আরও সেটিংস",menuAccountSettings:"অ্যাকাউন্ট সেটিংস",
  menuNotificationSettings:"নোটিফিকেশন সেটিংস",menuProfileSettings:"প্রোফাইল সেটিংস",
- menuLanguage:"ভাষা",menuSwitchAccount:"অ্যাকাউন্ট সুইচ করুন",menuLogin:"লগ ইন",
+ menuLanguage:"ভাষা",menuSwitchAccount:"শপ সুইচ করুন",menuLogin:"লগ ইন",
  accountTitle:"অ্যাকাউন্ট সেটিংস",
- accountSub:"আপনার বিজনেস প্রোফাইল সাজান — তথ্য এডিট করুন, বিজনেসের লোগো আর নিজের ছবি যোগ করুন। সেভ করলে আপডেট হয়ে যাবে।",
+ accountSub:"অ্যাকাউন্টের তথ্য একবারই — সব শপে একই থাকবে।",sectionAccount:"অ্যাকাউন্ট",sectionShop:"শপ",sectionCurrentShop:"বর্তমান শপ",
  accountSave:"সেভ করুন",
- menuMyBusinesses:"আমার বিজনেসসমূহ",menuAddBusiness:"নতুন বিজনেস যোগ করুন",menuLogout:"লগ আউট",
- menuSwitchBusiness:"বিজনেস সুইচ করুন",profileMenuLabel:"প্রোফাইল মেনু",
- welcomeTitle:"সহজ হিসাবে আবার স্বাগতম!",welcomeSub:"কোন বিজনেসে ঢুকবেন, সেটাতে ট্যাপ করুন। পাসওয়ার্ড লাগবে না — এই ডিভাইসেই আপনার বিজনেসগুলো সেভ আছে। অথবা অ্যাকাউন্ট ছাড়াই গেস্ট হিসেবে ব্যবহার করুন।",
- switchTitle:"বিজনেস বদলান",switchSub:"যে বিজনেসের হিসাব দেখতে চান, সেটাতে ট্যাপ করুন। প্রতিটা বিজনেসের হিসাব আলাদা আলাদা থাকবে। যত খুশি বিজনেস যোগ করা যাবে — কোনো সীমা নেই।",
- currentBiz:"এখন এই বিজনেসে আছেন ✓",enterBiz:"ঢুকুন →",switchBizGo:"বদলান →",
- addBizTitle:"নতুন বিজনেস যোগ করুন",addBizSub:"আরেকটা বিজনেসের তথ্য দিন — এর হিসাব সম্পূর্ণ আলাদা থাকবে। যত খুশি বিজনেস যোগ করা যাবে, কোনো সীমা নেই।",
- addBizSubmit:"বিজনেস যোগ করুন",
- switchedToast:function(n){return "এখন \""+n+"\" বিজনেসে আছেন ✓";},
- welcomeBackToast:function(n){return "স্বাগতম! \""+n+"\" বিজনেসে ঢুকেছেন ✓";},
- logoutToast:"লগ আউট হয়েছে। আবার ঢুকতে বিজনেসে ট্যাপ করুন।",
- deleteBizTitle:"এই বিজনেস মুছে ফেলুন",
- deleteBizText:function(n){return "\""+n+"\" বিজনেস আর এর সব হিসাব (এন্ট্রি, পণ্য, রিপোর্ট) এই ডিভাইস থেকে স্থায়ীভাবে মুছে যাবে। ফেরত আনা যাবে না।";},
- deleteBizBtn:"এই বিজনেস মুছুন",
+ menuMyBusinesses:"আমার শপসমূহ",menuAddBusiness:"নতুন শপ যোগ করুন",menuLogout:"লগ আউট",
+ menuSwitchBusiness:"শপ সুইচ করুন",profileMenuLabel:"প্রোফাইল মেনু",
+ welcomeTitle:"সহজ হিসাবে আবার স্বাগতম!",welcomeSub:"কোন শপে ঢুকবেন, সেটাতে ট্যাপ করুন।",
+ switchTitle:"শপ সুইচ করুন",switchSub:"প্রতিটা শপের হিসাব, স্টক ও অর্ডার ডেটা আলাদা থাকবে।",
+ currentBiz:"এখন এই শপে আছেন ✓",enterBiz:"ঢুকুন →",switchBizGo:"বদলান →",
+ addBizTitle:"নতুন শপ যোগ করুন",addBizSub:"নতুন শপের তথ্য দিন।",
+ addBizSubmit:"শপ তৈরি করুন",
+ switchedToast:function(n){return "এখন \""+n+"\" শপে আছেন ✓";},
+ welcomeBackToast:function(n){return "স্বাগতম! \""+n+"\" শপে ঢুকেছেন ✓";},
+ logoutToast:"লগ আউট হয়েছে। আবার ঢুকতে শপে ট্যাপ করুন।",
+ deleteBizTitle:"এই শপ মুছে ফেলুন",
+ deleteBizText:function(n){return "\""+n+"\" শপ আর এর সব হিসাব (এন্ট্রি, পণ্য, রিপোর্ট) এই ডিভাইস থেকে স্থায়ীভাবে মুছে যাবে। ফেরত আনা যাবে না।";},
+ deleteBizBtn:"এই শপ মুছুন",
  deleteBizConfirm:function(n){return "সত্যিই \""+n+"\" মুছে ফেলবেন? হ্যাঁ হলে আবার চাপুন।";},
  deleteBizYes:"হ্যাঁ, স্থায়ীভাবে মুছুন",cancelBtn:"না, থাক",
- deletedToast:function(n){return "\""+n+"\" বিজনেস মুছে গেছে।";},
- fBusinessLogo:"বিজনেসের লোগো",fPersonalPhoto:"আপনার ছবি",
+ deletedToast:function(n){return "\""+n+"\" শপ মুছে গেছে।";},
+ fBusinessLogo:"শপের লোগো",fPersonalPhoto:"আপনার ছবি",
  imgChoose:"ছবি বেছে নিন",imgRemove:"বাদ দিন",
  imgHint:"ছবি অটোমেটিক ছোট করে সেভ হবে (সর্বোচ্চ 256px)।",
  imgTooLarge:"ছবিটা অনেক বড়/জটিল — ছোট করে সেভ করা যায়নি। অন্য ছবি বেছে নিন।",
@@ -2642,10 +2646,10 @@ en:{title:"Shohoj Hisab",subtitle:"Price, profit & business accounts",
  obSubEdit:"Change anything and submit again to update. Fields marked (*) are required.",
  fFullName:"Full name",fFullNamePh:"e.g. Md. Rahim Uddin",
  fWhatsapp:"WhatsApp / phone number",
- fBusinessName:"Business / page / shop name",fBusinessNamePh:"e.g. Rahim Fashion House",
+ fBusinessName:"Shop name",fBusinessNamePh:"e.g. Rahim Fashion House",
  fEmail:"Email",fMainGmail:"Main Gmail",
  fMainGmailHint:"The Order Data entry code will be sent to this Gmail.",
- fDomain:"Website domain",fCountry:"Country",
+ fDomain:"Shop domain / website",fCountry:"Country",
  fCountryPh:"Search country — Bangladesh / বাংলাদেশ",
  fCountryHint:"Search in English or Bengali (বাংলা).",
  fBusinessCat:"Business category",fProductCat:"Product category",
@@ -2656,7 +2660,7 @@ en:{title:"Shohoj Hisab",subtitle:"Price, profit & business accounts",
  obQueueNote:"Note: until setup is complete, your information stays saved on this device and will be sent automatically once setup is done.",
  errName:"Please enter your full name.",errPhone:"Please enter a correct 11-digit mobile number (starting with 01).",
  phoneHint:function(n,ok){return ok?"✓ Valid 11-digit number ("+n+"/11)":"Enter an 11-digit mobile number starting with 01 ("+n+"/11)";},
- errBusiness:"Please enter your business / page / shop name.",errEmail:"That email address is not valid.",
+ errBusiness:"Please enter your shop name.",errEmail:"That email address is not valid.",
  errDomain:"That domain doesn't look right (e.g. yourshop.com).",
  errCountry:"Please select a country from the list.",
  errForm:"Please fix the highlighted fields and submit again.",
@@ -2665,7 +2669,7 @@ en:{title:"Shohoj Hisab",subtitle:"Price, profit & business accounts",
  obSuccessQueued:"Your information is saved on this device. As soon as the connection/setup is ready it will be sent to the owner automatically — it won't be lost.",
  obSuccessBtn:"Get started",obCloseBtn:"Close",
  skipAccount:"Create account later",
- skipAccountNote:"Guest entries carry over when you create an account later.",
+ skipAccountNote:"Guest entries carry over to your shop when you create an account later.",
  createAccount:"Create account",guestChip:"Create account",
  guestMenuHead:"Using as a guest",guestMenuSub:"Create an account to save your information",
  guestToast:"You are in as a guest — test everything without an account ✓",
@@ -2740,27 +2744,27 @@ en:{title:"Shohoj Hisab",subtitle:"Price, profit & business accounts",
  menuSettings:"Settings",menuAccount:"Account",menuFeedback:"Give feedback / review",
  menuLabel:"Menu",menuMoreSettings:"More Settings",menuAccountSettings:"Account Settings",
  menuNotificationSettings:"Notification Settings",menuProfileSettings:"Profile Settings",
- menuLanguage:"Language",menuSwitchAccount:"Switch Account",menuLogin:"Log In",
+ menuLanguage:"Language",menuSwitchAccount:"Switch Shop",menuLogin:"Log In",
  accountTitle:"Account Settings",
- accountSub:"Build your business profile — edit your information, add your business logo and your own photo. Saving updates it everywhere.",
+ accountSub:"Account details are set once — the same for every shop.",sectionAccount:"Account",sectionShop:"Shop",sectionCurrentShop:"Current shop",
  accountSave:"Save",
- menuMyBusinesses:"My businesses",menuAddBusiness:"Add a new business",menuLogout:"Log out",
- menuSwitchBusiness:"Switch Business",profileMenuLabel:"Profile menu",
- welcomeTitle:"Welcome back to Shohoj Hisab!",welcomeSub:"Tap the business you want to enter. No password needed — your businesses are saved on this device. Or continue as a guest without an account.",
- switchTitle:"Switch business",switchSub:"Tap the business whose entries you want to see. Each business keeps its own separate entries. Add as many businesses as you like — there is no limit.",
- currentBiz:"You are in this business ✓",enterBiz:"Enter →",switchBizGo:"Switch →",
- addBizTitle:"Add a new business",addBizSub:"Enter the details of another business — its entries will stay completely separate. Add as many businesses as you like, there is no limit.",
- addBizSubmit:"Add business",
+ menuMyBusinesses:"My shops",menuAddBusiness:"Add New Shop",menuLogout:"Log out",
+ menuSwitchBusiness:"Switch Shop",profileMenuLabel:"Profile menu",
+ welcomeTitle:"Welcome back to Shohoj Hisab!",welcomeSub:"Tap the shop you want to enter.",
+ switchTitle:"Switch shop",switchSub:"Each shop keeps its own hisab, stock and order data.",
+ currentBiz:"You are in this shop ✓",enterBiz:"Enter →",switchBizGo:"Switch →",
+ addBizTitle:"Add New Shop",addBizSub:"Enter the new shop's details.",
+ addBizSubmit:"Create shop",
  switchedToast:function(n){return "You are now in \""+n+"\" ✓";},
  welcomeBackToast:function(n){return "Welcome! You entered \""+n+"\" ✓";},
- logoutToast:"Logged out. Tap a business to enter again.",
- deleteBizTitle:"Delete this business",
+ logoutToast:"Logged out. Tap a shop to enter again.",
+ deleteBizTitle:"Delete this shop",
  deleteBizText:function(n){return "\""+n+"\" and all of its data (entries, products, reports) will be permanently deleted from this device. This cannot be undone.";},
- deleteBizBtn:"Delete this business",
+ deleteBizBtn:"Delete this shop",
  deleteBizConfirm:function(n){return "Really delete \""+n+"\"? Press again to confirm.";},
  deleteBizYes:"Yes, delete permanently",cancelBtn:"No, keep it",
  deletedToast:function(n){return "\""+n+"\" has been deleted.";},
- fBusinessLogo:"Business logo",fPersonalPhoto:"Your photo",
+ fBusinessLogo:"Shop logo",fPersonalPhoto:"Your photo",
  imgChoose:"Choose image",imgRemove:"Remove",
  imgHint:"Images are automatically resized before saving (max 256px).",
  imgTooLarge:"That image is too large/complex to shrink enough. Please choose another image.",
@@ -3558,25 +3562,57 @@ function initCountryCombo(){
 }
 
 /* ================= profile, queue & backend API ================= */
-/* Multiple businesses on this device — NO limit on how many.
-   Store: {activeId, loggedInId, businesses:[profile,...]}.
-   loggedInId stays set across browser close/reopen until the user
-   explicitly logs out. Each business has its own profile here and
-   its own hisab data (handled by the hisab section below, keyed by
-   business id). Migration: an existing single profile (psc_profile)
-   becomes the first business automatically; nothing is lost. */
+/* One account, many shops. Store: {account, activeId, loggedInId,
+   businesses:[shop,...]} — "businesses" keeps its legacy name and
+   every shop keeps its existing id, so hisab, stock and the
+   per-shop WooCommerce connection stay exactly where they were.
+   The account (full name, WhatsApp, main Gmail, personal photo) is
+   set once and mirrored onto each shop record for the backend,
+   feedback and the Order Data code; adding a shop never asks for
+   Gmail/WhatsApp again. Migration: existing businesses become
+   shops under one account taken from the current shop. */
+function accountFromShop(b){
+  return b?{fullName:b.fullName||"",whatsapp:b.whatsapp||"",
+    email:b.email||"",personalPhoto:b.personalPhoto||""}:null;
+}
+function syncAccountToShops(store){
+  if(!store.account)return;
+  store.businesses.forEach(function(b){
+    b.fullName=store.account.fullName||"";
+    b.whatsapp=store.account.whatsapp||"";
+    b.email=store.account.email||"";
+    b.personalPhoto=store.account.personalPhoto||"";
+  });
+}
+function ensureAccount(store){
+  if(!store.account||typeof store.account!=="object"){
+    var src=null;
+    store.businesses.forEach(function(b){
+      if(b.id===store.loggedInId||b.id===store.activeId)src=b;});
+    store.account=accountFromShop(src||store.businesses[0]||null);
+  }
+  syncAccountToShops(store);
+}
+function loadAccount(){return loadBizStore().account||null;}
+function shopMeta(b){
+  return [b.domain||"",
+    catLabel(BUSINESS_CATS,b.businessCategory)||b.businessCategoryOther||"",
+    lang==="bn"?(b.countryBn||b.country||""):(b.country||"")]
+    .filter(Boolean).join(" \u00b7 ");
+}
 var bizStoreCache=null;
 function loadBizStore(){
   if(bizStoreCache)return bizStoreCache;
   var store=null;
   try{store=JSON.parse(lsGet(LS.businesses)||"null");}catch(e){store=null;}
   if(!store||typeof store!=="object"||!Array.isArray(store.businesses)){
-    store={activeId:null,loggedInId:null,businesses:[]};
+    store={account:null,activeId:null,loggedInId:null,businesses:[]};
     try{
       var old=JSON.parse(lsGet(LS.profile)||"null");
       if(old&&typeof old==="object"&&(old.businessName||old.fullName)){
         if(!old.id)old.id="biz-"+Date.now().toString(36);
         store.businesses=[old];store.activeId=old.id;store.loggedInId=old.id;
+        store.account=accountFromShop(old);
       }
     }catch(e){}
     bizStoreCache=store;saveBizStore(store);
@@ -3586,11 +3622,14 @@ function loadBizStore(){
   var ids=store.businesses.map(function(b){return b.id;});
   if(ids.indexOf(store.activeId)<0)store.activeId=ids[0]||null;
   if(ids.indexOf(store.loggedInId)<0)store.loggedInId=null;
+  ensureAccount(store);
   bizStoreCache=store;
+  lsSet(LS.businesses,JSON.stringify(store));
   document.body.classList.toggle("psc-logged-out",!store.loggedInId&&store.businesses.length>0);
   return store;
 }
 function saveBizStore(store){
+  ensureAccount(store);
   bizStoreCache=store;
   lsSet(LS.businesses,JSON.stringify(store));
   /* keep psc_profile as a mirror of the logged-in business */
@@ -3611,6 +3650,9 @@ function loadProfile(){
 }
 function saveProfile(p){
   var store=loadBizStore(),found=false;
+  /* account fields come from the account form (or, for a new shop,
+     are inherited unchanged) — one WhatsApp / main Gmail for all */
+  store.account=accountFromShop(p);
   store.businesses=store.businesses.map(function(b){
     if(b.id===p.id){found=true;return p;}return b;});
   if(!found)store.businesses.push(p);
@@ -3682,8 +3724,8 @@ var _bizListSig="";
 function renderBizLists(){
   var L=t(),store=loadBizStore(),cur=loadProfile();
   var sig=lang+"|"+(cur?cur.id:"")+"|"+store.businesses.map(function(b){
-    return [b.id,b.businessName,b.fullName,b.whatsapp,
-      (b.businessLogo||"").length,(b.personalPhoto||"").length].join("~");
+    return [b.id,b.businessName,b.domain,b.businessCategory,b.country,
+      (b.businessLogo||"").length].join("~");
   }).join("|");
   if(sig===_bizListSig&&$("bizListItems").innerHTML)return;
   _bizListSig=sig;
@@ -3694,8 +3736,7 @@ function renderBizLists(){
       return '<button class="bizitem'+(on?" on":"")+'" type="button" data-biz-id="'+escapeHtml(b.id)+'">'+
         bizAvatarHtml(b)+
         '<span class="bizmeta"><span class="bn2">'+escapeHtml(b.businessName||b.fullName||"")+'</span>'+
-        '<span class="bs" style="display:block">'+escapeHtml(
-          [b.fullName,b.whatsapp].filter(Boolean).join(" · "))+'</span>'+
+        '<span class="bs" style="display:block">'+escapeHtml(shopMeta(b))+'</span>'+
         (on?'<span class="bs" style="display:block;color:var(--green);font-weight:700">'+
           escapeHtml(L.currentBiz)+'</span>':"")+'</span>'+
         '<span class="go">'+escapeHtml(on?"✓":(cur?L.switchBizGo:L.enterBiz))+'</span></button>';
@@ -3872,7 +3913,17 @@ function updateOnboardingLabels(){
   setText("obSub",obMode==="account"?L.accountSub:(obMode==="add"?L.addBizSub:(obMode==="edit"?L.obSubEdit:L.obSubNew)));
   if(!obSubmitting)setText("obSubmit",obMode==="account"?L.accountSave:(obMode==="add"?L.addBizSubmit:(obMode==="edit"?L.obSubmitEdit:L.obSubmitNew)));
   $("obClose").hidden=false;
-  $("obSkipWrap").hidden=!!loadProfile();
+  $("obSkipWrap").hidden=obMode!=="new"||!!loadProfile();
+  /* Add-shop is a clean shop-only interface: no name, WhatsApp or
+     Gmail fields — those belong to the account, set once. */
+  var addShop=obMode==="add";
+  $("obAccountHead").hidden=addShop;
+  $("obNameWrap").hidden=addShop;
+  $("obWhatsappWrap").hidden=addShop;
+  $("obEmailWrap").hidden=addShop;
+  $("obPhotoWrap").hidden=addShop;
+  setText("obAccountHead",L.sectionAccount);
+  setText("obShopHead",obMode==="account"?L.sectionCurrentShop:L.sectionShop);
   setText("obSkip",L.skipAccount);
   setText("obSkipNote",L.skipAccountNote);
   $("obImages").hidden=obMode==="new";
@@ -3971,7 +4022,7 @@ function buildMenu(){
       (opts.chev?'<span class="chev" aria-hidden="true">'+opts.chev+'</span>':"")+'</button>';}
   var head=prof
     ? '<div class="n">'+escapeHtml(prof.fullName||"")+'</div><div class="b">'+
-      escapeHtml(prof.businessName||"")+(prof.whatsapp?" · "+escapeHtml(prof.whatsapp):"")+'</div>'
+      escapeHtml(prof.email||prof.whatsapp||"")+'</div>'
     : '<div class="n">'+escapeHtml(L.guestMenuHead)+'</div><div class="b">'+
       escapeHtml(L.guestMenuSub)+'</div>';
   var html='<div class="ddhead">'+head+'</div>';
@@ -4002,7 +4053,7 @@ function buildMenu(){
           return '<button class="dditem" type="button" role="menuitem" data-menu-biz="'+escapeHtml(b.id)+'">'+
             bizAvatarHtml(b)+
             '<span class="bizmeta"><span class="bn2">'+escapeHtml(b.businessName||b.fullName||"")+'</span>'+
-            '<span class="bs" style="display:block">'+escapeHtml(b.fullName||"")+'</span></span>'+
+            '<span class="bs" style="display:block">'+escapeHtml(shopMeta(b))+'</span></span>'+
             (on?'<span class="curtick" aria-label="'+escapeHtml(L.currentBiz)+'">'+window.pscIcon("check")+'</span>':"")+'</button>';
         }).join("")+'</div>';
     }
@@ -4033,7 +4084,7 @@ function buildProfileMenu(){
       '<span class="dic" aria-hidden="true">'+icon+'</span><span>'+escapeHtml(label)+'</span></button>';}
   var html='<div class="ddhead ddprofhead">'+bizAvatarHtml(prof)+
     '<span class="bizmeta"><span class="n" style="display:block">'+escapeHtml(prof.businessName||prof.fullName||"")+'</span>'+
-    '<span class="b" style="display:block">'+escapeHtml([prof.fullName,prof.whatsapp].filter(Boolean).join(" \u00b7 "))+'</span></span></div>';
+    '<span class="b" style="display:block">'+escapeHtml(shopMeta(prof))+'</span></span></div>';
   html+='<div class="ddlabel">'+escapeHtml(L.menuSwitchBusiness)+'</div>';
   html+=store.businesses.map(function(b){
     var on=b.id===prof.id;
@@ -4206,7 +4257,7 @@ $("obDeleteBiz").addEventListener("click",function(){
     updateOnboardingLabels();updateQueueNotice();
     toast(t().deletedToast(name));
   }else{
-    store.activeId=null;store.loggedInId=null;
+    store.activeId=null;store.loggedInId=null;store.account=null;
     saveBizStore(store);
     notifyBusinessChanged({id:null,loggedIn:false,deletedId:prof.id});
     toast(t().deletedToast(name));
@@ -4431,16 +4482,22 @@ $("fbForm").addEventListener("submit",function(e){
   });
 });
 function openOnboarding(mode){
+  /* a shop can only be added under an existing account */
+  if(mode==="add"&&!loadAccount())mode="new";
   obMode=mode;
   deleteBizArmed=false;
-  var store=loadBizStore();
   var cur=loadProfile();
-  var src=cur||store.businesses[0]||{};
-  var p=(mode==="account"||mode==="edit")?(cur||{}):
-    (mode==="add"?{fullName:src.fullName||"",whatsapp:src.whatsapp||"",
-      email:src.email||"",countryCode:src.countryCode||"BD"}:{});
+  var acct=loadAccount()||{};
+  /* account mode edits account + current shop; add mode starts
+     completely blank — no old shop data is carried over */
+  var p=(mode==="account"||mode==="edit")?(cur||{}):{};
+  if(mode==="account"||mode==="edit"){
+    p=Object.assign({},p,{fullName:acct.fullName||p.fullName||"",
+      whatsapp:acct.whatsapp||p.whatsapp||"",email:acct.email||p.email||"",
+      personalPhoto:acct.personalPhoto||p.personalPhoto||""});
+  }
   pendingLogo=safeImgSrc(p.businessLogo);
-  pendingPhoto=safeImgSrc(p.personalPhoto);
+  pendingPhoto=safeImgSrc(mode==="add"?(acct.personalPhoto||""):p.personalPhoto);
   showBox("imgError","");
   renderImagePreviews();
   $("obName").value=p.fullName||"";
@@ -4462,7 +4519,7 @@ function openOnboarding(mode){
   updateOnboardingLabels();
   $("onboardWrap").hidden=false;
   document.body.style.overflow="hidden";
-  setTimeout(function(){$("obName").focus();},60);
+  setTimeout(function(){$(mode==="add"?"obBusiness":"obName").focus();},60);
 }
 function closeOnboarding(){
   $("onboardWrap").hidden=true;
@@ -4504,20 +4561,24 @@ $("obForm").addEventListener("submit",function(e){
   e.preventDefault();
   if(obSubmitting)return;
   var L=t();
-  var fullName=$("obName").value.trim();
-  var whatsapp=normalizeBdPhone($("obWhatsapp").value);
+  var acct=loadAccount()||{};
+  var addShop=obMode==="add";
+  var fullName=addShop?(acct.fullName||""):$("obName").value.trim();
+  var whatsapp=addShop?(acct.whatsapp||""):normalizeBdPhone($("obWhatsapp").value);
   var businessName=$("obBusiness").value.trim();
-  var email=$("obEmail").value.trim().toLowerCase();
+  var email=addShop?(acct.email||""):$("obEmail").value.trim().toLowerCase();
   var domain=$("obDomain").value.trim().replace(/^https?:\/\//i,"").replace(/\/+$/,"");
   var valid=true, firstBad=null;
   function check(id,ok,msg){
     setFieldError(id,ok?"":msg);
     if(!ok){valid=false;if(!firstBad)firstBad=id;}
   }
-  check("obName",fullName.length>=2,L.errName);
-  check("obWhatsapp",isValidPhone(whatsapp),L.errPhone);
+  if(!addShop){
+    check("obName",fullName.length>=2,L.errName);
+    check("obWhatsapp",isValidPhone(whatsapp),L.errPhone);
+    check("obEmail",!email||isValidEmail(email),L.errEmail);
+  }
   check("obBusiness",businessName.length>=2,L.errBusiness);
-  check("obEmail",!email||isValidEmail(email),L.errEmail);
   check("obDomain",!domain||(/^[^\s]+\.[^\s]+$/.test(domain)),L.errDomain);
   check("obCountry",!!selectedCountryCode,L.errCountry);
   $("obFormError").hidden=valid;
@@ -7966,7 +8027,7 @@ function backupHtml(){
    '<button class="bz-btn" id="bkExport" type="button">'+lineIcon("download")+esc(t("ব্যাকআপ ডাউনলোড","Download backup"))+'</button>'+
    '<button class="bz-btn" id="bkImport" type="button">'+lineIcon("upload")+esc(t("ব্যাকআপ ফেরত আনুন","Restore backup"))+'</button>'+
    '<input type="file" id="bkFile" accept=".json,application/json" hidden>'+
-   '<button class="bz-btn danger" id="bkReset" type="button">'+lineIcon("trash")+esc(t("এই বিজনেসের সব ডেটা মুছুন","Delete this business's data"))+'</button>'+
+   '<button class="bz-btn danger" id="bkReset" type="button">'+lineIcon("trash")+esc(t("এই শপের সব ডেটা মুছুন","Delete this shop's data"))+'</button>'+
    '</div></div>';}
 function bindBackup(app){
   var ex=$("bkExport"),im=$("bkImport"),file=$("bkFile"),rs=$("bkReset");
@@ -7995,8 +8056,8 @@ function bindBackup(app){
       file.value="";};
     reader.readAsText(f);};
   if(rs)rs.onclick=function(){
-    askBox(t("সত্যিই এই বিজনেসের সব হিসাব মুছে ফেলবেন? অন্য বিজনেসের হিসাব থাকবে। ব্যাকআপ না থাকলে ফেরত আনা যাবে না।",
-      "Really delete all entries of this business? Other businesses stay untouched. Without a backup it cannot be recovered."),function(){
+    askBox(t("সত্যিই এই শপের সব হিসাব মুছে ফেলবেন? অন্য শপের হিসাব থাকবে। ব্যাকআপ না থাকলে ফেরত আনা যাবে না।",
+      "Really delete all entries of this shop? Other shops stay untouched. Without a backup it cannot be recovered."),function(){
       DB=defaultDB();saveDB();refresh();
       toast2(t("সব ডেটা মুছে গেছে","All data deleted"));},
       t("হ্যাঁ, সব মুছুন","Yes, delete all"));}}
@@ -8056,7 +8117,7 @@ function odBizExists(id){
    st.businesses.some(function(b){return b&&b.id===id;}));}
  catch(e){return false;}}
 function odBizLabel(){
- return currentBizName()||t("এই বিজনেস","this business");}
+ return currentBizName()||t("এই শপ","this shop");}
 /* the Gmail the Shohoj Hisab account was opened with IS the
    user's main Gmail for Order Data: when logged in, the gate
    is prefilled/locked to it and the code goes there. Guests
@@ -8409,8 +8470,8 @@ VIEWS.orderdata=function(){
   (conn?'<span class="od-live"><i></i>Live</span>'
    :'<span class="od-live off">'+esc(t("কানেক্ট করা হয়নি","Not connected"))+'</span>')+
   '</div><div class="t2">'+
-  (noShop?esc(t("আগে একটি শপ / বিজনেস যোগ করুন বা সুইচ করুন — প্রতিটা শপের WooCommerce কানেকশন আলাদা।",
-     "Add or switch to a shop / business first — each shop has its own WooCommerce connection."))
+  (noShop?esc(t("আগে একটি শপ যোগ করুন বা সুইচ করুন — প্রতিটা শপের WooCommerce কানেকশন আলাদা।",
+     "Add or switch to a shop first — each shop has its own WooCommerce connection."))
    :conn?esc(odHost(conn.site))+' · API Key: '+esc(odMaskKey(conn.key))+
      ' · Secret: ••••••••'
    :esc(t("এই শপের ওয়েবসাইট এখনো কানেক্ট করা হয়নি।",
@@ -8528,8 +8589,8 @@ VIEWS.orderdata=function(){
   OD.form={site:"",key:"",secret:""};VIEWS.orderdata();};
  var disc=$("odDisconnect");
  if(disc)disc.onclick=function(){
-  askBox(t("«"+odBizLabel()+"»-এর ওয়েবসাইট কানেকশন মুছে ফেলবেন? অন্য বিজনেসের কানেকশন থাকবে।",
-   "Disconnect the website connection for “"+odBizLabel()+"”? Other businesses stay connected."),function(){
+  askBox(t("«"+odBizLabel()+"»-এর ওয়েবসাইট কানেকশন মুছে ফেলবেন? অন্য শপের কানেকশন থাকবে।",
+   "Disconnect the website connection for “"+odBizLabel()+"”? Other shops stay connected."),function(){
    var map=odLoadConns();delete map[activeBizId];odSaveConns(map);
    OD.orders=null;OD.loadedKey="";OD.showConnect=false;OD.okMsg="";
    OD.form={site:"",key:"",secret:""};
