@@ -628,6 +628,12 @@ body.psc-guest .identitychip{border-style:dashed;border-color:var(--indigo);colo
   font-size:15.5px;padding:13px 10px 4px;min-height:2.9rem;text-decoration:underline;text-underline-offset:4px}
 .skiplink:hover{color:var(--violet)}
 .skiplink:focus-visible{outline:3px solid rgba(79,70,229,.35);outline-offset:2px;border-radius:10px}
+.signinbtn{border-color:var(--indigo);color:var(--indigo);font-weight:800;display:inline-flex;align-items:center;gap:7px}
+.signinbtn .cat-ic{width:16px;height:16px}
+.signinrow{margin-top:6px;text-align:center}
+.signinrow .skiplink{padding-top:10px}
+.bz-signinbtn{display:inline-flex;align-items:center;gap:7px}
+.bz-signinbtn .cat-ic{width:16px;height:16px}
 .feedbackcard{margin-top:18px}
 .stars{display:flex;gap:4px;margin-top:8px}
 .stars button{border:0;background:transparent;font-size:38px;line-height:1;padding:4px 2px;color:var(--line);min-width:44px;min-height:44px}
@@ -729,6 +735,7 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
     </div>
     <div class="topbtns">
       <button class="identitychip" id="identityChip" type="button" data-profile-btn aria-haspopup="menu" aria-expanded="false" hidden></button>
+      <button class="btn signinbtn" id="headerSignIn" type="button" hidden></button>
       <button class="btn bellbtn" id="topBellBtn" type="button" aria-label="Notifications"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="bellbadge" data-bell-badge hidden></span></button>
       <div class="menwrap" id="menuWrap">
         <button class="menubtn" id="menuBtn" type="button" data-menu-btn aria-haspopup="menu" aria-expanded="false" aria-label="Menu"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg></button>
@@ -1172,6 +1179,9 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
           <button class="skiplink" id="obSkip" type="button"></button>
           <div class="hint" id="obSkipNote" style="text-align:center"></div>
         </div>
+        <div class="signinrow" id="obSignInWrap" hidden>
+          <button class="skiplink" id="obSignIn" type="button"></button>
+        </div>
       </form>
       <div class="dangerzone" id="obDanger" hidden>
         <h3 data-i18n="deleteBizTitle"></h3>
@@ -1216,9 +1226,52 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
     <div class="bizlist" id="bizListItems"></div>
     <div class="formactions">
       <button class="btn primary" id="bizListAdd" type="button"></button>
+      <button class="btn signinbtn" id="bizListSignIn" type="button" hidden></button>
       <button class="btn" id="bizListGuest" type="button" hidden></button>
       <button class="btn" id="bizListLogout" type="button" hidden></button>
     </div>
+  </div>
+</div>
+
+<!-- ============ SIGN IN (existing account) ============ -->
+<div class="modalwrap" id="signInWrap" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="signInTitle">
+    <div class="modalhead">
+      <div class="brandrow">
+        <img class="brand-logo" data-brand-logo alt="" aria-hidden="true" width="42" height="42">
+        <div>
+          <h2 id="signInTitle"></h2>
+          <div class="cardsub" id="signInSub"></div>
+        </div>
+      </div>
+      <div class="modaltools">
+        <button class="iconbtn" id="signInClose" type="button" aria-label="Close"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+    </div>
+    <form id="signInForm" novalidate>
+      <div class="field" style="margin-top:14px">
+        <label for="signInId"><span data-i18n="signInIdLabel"></span> <span class="req">*</span></label>
+        <input class="textin" id="signInId" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" data-i18n-ph="signInIdPh">
+        <div class="hint" data-i18n="signInIdHint"></div>
+      </div>
+      <div class="field" id="signInCodeWrap" hidden>
+        <label for="signInCode"><span data-i18n="signInCodeLabel"></span> <span class="req">*</span></label>
+        <input class="textin" id="signInCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="letter-spacing:7px;text-align:center;font-size:22px;font-weight:800">
+        <div class="hint" data-i18n="signInCodeHint"></div>
+      </div>
+      <div class="msgbox ok" id="signInMsg" hidden></div>
+      <div class="msgbox err" id="signInError" hidden></div>
+      <div class="formactions">
+        <button class="btn primary" id="signInSubmit" type="submit"></button>
+      </div>
+      <div class="signinrow" id="signInCodeActions" hidden>
+        <button class="skiplink" id="signInResend" type="button"></button>
+        <button class="skiplink" id="signInChangeEmail" type="button"></button>
+      </div>
+      <div class="signinrow">
+        <button class="skiplink" id="signInCreate" type="button"></button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1480,9 +1533,19 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
  *    to Muse so it can be hardcoded for all visitors.
  *
  * Sheets created automatically: Submissions, Feedback,
- * Admins, OTPs, Sessions. Only invited admin emails can
- * log in (OTP by email, no password). Roles are enforced
- * here on the server, not only in the website UI.
+ * Admins, OTPs, Sessions, AccountOTPs, AccountSessions.
+ * Only invited admin emails can log in to the admin panel
+ * (OTP by email, no password). Roles are enforced here on
+ * the server, not only in the website UI.
+ *
+ * ACCOUNT SIGN-IN: ordinary account holders sign in with no
+ * password — a 6-digit code is emailed to the main Gmail
+ * stored on their account (the Submissions rows with that
+ * email; one row per shop). Verifying the code returns the
+ * account profile and all of its shops so the website can
+ * restore them on any device. Account codes and sessions
+ * live in their own sheets (AccountOTPs / AccountSessions)
+ * and never grant admin access; admin OTP is unchanged.
  *
  * SUPPORT REQUESTS: Get Professional Support requests arrive
  * through the same Feedback sheet, tagged in the message as
@@ -1527,7 +1590,10 @@ var HEADERS = {
     "updatedBy", "userAgent", "photo", "readAt"],
   Admins: ["email", "role", "addedAt", "addedBy"],
   OTPs: ["email", "otpHash", "expiresAt", "createdAt", "attempts"],
-  Sessions: ["tokenHash", "email", "expiresAt", "createdAt"]
+  Sessions: ["tokenHash", "email", "expiresAt", "createdAt"],
+  AccountOTPs: ["email", "otpHash", "expiresAt", "createdAt", "attempts",
+    "sendCount", "sendDay"],
+  AccountSessions: ["tokenHash", "email", "expiresAt", "createdAt"]
 };
 var PROFILE_FIELDS = ["fullName", "whatsapp", "email", "businessName",
   "domain", "businessCategory", "businessCategoryOther", "productCategory",
@@ -1551,6 +1617,10 @@ function doPost(e) {
     if (action === "listPublishedReviews") return jsonOut(handleListPublishedReviews());
     if (action === "requestOtp") return jsonOut(handleRequestOtp(body.email));
     if (action === "verifyOtp") return jsonOut(handleVerifyOtp(body.email, body.otp));
+    if (action === "requestAccountOtp") return jsonOut(handleRequestAccountOtp(body.email));
+    if (action === "verifyAccountOtp") return jsonOut(handleVerifyAccountOtp(body.email, body.otp));
+    if (action === "accountSession") return jsonOut(handleAccountSession(body.token));
+    if (action === "accountLogout") return jsonOut(handleAccountLogout(body.token));
 
     var auth = authenticate(body.token);
     if (!auth) return jsonOut({ ok: false, code: "unauthorized", error: "Session expired. Please log in again." });
@@ -1705,7 +1775,7 @@ function findAdmin(email) {
 }
 function cleanupExpired() {
   var now = Date.now();
-  ["OTPs", "Sessions"].forEach(function (name) {
+  ["OTPs", "Sessions", "AccountSessions"].forEach(function (name) {
     var rows = readRows(name);
     // Delete from the bottom up so row numbers stay valid.
     for (var i = rows.length - 1; i >= 0; i--) {
@@ -1743,15 +1813,10 @@ function handleSubmit(profile) {
     var rows = readRows("Submissions");
     var existing = null;
     for (var i = 0; i < rows.length; i++) if (rows[i].id === id) existing = rows[i];
-    if (!existing) {
-      // Account edits upsert by phone number, so the same person
-      // never creates a duplicate row.
-      var phoneDigits = data.whatsapp.replace(/\D/g, "");
-      for (var j = 0; j < rows.length; j++) {
-        if (String(rows[j].whatsapp || "").replace(/\D/g, "") === phoneDigits) existing = rows[j];
-      }
-      if (existing) id = existing.id;
-    }
+    // Upsert by shop id only: one account (same main Gmail /
+    // WhatsApp) can have many shops, one row each. Matching by
+    // phone here would overwrite the account's other shop, and
+    // account sign-in restores every row stored for the email.
     var now = new Date().toISOString();
     var record = {
       id: id,
@@ -1846,6 +1911,221 @@ function handleVerifyOtp(rawEmail, rawOtp) {
     createdAt: new Date().toISOString()
   });
   return { ok: true, token: token, role: admin.role, email: email, expiresAt: expiresAt.toISOString() };
+}
+
+/* ---------- account sign-in (main Gmail + code, no password) ----------
+   Looks the account up in Submissions by main Gmail. If there
+   is truly no account for that Gmail, the answer says so
+   (code "no_account") so the website can show a clear message
+   instead of a generic one; probing is rate-limited per email.
+   Codes: 10-minute expiry, 1-minute resend cooldown, at most
+   10 codes per email per day, burned after 5 wrong attempts.
+   A verified code returns the profile + shops and a 24-hour
+   account session (separate from admin sessions). */
+
+function findAccountShops(email) {
+  return readRows("Submissions").filter(function (row) {
+    return normalizeEmail(row.email) === email;
+  });
+}
+function publicAccountShop(row) {
+  var out = { id: row.id, submittedAt: row.submittedAt || "",
+    updatedAt: row.updatedAt || "" };
+  PROFILE_FIELDS.forEach(function (f) {
+    if (f === "userAgent") return;
+    out[f] = IMAGE_FIELDS.indexOf(f) > -1
+      ? cleanImage(row[f]) : (row[f] || "");
+  });
+  return out;
+}
+function accountPayload(email) {
+  var rows = findAccountShops(email);
+  rows.sort(function (a, b) {
+    return String(a.submittedAt || "")
+      .localeCompare(String(b.submittedAt || ""));
+  });
+  var latest = rows[0] || null;
+  rows.forEach(function (row) {
+    if (String(row.updatedAt || "") > String(latest.updatedAt || ""))
+      latest = row;
+  });
+  return {
+    account: latest ? {
+      fullName: latest.fullName || "",
+      whatsapp: latest.whatsapp || "",
+      email: email,
+      personalPhoto: cleanImage(latest.personalPhoto)
+    } : { fullName: "", whatsapp: "", email: email, personalPhoto: "" },
+    shops: rows.map(publicAccountShop)
+  };
+}
+function accountOtpRateLimited(email) {
+  // Counts every code request for this email (including probes
+  // for emails with no account): at most 12 per hour.
+  try {
+    var cache = CacheService.getScriptCache();
+    var key = "acctotp:" + hashText(email).slice(0, 32);
+    var n = parseInt(cache.get(key) || "0", 10) + 1;
+    cache.put(key, String(n), 3600);
+    return n > 12;
+  } catch (err) {
+    return false;
+  }
+}
+function handleRequestAccountOtp(rawEmail) {
+  var email = normalizeEmail(rawEmail);
+  if (!isEmail(email))
+    return { ok: false, code: "bad_email",
+      error: "Enter a valid email address." };
+  if (accountOtpRateLimited(email))
+    return { ok: false, code: "rate_limited",
+      error: "Too many code requests. Please wait and try again." };
+  if (!findAccountShops(email).length)
+    return { ok: false, code: "no_account",
+      error: "No account was found for this email." };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  var otp, otpRow;
+  try {
+    cleanupExpired();
+    var rows = readRows("AccountOTPs");
+    var existing = null;
+    for (var i = 0; i < rows.length; i++) {
+      if (normalizeEmail(rows[i].email) === email) existing = rows[i];
+    }
+    var today = new Date().toISOString().slice(0, 10);
+    var sendCount = existing && existing.sendDay === today
+      ? parseInt(existing.sendCount || "0", 10) : 0;
+    if (sendCount >= 10)
+      return { ok: false, code: "rate_limited",
+        error: "Too many codes requested today. Please try again tomorrow." };
+    if (existing) {
+      var created = Date.parse(existing.createdAt || "");
+      var waitMs = created ? 60000 - (Date.now() - created) : 0;
+      if (waitMs > 0)
+        return { ok: false, code: "cooldown",
+          retryAfterSec: Math.ceil(waitMs / 1000),
+          error: "A code was already sent. Please wait a minute before requesting another." };
+    }
+    var seed = hashText(Utilities.getUuid() + ":" + Date.now() + ":" + email);
+    otp = String(100000 + (parseInt(seed.slice(0, 8), 16) % 900000));
+    var now = new Date();
+    otpRow = writeRow("AccountOTPs", existing ? existing._row : null, {
+      email: email,
+      otpHash: hashText("account:" + email + ":" + otp),
+      expiresAt: new Date(now.getTime() + 10 * 60 * 1000).toISOString(),
+      createdAt: now.toISOString(),
+      attempts: "0",
+      sendCount: String(sendCount + 1),
+      sendDay: today
+    });
+  } finally {
+    lock.releaseLock();
+  }
+  try {
+    MailApp.sendEmail(email,
+      "সহজ হিসাব — আপনার সাইন ইন কোড: " + otp,
+      "আপনার ৬ সংখ্যার সাইন ইন কোড: " + otp + "\n" +
+      "কোডটি ১০ মিনিট পর্যন্ত কাজ করবে। পাসওয়ার্ড লাগবে না — কোডটা ওয়েবসাইটে বসালেই সাইন ইন হয়ে যাবে।\n" +
+      "আপনি কোড না চেয়ে থাকলে এই ইমেইলটি উপেক্ষা করুন।\n\n" +
+      "Your 6-digit sign-in code is: " + otp + "\n" +
+      "It expires in 10 minutes. No password is needed — enter the code on the website to sign in.\n" +
+      "If you did not request it, ignore this email.");
+  } catch (err) {
+    console.error("Account OTP email failed: " + err);
+    try { deleteSheetRow("AccountOTPs", otpRow); } catch (e) {}
+    return { ok: false, code: "mail_failed",
+      error: "The code email could not be sent. Please try again." };
+  }
+  return { ok: true,
+    message: "A 6-digit sign-in code has been sent to your email." };
+}
+function handleVerifyAccountOtp(rawEmail, rawOtp) {
+  var email = normalizeEmail(rawEmail);
+  var otp = clean(rawOtp, 10).replace(/\D/g, "");
+  var invalid = { ok: false, code: "invalid_code",
+    error: "Invalid or expired code. Please request a new code." };
+  var tooMany = { ok: false, code: "too_many_attempts",
+    error: "Too many wrong codes. Please request a new code." };
+  if (!isEmail(email) || otp.length !== 6) return invalid;
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    cleanupExpired();
+    var rows = readRows("AccountOTPs");
+    var row = null;
+    for (var i = 0; i < rows.length; i++) {
+      if (normalizeEmail(rows[i].email) === email) row = rows[i];
+    }
+    if (!row || !row.otpHash) return invalid;
+    var expires = Date.parse(row.expiresAt || "");
+    if (!expires || expires < Date.now()) return invalid;
+    var attempts = parseInt(row.attempts || "0", 10);
+    if (attempts >= 5) return tooMany;
+    if (row.otpHash !== hashText("account:" + email + ":" + otp)) {
+      attempts++;
+      if (attempts >= 5) {
+        // Burn the code; the row stays so the daily send cap holds.
+        writeRow("AccountOTPs", row._row, {
+          attempts: String(attempts), otpHash: "",
+          expiresAt: new Date(0).toISOString()
+        });
+        return tooMany;
+      }
+      writeRow("AccountOTPs", row._row, { attempts: String(attempts) });
+      return invalid;
+    }
+    if (!findAccountShops(email).length)
+      return { ok: false, code: "no_account",
+        error: "No account was found for this email." };
+    // Burn the used code; keep the send counters for the day.
+    writeRow("AccountOTPs", row._row, {
+      otpHash: "", expiresAt: new Date(0).toISOString(), attempts: "0"
+    });
+    var token = Utilities.getUuid();
+    var expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    writeRow("AccountSessions", null, {
+      tokenHash: hashText(token),
+      email: email,
+      expiresAt: expiresAt.toISOString(),
+      createdAt: new Date().toISOString()
+    });
+    var payload = accountPayload(email);
+    return { ok: true, token: token, email: email,
+      expiresAt: expiresAt.toISOString(),
+      account: payload.account, shops: payload.shops };
+  } finally {
+    lock.releaseLock();
+  }
+}
+function authenticateAccount(token) {
+  token = clean(token, 200);
+  if (!token) return null;
+  cleanupExpired();
+  var tokenHash = hashText(token);
+  var rows = readRows("AccountSessions");
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].tokenHash === tokenHash)
+      return { email: normalizeEmail(rows[i].email),
+        sessionRow: rows[i]._row };
+  }
+  return null;
+}
+function handleAccountSession(token) {
+  var auth = authenticateAccount(token);
+  if (!auth)
+    return { ok: false, code: "unauthorized",
+      error: "Session expired. Please sign in again." };
+  var payload = accountPayload(auth.email);
+  return { ok: true, email: auth.email,
+    account: payload.account, shops: payload.shops };
+}
+function handleAccountLogout(token) {
+  var auth = authenticateAccount(token);
+  if (auth) deleteSheetRow("AccountSessions", auth.sessionRow);
+  return { ok: true };
 }
 
 function authenticate(token) {
@@ -2411,7 +2691,7 @@ bn:{title:"সহজ হিসাব",subtitle:"দাম, লাভ ও ব্�
  rolesNote:"রোলসমূহ: সুপার অ্যাডমিন = সব নিয়ন্ত্রণ (অ্যাডমিন যোগ/বাদসহ) · অ্যাডমিন = দেখা, এডিট, ডিলিট · মডারেটর = দেখা + শুধু স্ট্যাটাস/নোট · এডিটর = দেখা + তথ্য এডিট (ডিলিট নয়) · ভিউয়ার = শুধু দেখা। রিভিউ প্রকাশ/প্রকাশ বন্ধ/প্রত্যাখ্যান শুধু অ্যাডমিন ও সুপার অ্যাডমিন করতে পারবেন; মডারেটর রিভিউ পড়া হয়েছে হিসেবে চিহ্নিত করতে পারবেন।",
  roleNames:{superadmin:"সুপার অ্যাডমিন",admin:"অ্যাডমিন",moderator:"মডারেটর",editor:"এডিটর",viewer:"ভিউয়ার (শুধু দেখা)"},
  setupTitle:"ব্যাকএন্ড সেটআপ (Google Sheet)",
- setupSub:"ব্যাকএন্ড ইতিমধ্যে কানেক্ট করা আছে — সব ভিজিটরের ফর্ম, রিভিউ আর অ্যাডমিন লগইন (OTP) সরাসরি আপনার Google Sheet-এ যাবে, নতুন করে সেটআপ লাগবে না। নিচের ধাপগুলো শুধু রেফারেন্সের জন্য — ভবিষ্যতে আবার ডিপ্লয় করতে হলে কাজে লাগবে।",
+ setupSub:"ব্যাকএন্ড ইতিমধ্যে কানেক্ট করা আছে — সব ভিজিটরের ফর্ম, রিভিউ আর অ্যাডমিন লগইন (OTP) সরাসরি আপনার Google Sheet-এ যাবে, নতুন করে সেটআপ লাগবে না। অ্যাকাউন্ট সাইন ইন কোড (main Gmail-এ কোড) চালু করতে নিচের সর্বশেষ Apps Script কোডটা ডিপ্লয় করা থাকতে হবে — Deploy → Manage deployments → Edit → New version করলে একই URL থাকবে। নিচের ধাপগুলো শুধু রেফারেন্সের জন্য — ভবিষ্যতে আবার ডিপ্লয় করতে হলে কাজে লাগবে।",
  endpointLabel:"Apps Script Web App URL",
  endpointHint:"কানেক্ট করা URL-টি কোডেই বসানো আছে, তাই সবার জন্য চালু। এখানে অন্য URL সেভ করলে শুধু এই ডিভাইসে টেস্টের জন্য সেটি ব্যবহার হবে; মুছে ফেললে আবার কানেক্ট করা URL-টাই চলবে।",
  endpointSave:"URL সেভ করুন",endpointTest:"সংযোগ টেস্ট করুন",endpointClear:"মুছে ফেলুন",
@@ -2438,11 +2718,11 @@ bn:{title:"সহজ হিসাব",subtitle:"দাম, লাভ ও ব্�
  menuSettings:"সেটিংস",menuAccount:"অ্যাকাউন্ট",menuFeedback:"ফিডব্যাক / রিভিউ দিন",
  menuLabel:"মেনু",menuMoreSettings:"আরও সেটিংস",menuAccountSettings:"অ্যাকাউন্ট সেটিংস",
  menuNotificationSettings:"নোটিফিকেশন সেটিংস",menuProfileSettings:"প্রোফাইল সেটিংস",
- menuLanguage:"ভাষা",menuSwitchAccount:"শপ সুইচ করুন",menuLogin:"লগ ইন",
+ menuLanguage:"ভাষা",menuSwitchAccount:"শপ সুইচ করুন",menuLogin:"সাইন ইন",menuSignup:"সাইন আপ (নতুন অ্যাকাউন্ট)",
  accountTitle:"অ্যাকাউন্ট সেটিংস",
  accountSub:"অ্যাকাউন্টের তথ্য একবারই — সব শপে একই থাকবে।",sectionAccount:"অ্যাকাউন্ট",sectionShop:"শপ",sectionCurrentShop:"বর্তমান শপ",
  accountSave:"সেভ করুন",
- menuMyBusinesses:"আমার শপসমূহ",menuAddBusiness:"নতুন শপ যোগ করুন",menuLogout:"লগ আউট",
+ menuMyBusinesses:"আমার শপসমূহ",menuAddBusiness:"নতুন শপ যোগ করুন",menuLogout:"সাইন আউট",
  menuSwitchBusiness:"শপ সুইচ করুন",profileMenuLabel:"প্রোফাইল মেনু",
  welcomeTitle:"সহজ হিসাবে আবার স্বাগতম!",welcomeSub:"কোন শপে ঢুকবেন, সেটাতে ট্যাপ করুন।",
  switchTitle:"শপ সুইচ করুন",switchSub:"প্রতিটা শপের হিসাব, স্টক ও অর্ডার ডেটা আলাদা থাকবে।",
@@ -2451,7 +2731,30 @@ bn:{title:"সহজ হিসাব",subtitle:"দাম, লাভ ও ব্�
  addBizSubmit:"শপ তৈরি করুন",
  switchedToast:function(n){return "এখন \""+n+"\" শপে আছেন ✓";},
  welcomeBackToast:function(n){return "স্বাগতম! \""+n+"\" শপে ঢুকেছেন ✓";},
- logoutToast:"লগ আউট হয়েছে। আবার ঢুকতে শপে ট্যাপ করুন।",
+ logoutToast:"সাইন আউট হয়েছে। আবার ঢুকতে সাইন ইন করুন।",
+ signInTitle:"সাইন ইন করুন",signInSub:"আগে খোলা অ্যাকাউন্টে আবার ঢুকুন — পাসওয়ার্ড লাগবে না, আপনার main Gmail-এ ৬ সংখ্যার কোড যাবে।",
+ signInIdLabel:"মেইন Gmail",signInIdPh:"you@gmail.com",
+ signInIdHint:"অ্যাকাউন্ট খোলার সময় যে main Gmail দিয়েছিলেন, সেটাই দিন। কোড ওই Gmail-এই যাবে।",
+ signInBtn:"Gmail-এ কোড পাঠান",signInCreateBtn:"নতুন অ্যাকাউন্ট খুলুন (সাইন আপ)",
+ obSignInPrompt:"আগে অ্যাকাউন্ট খুলেছেন? সাইন ইন করুন",
+ signInEmpty:"আগে আপনার main Gmail ঠিকানাটা দিন।",
+ signInBadEmail:"সঠিক Gmail ঠিকানা লিখুন — যেমন you@gmail.com",
+ signInNotFound:"এই Gmail-এ কোনো অ্যাকাউন্ট পাওয়া যায়নি। অ্যাকাউন্ট খোলার সময়ের main Gmail-টা ঠিকমতো দিয়ে আবার চেষ্টা করুন — অথবা নিচে থেকে নতুন অ্যাকাউন্ট খুলুন।",
+ signInSending:"কোড পাঠানো হচ্ছে…",
+ signInCodeSent:function(e){return "কোড পাঠানো হয়েছে ✓ "+e+" — ইনবক্স / স্প্যাম ফোল্ডার দেখুন। কোডটা ১০ মিনিট কাজ করবে।";},
+ signInCooldownMsg:function(e){return "কোড আগেই পাঠানো হয়েছে — "+e+" এর ইনবক্স / স্প্যামে দেখুন। না পেলে ১ মিনিট পর আবার কোড পাঠাতে পারবেন।";},
+ signInCodeLabel:"৬ সংখ্যার কোড",signInCodeHint:"Gmail-এ পাওয়া কোডটা এখানে বসান। পাসওয়ার্ড লাগবে না।",
+ signInVerifyBtn:"কোড যাচাই করে সাইন ইন করুন",signInVerifying:"যাচাই হচ্ছে…",
+ signInCodeEmpty:"Gmail-এ পাওয়া ৬ সংখ্যার কোডটা বসান।",
+ signInWrongCode:"কোডটা ঠিক নয় বা মেয়াদ শেষ হয়ে গেছে। Gmail-এর কোডটা ঠিকমতো বসান — অথবা নতুন কোড পাঠান।",
+ signInTooMany:"অনেকবার ভুল কোড দেওয়া হয়েছে। নতুন কোড পাঠিয়ে আবার চেষ্টা করুন।",
+ signInRateLimited:"অনেকবার কোড চাওয়া হয়েছে। কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।",
+ signInNetError:"সার্ভারে যোগাযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+ signInGenericError:"কোড পাঠানো যায়নি। আবার চেষ্টা করুন।",
+ signInServerOld:"কোড পাঠানো যায়নি — সার্ভার আপডেট বাকি আছে। অ্যাডমিন প্যানেলের Setup থেকে নতুন Apps Script কোড ডিপ্লয় করতে হবে।",
+ signInResend:"আবার কোড পাঠান",
+ signInResendIn:function(sec){return "আবার কোড পাঠানো যাবে "+String(sec).replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[d];})+" সেকেন্ড পর";},
+ signInChangeEmail:"Gmail বদলান",
  deleteBizTitle:"এই শপ মুছে ফেলুন",
  deleteBizText:function(n){return "\""+n+"\" শপ আর এর সব হিসাব (এন্ট্রি, পণ্য, রিপোর্ট) এই ডিভাইস থেকে স্থায়ীভাবে মুছে যাবে। ফেরত আনা যাবে না।";},
  deleteBizBtn:"এই শপ মুছুন",
@@ -2717,7 +3020,7 @@ en:{title:"Shohoj Hisab",subtitle:"Price, profit & business accounts",
  rolesNote:"Roles: Super Admin = full control (including managing admins) · Admin = view, edit, delete · Moderator = view + status/note only · Editor = view + edit fields (no delete) · Viewer = view only. Only Admin and Super Admin can publish, unpublish or reject reviews; Moderators can mark reviews read.",
  roleNames:{superadmin:"Super Admin",admin:"Admin",moderator:"Moderator",editor:"Editor",viewer:"Viewer (view only)"},
  setupTitle:"Backend Setup (Google Sheet)",
- setupSub:"The backend is already connected — every visitor's form submissions, feedback and admin OTP login go straight to your Google Sheet, no setup needed. The steps below are kept for reference, in case you ever need to redeploy.",
+ setupSub:"The backend is already connected — every visitor's form submissions, feedback and admin OTP login go straight to your Google Sheet, no setup needed. The account sign-in code (code emailed to the main Gmail) needs the latest Apps Script code below deployed — Deploy → Manage deployments → Edit → New version keeps the same URL. The steps below are kept for reference, in case you ever need to redeploy.",
  endpointLabel:"Apps Script Web App URL",
  endpointHint:"The connected URL is built into the code, so it works for all visitors. Saving a different URL here only overrides it on this device for testing; clearing it restores the connected URL.",
  endpointSave:"Save URL",endpointTest:"Test connection",endpointClear:"Clear",
@@ -2744,11 +3047,11 @@ en:{title:"Shohoj Hisab",subtitle:"Price, profit & business accounts",
  menuSettings:"Settings",menuAccount:"Account",menuFeedback:"Give feedback / review",
  menuLabel:"Menu",menuMoreSettings:"More Settings",menuAccountSettings:"Account Settings",
  menuNotificationSettings:"Notification Settings",menuProfileSettings:"Profile Settings",
- menuLanguage:"Language",menuSwitchAccount:"Switch Shop",menuLogin:"Log In",
+ menuLanguage:"Language",menuSwitchAccount:"Switch Shop",menuLogin:"Sign In",menuSignup:"Sign Up (new account)",
  accountTitle:"Account Settings",
  accountSub:"Account details are set once — the same for every shop.",sectionAccount:"Account",sectionShop:"Shop",sectionCurrentShop:"Current shop",
  accountSave:"Save",
- menuMyBusinesses:"My shops",menuAddBusiness:"Add New Shop",menuLogout:"Log out",
+ menuMyBusinesses:"My shops",menuAddBusiness:"Add New Shop",menuLogout:"Sign Out",
  menuSwitchBusiness:"Switch Shop",profileMenuLabel:"Profile menu",
  welcomeTitle:"Welcome back to Shohoj Hisab!",welcomeSub:"Tap the shop you want to enter.",
  switchTitle:"Switch shop",switchSub:"Each shop keeps its own hisab, stock and order data.",
@@ -2757,7 +3060,30 @@ en:{title:"Shohoj Hisab",subtitle:"Price, profit & business accounts",
  addBizSubmit:"Create shop",
  switchedToast:function(n){return "You are now in \""+n+"\" ✓";},
  welcomeBackToast:function(n){return "Welcome! You entered \""+n+"\" ✓";},
- logoutToast:"Logged out. Tap a shop to enter again.",
+ logoutToast:"Signed out. Sign in to enter again.",
+ signInTitle:"Sign In",signInSub:"Sign in to your existing account — no password, a 6-digit code will be emailed to your main Gmail.",
+ signInIdLabel:"Main Gmail",signInIdPh:"you@gmail.com",
+ signInIdHint:"Use the main Gmail you gave when creating the account. The code goes to that Gmail.",
+ signInBtn:"Email me a code",signInCreateBtn:"Create a new account (Sign Up)",
+ obSignInPrompt:"Already have an account? Sign in",
+ signInEmpty:"Enter your main Gmail address first.",
+ signInBadEmail:"Enter a valid Gmail address — like you@gmail.com",
+ signInNotFound:"No account was found for this Gmail. Check the main Gmail you used when creating the account and try again — or create a new account below.",
+ signInSending:"Sending code…",
+ signInCodeSent:function(e){return "Code sent ✓ to "+e+" — check your inbox / spam folder. The code works for 10 minutes.";},
+ signInCooldownMsg:function(e){return "A code was already sent — check the inbox / spam of "+e+". If it does not arrive, you can resend after 1 minute.";},
+ signInCodeLabel:"6-digit code",signInCodeHint:"Enter the code from your Gmail. No password needed.",
+ signInVerifyBtn:"Verify code & sign in",signInVerifying:"Verifying…",
+ signInCodeEmpty:"Enter the 6-digit code from your Gmail.",
+ signInWrongCode:"The code is wrong or has expired. Enter the code from your Gmail carefully — or send a new code.",
+ signInTooMany:"Too many wrong codes. Send a new code and try again.",
+ signInRateLimited:"Too many code requests. Please wait a while and try again.",
+ signInNetError:"Could not reach the server. Check your connection and try again.",
+ signInGenericError:"The code could not be sent. Please try again.",
+ signInServerOld:"The code could not be sent — the server update is still pending. The new Apps Script code must be deployed from Admin panel > Setup.",
+ signInResend:"Resend code",
+ signInResendIn:function(sec){return "Resend available in "+sec+" seconds";},
+ signInChangeEmail:"Change Gmail",
  deleteBizTitle:"Delete this shop",
  deleteBizText:function(n){return "\""+n+"\" and all of its data (entries, products, reports) will be permanently deleted from this device. This cannot be undone.";},
  deleteBizBtn:"Delete this shop",
@@ -3612,6 +3938,7 @@ function applyLoginExpiry(store){
     store.loginExpiresAt=Date.now()+LOGIN_MS;return false;}
   if(store.loginExpiresAt<=Date.now()){
     store.loggedInId=null;store.loginExpiresAt=null;
+    store.accountToken="";store.accountTokenExpiresAt="";
     /* account logout also ends the Order Data login */
     try{localStorage.removeItem("psc_orderdata_session_v1");}catch(e){}
     try{sessionStorage.removeItem("psc_orderdata_session_v1");}catch(e){}
@@ -3737,7 +4064,11 @@ function enterBusiness(id,isLogin){
 }
 function logoutBusiness(){
   var store=loadBizStore();
+  var acctToken=store.accountToken||"";
   store.loggedInId=null;store.loginExpiresAt=null;
+  store.accountToken="";store.accountTokenExpiresAt="";
+  if(acctToken&&getEndpoint())
+    apiPost({action:"accountLogout",token:acctToken}).catch(function(){});
   delete store._loginJustExpired;
   saveBizStore(store);
   clearGuestMode();
@@ -3792,6 +4123,8 @@ function renderBizLists(){
   $("bizListGuest").innerHTML=window.pscIcon("eye")+escapeHtml(L.continueGuest);
   $("bizListLogout").innerHTML=window.pscIcon("logout")+escapeHtml(L.menuLogout);
   $("bizListGuest").hidden=loggedIn;
+  $("bizListSignIn").innerHTML=window.pscIcon("login")+escapeHtml(L.menuLogin);
+  $("bizListSignIn").hidden=loggedIn;
   $("bizListClose").hidden=false;
   $("bizListClose").setAttribute("aria-label",L.obCloseBtn);
   $("bizListLogout").hidden=!loggedIn;
@@ -3957,6 +4290,8 @@ function updateOnboardingLabels(){
   if(!obSubmitting)setText("obSubmit",obMode==="account"?L.accountSave:(obMode==="add"?L.addBizSubmit:(obMode==="edit"?L.obSubmitEdit:L.obSubmitNew)));
   $("obClose").hidden=false;
   $("obSkipWrap").hidden=obMode!=="new"||!!loadProfile();
+  $("obSignInWrap").hidden=obMode!=="new"||!!loadProfile();
+  setText("obSignIn",L.obSignInPrompt);
   /* Add-shop is a clean shop-only interface: no name, WhatsApp or
      Gmail fields — those belong to the account, set once. */
   var addShop=obMode==="add";
@@ -3983,6 +4318,7 @@ function updateOnboardingLabels(){
     }
   }
   updatePhoneHint();
+  updateSignInLabels();
   setText("obLogoRemove",L.imgRemove);
   setText("obPhotoRemove",L.imgRemove);
   renderHeaderIdentity();
@@ -4011,6 +4347,9 @@ function renderHeaderIdentity(){
   var guest=!prof&&isGuestMode(), L=t();
   document.body.classList.toggle("psc-guest",guest);
   chip.hidden=!prof&&!guest;
+  var hs=$("headerSignIn");
+  if(hs){hs.hidden=!!prof;
+    hs.innerHTML=window.pscIcon("login")+escapeHtml(L.menuLogin);}
   /* the 3-dot menu bar is always in the header — language and
      dark/light live inside it, so it must stay reachable for
      guests and logged-in businesses alike */
@@ -4103,8 +4442,10 @@ function buildMenu(){
     html+=item("add",MENU_ICONS.addBusiness,L.menuAddBusiness);
     html+=item("logout",MENU_ICONS.logout,L.menuLogout,{cls:"danger"});
   }else{
-    /* guest / not logged in: create account above, log in here */
+    /* guest / not logged in: sign in to an existing account, or
+       sign up for a new one */
     html+=item("login",MENU_ICONS.login,L.menuLogin);
+    html+=item("signup",MENU_ICONS.addBusiness,L.menuSignup);
   }
   html+='<div class="dddivider" aria-hidden="true"></div>';
   html+=item("feedback",MENU_ICONS.feedback,L.menuFeedback);
@@ -4241,11 +4582,8 @@ $("menuDropdown").addEventListener("click",function(e){
   }
   if(action==="add"){closeMenu();openOnboarding("add");return;}
   if(action==="logout"){closeMenu();logoutBusiness();return;}
-  if(action==="login"){
-    closeMenu();
-    if(loadBizStore().businesses.length)openBizList();else openOnboarding("new");
-    return;
-  }
+  if(action==="login"){closeMenu();openSignIn();return;}
+  if(action==="signup"){closeMenu();openOnboarding("new");return;}
   if(action==="feedback"){
     closeMenu();
     if($("calculatorWrap").hidden){
@@ -4312,6 +4650,266 @@ $("identityChip").addEventListener("click",function(e){
   if(isGuestMode()||!loadProfile())openOnboarding("new");
   else toggleProfileMenu(this);
 });
+
+/* ===== Sign In (existing account) =====
+   Accounts are stored in the backend Sheet (admin panel), so
+   sign-in checks the backend by main Gmail — not only this
+   device. No password: the backend emails a 6-digit code to
+   that Gmail (requestAccountOtp), the code is verified
+   (verifyAccountOtp), and the account profile + shops from
+   the backend record are merged into this device by shop id,
+   without wiping local shops or hisab. */
+var signInReturnTo=null, signInStep=1, signInEmail="", signInBusy=false;
+var signInResendTimer=null, signInResendAt=0;
+function signInError(msg){
+  var err=$("signInError");
+  err.textContent=msg||"";err.hidden=!msg;
+}
+function signInMsg(msg){
+  var box=$("signInMsg");
+  box.textContent=msg||"";box.hidden=!msg;
+}
+function updateResendLabel(){
+  var btn=$("signInResend");if(!btn)return;
+  var left=Math.ceil((signInResendAt-Date.now())/1000);
+  if(left>0){btn.disabled=true;btn.textContent=t().signInResendIn(left);}
+  else{btn.disabled=signInBusy;btn.textContent=t().signInResend;}
+}
+function updateSignInLabels(){
+  var L=t();
+  setText("signInTitle",L.signInTitle);
+  setText("signInSub",L.signInSub);
+  if(!signInBusy)
+    setText("signInSubmit",signInStep===2?L.signInVerifyBtn:L.signInBtn);
+  setText("signInCreate",L.signInCreateBtn);
+  setText("signInChangeEmail",L.signInChangeEmail);
+  updateResendLabel();
+  $("signInClose").setAttribute("aria-label",L.obCloseBtn);
+}
+function startResendCooldown(sec){
+  signInResendAt=Date.now()+Math.max(0,sec||0)*1000;
+  if(signInResendTimer)clearInterval(signInResendTimer);
+  signInResendTimer=null;
+  updateResendLabel();
+  if(sec>0){
+    signInResendTimer=setInterval(function(){
+      updateResendLabel();
+      if(Date.now()>=signInResendAt){
+        clearInterval(signInResendTimer);signInResendTimer=null;
+        updateResendLabel();}
+    },500);
+  }
+}
+function setSignInStep(step){
+  signInStep=step;
+  $("signInCodeWrap").hidden=step!==2;
+  $("signInCodeActions").hidden=step!==2;
+  $("signInId").disabled=step===2;
+  updateSignInLabels();
+}
+function openSignIn(){
+  closeMenu();
+  signInReturnTo=!$("onboardWrap").hidden?"onboard":null;
+  $("onboardWrap").hidden=true;
+  $("bizListWrap").hidden=true;
+  signInBusy=false;signInEmail="";
+  $("signInSubmit").disabled=false;
+  $("signInCode").value="";
+  signInError("");signInMsg("");
+  var acct=loadAccount();
+  if(acct&&acct.email&&isValidEmail(acct.email))
+    $("signInId").value=acct.email;
+  setSignInStep(1);
+  startResendCooldown(0);
+  $("signInWrap").hidden=false;
+  document.body.style.overflow="hidden";
+  setTimeout(function(){$("signInId").focus();},60);
+}
+window.pscOpenSignIn=openSignIn;
+function closeSignIn(){
+  $("signInWrap").hidden=true;
+  if(signInReturnTo==="onboard"&&!loadProfile()){
+    signInReturnTo=null;
+    $("onboardWrap").hidden=false;
+    document.body.style.overflow="hidden";
+    return;
+  }
+  signInReturnTo=null;
+  document.body.style.overflow="";
+}
+/* Older backend deployments do not know the account actions yet:
+   they answer "unauthorized" / "Unknown action" instead of
+   sending a code — that must never read as "no account". */
+function signInServerOld(data){
+  return !!(data&&(data.code==="unauthorized"||
+    /unknown action/i.test(String(data.error||""))));
+}
+function requestSignInCode(isResend){
+  var L=t();
+  var email=String($("signInId").value||"").trim().toLowerCase();
+  if(!email){signInError(L.signInEmpty);$("signInId").focus();return;}
+  if(!isValidEmail(email)){
+    signInError(L.signInBadEmail);$("signInId").focus();return;}
+  if(signInBusy)return;
+  signInBusy=true;signInError("");signInMsg("");
+  var btn=$("signInSubmit");
+  if(!isResend){btn.disabled=true;btn.textContent=L.signInSending;}
+  updateResendLabel();
+  apiPost({action:"requestAccountOtp",email:email}).then(function(data){
+    signInBusy=false;btn.disabled=false;
+    if(data&&data.ok){
+      signInEmail=email;
+      setSignInStep(2);
+      signInMsg(t().signInCodeSent(email));
+      startResendCooldown(60);
+      $("signInCode").value="";$("signInCode").focus();
+    }else if(data&&data.code==="no_account"){
+      setSignInStep(1);signInMsg("");
+      signInError(t().signInNotFound);
+      $("signInId").focus();
+    }else if(data&&data.code==="cooldown"){
+      signInEmail=email;
+      setSignInStep(2);
+      signInMsg(t().signInCooldownMsg(email));
+      startResendCooldown(data.retryAfterSec||60);
+      $("signInCode").focus();
+    }else if(data&&data.code==="rate_limited"){
+      updateSignInLabels();updateResendLabel();
+      signInError(t().signInRateLimited);
+    }else if(signInServerOld(data)){
+      updateSignInLabels();updateResendLabel();
+      signInError(t().signInServerOld);
+    }else{
+      updateSignInLabels();updateResendLabel();
+      signInError(t().signInGenericError);
+    }
+  },function(){
+    signInBusy=false;btn.disabled=false;
+    updateSignInLabels();updateResendLabel();
+    signInError(t().signInNetError);
+  });
+}
+/* Merge the backend account record into this device: shops are
+   matched by id (so each shop's hisab/stock stays attached),
+   missing shops are added, empty local fields are filled from
+   the backend, and no local shop or hisab is ever removed. */
+function restoreAccountFromBackend(data){
+  var store=loadBizStore();
+  var shops=Array.isArray(data.shops)?data.shops:[];
+  var fields=["fullName","whatsapp","email","businessName","domain",
+    "businessCategory","businessCategoryOther","productCategory",
+    "productCategoryOther","countryCode","country","businessLogo",
+    "personalPhoto"];
+  var restoredIds=[];
+  shops.forEach(function(sh){
+    if(!sh||!sh.id)return;
+    restoredIds.push(sh.id);
+    var local=null;
+    store.businesses.forEach(function(b){if(b.id===sh.id)local=b;});
+    if(local){
+      fields.forEach(function(f){
+        if(!local[f]&&sh[f])local[f]=sh[f];});
+      ["fullName","whatsapp","email","personalPhoto"].forEach(function(f){
+        if(sh[f])local[f]=sh[f];});
+      if(!local.submittedAt&&sh.submittedAt)
+        local.submittedAt=sh.submittedAt;
+      if(!local.countryBn&&local.countryCode){
+        var lc=countryByCode(local.countryCode);
+        if(lc)local.countryBn=lc.bn;}
+    }else{
+      var nb={id:sh.id,submittedAt:sh.submittedAt||"",
+        updatedAt:sh.updatedAt||"",userAgent:""};
+      fields.forEach(function(f){nb[f]=sh[f]||"";});
+      var c=countryByCode(nb.countryCode);
+      nb.countryBn=c?c.bn:"";
+      if(c&&!nb.country)nb.country=c.en;
+      store.businesses.push(nb);
+    }
+  });
+  var acct=(data.account&&data.account.email)?data.account:(shops[0]||{});
+  var prev=store.account||{};
+  store.account={
+    fullName:acct.fullName||prev.fullName||"",
+    whatsapp:acct.whatsapp||prev.whatsapp||"",
+    email:String(acct.email||signInEmail||prev.email||"").toLowerCase(),
+    personalPhoto:acct.personalPhoto||prev.personalPhoto||""};
+  if(data.token){
+    store.accountToken=data.token;
+    store.accountTokenExpiresAt=data.expiresAt||"";}
+  saveBizStore(store);
+  if(store.activeId&&restoredIds.indexOf(store.activeId)>=0)
+    return store.activeId;
+  if(restoredIds.length)return restoredIds[0];
+  return store.activeId||
+    (store.businesses[0]&&store.businesses[0].id)||null;
+}
+function verifySignInCode(){
+  var L=t();
+  var code=normalizeDigits($("signInCode").value||"").replace(/\D/g,"");
+  if(code.length!==6){
+    signInError(L.signInCodeEmpty);$("signInCode").focus();return;}
+  if(signInBusy)return;
+  signInBusy=true;signInError("");
+  var btn=$("signInSubmit");
+  btn.disabled=true;btn.textContent=L.signInVerifying;
+  updateResendLabel();
+  apiPost({action:"verifyAccountOtp",email:signInEmail,otp:code})
+  .then(function(data){
+    signInBusy=false;btn.disabled=false;
+    if(data&&data.ok&&Array.isArray(data.shops)&&data.shops.length){
+      var enterId=restoreAccountFromBackend(data);
+      $("signInWrap").hidden=true;
+      signInReturnTo=null;
+      document.body.style.overflow="";
+      if(enterId)enterBusiness(enterId,true);
+      else{updateOnboardingLabels();openBizList();}
+    }else if(data&&data.code==="no_account"){
+      setSignInStep(1);signInMsg("");
+      signInError(t().signInNotFound);
+    }else if(data&&data.code==="too_many_attempts"){
+      updateSignInLabels();
+      $("signInCode").value="";
+      startResendCooldown(0);
+      signInError(t().signInTooMany);
+    }else if(signInServerOld(data)){
+      updateSignInLabels();updateResendLabel();
+      signInError(t().signInServerOld);
+    }else{
+      updateSignInLabels();updateResendLabel();
+      signInError(t().signInWrongCode);
+      $("signInCode").select();
+    }
+  },function(){
+    signInBusy=false;btn.disabled=false;
+    updateSignInLabels();updateResendLabel();
+    signInError(t().signInNetError);
+  });
+}
+$("signInForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(signInStep===2)verifySignInCode();
+  else requestSignInCode(false);
+});
+$("signInResend").addEventListener("click",function(){
+  requestSignInCode(true);
+});
+$("signInChangeEmail").addEventListener("click",function(){
+  setSignInStep(1);signInError("");signInMsg("");
+  $("signInCode").value="";
+  $("signInId").focus();$("signInId").select();
+});
+$("signInId").addEventListener("input",function(){signInError("");});
+$("signInCode").addEventListener("input",function(){signInError("");});
+$("signInClose").addEventListener("click",closeSignIn);
+$("signInCreate").addEventListener("click",function(){
+  $("signInWrap").hidden=true;signInReturnTo=null;
+  openOnboarding("new");
+});
+$("headerSignIn").addEventListener("click",function(e){
+  e.stopPropagation();openSignIn();
+});
+$("obSignIn").addEventListener("click",function(){openSignIn();});
+$("bizListSignIn").addEventListener("click",function(){openSignIn();});
 
 /* image upload: resize/compress client-side to a small JPEG data URL */
 function renderImagePreviews(){
@@ -6138,6 +6736,16 @@ html[data-theme="dark"] .od-st-processing{color:#93c5fd}
 .od-st-refunded{background:color-mix(in srgb,var(--violet) 15%,var(--card));color:var(--violet)}
 html[data-theme="dark"] .od-st-refunded{color:#c4b5fd}
 .od-st-other{background:var(--card2);color:var(--muted)}
+/* Steadfast courier status pill (beside the WooCommerce status) */
+.od-courier{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:999px;
+  font-size:12px;font-weight:800;white-space:nowrap;background:var(--card2);color:var(--muted)}
+.od-courier .cat-ic{width:13px;height:13px;vertical-align:-2px;margin-right:5px}
+.od-c-delivered{background:var(--greenbg);color:var(--profit)}
+.od-c-cancelled,.od-c-returned{background:var(--redbg);color:var(--red)}
+.od-c-pending,.od-c-review,.od-c-hold{background:var(--amberbg);color:var(--amber)}
+.od-c-partial{background:color-mix(in srgb,var(--violet) 15%,var(--card));color:var(--violet)}
+html[data-theme="dark"] .od-c-partial{color:#c4b5fd}
+.od-c-other{background:var(--card2);color:var(--muted)}
 /* each order is its own separated card row, so one order never
    blends into the next; the whole row/card opens its detail page */
 .od-table{width:100%;border-collapse:separate;border-spacing:0 10px;font-size:14px;margin-top:2px}
@@ -6764,7 +7372,9 @@ function headBtnsHtml(){
          :((window.pscProfileAvatarHtml?window.pscProfileAvatarHtml(prof):lineIcon("user"))+
            '<span class="bz-acctname">'+esc(prof.businessName||prof.fullName||"")+'</span>'+
            '<span class="chipchev" aria-hidden="true">'+lineIcon("chevronDown")+'</span>'))+'</button>';
-  return '<div class="bz-headbtns">'+chip+
+  var signInBtn=prof?"":'<button class="hub-bizchip bz-acctchip bz-signinbtn" type="button" data-bz-signin>'+
+   lineIcon("login")+esc(t("সাইন ইন","Sign In"))+'</button>';
+  return '<div class="bz-headbtns">'+chip+signInBtn+
    '<button class="bz-iconbtn bz-bellbtn" type="button" data-bz-bell aria-label="'+esc(t("নোটিফিকেশন","Notifications"))+'">'+lineIcon("bell")+'<span class="bellbadge" data-bell-badge hidden></span></button>'+
    '<button class="bz-iconbtn" type="button" data-bz-menu data-menu-btn aria-haspopup="menu" aria-expanded="false" aria-label="'+esc(t("মেনু","Menu"))+'">'+lineIcon("moreVertical")+'</button>'+
    '</div>';}
@@ -6787,6 +7397,10 @@ function bindHeader(){
     ev.stopPropagation();
     if(loggedProfile()&&window.pscToggleProfileMenu)window.pscToggleProfileMenu(acct);
     else{var c=$("identityChip");if(c)c.click();}};
+  var signIn=document.querySelector("[data-bz-signin]");
+  if(signIn)signIn.onclick=function(ev){
+    ev.stopPropagation();
+    if(window.pscOpenSignIn)window.pscOpenSignIn();};
   var bell=document.querySelector("[data-bz-bell]");
   if(bell)bell.onclick=function(){openNotifications();};
   updateBell();
@@ -8241,7 +8855,8 @@ function bindBackup(app){
      to our backend — only to that business's own website
      when fetching its orders (read-only GET). */
 var OD_WOO_KEY="psc_woo_by_business_v1",OD_SESS_KEY="psc_orderdata_session_v1",
- OD_SYNC_KEY="psc_woo_sync_v1",OD_LOGIN_MS=24*60*60*1000;
+ OD_SYNC_KEY="psc_woo_sync_v1",OD_COURIER_KEY="psc_steadfast_by_business_v1",
+ OD_LOGIN_MS=24*60*60*1000;
 var OD={unlocked:false,email:"",role:"",token:"",step:1,msg:"",err:"",
  gateBusy:false,restoring:false,restoreToken:"",
  expiresAt:0,restoreExpiresAt:0,restoreServerExpiresAt:"",
@@ -8253,7 +8868,11 @@ var OD={unlocked:false,email:"",role:"",token:"",step:1,msg:"",err:"",
  histLoading:false,histErr:"",histFor:"",
  syncing:false,syncErr:"",syncAttempt:0,
  showConnect:false,connecting:false,formErr:"",gen:0,
- form:{site:"",key:"",secret:""}};
+ form:{site:"",key:"",secret:""},
+ courier:{},courierBusy:false,courierErr:"",courierMsg:"",
+ courierCheckedAt:0,courierBalance:null,
+ showCourier:false,courierConnecting:false,courierTesting:false,
+ courierFormErr:"",courierForm:{apiKey:"",secretKey:""}};
 function odClearSavedSession(){
  try{localStorage.removeItem(OD_SESS_KEY);}catch(e){}
  try{sessionStorage.removeItem(OD_SESS_KEY);}catch(e){}}
@@ -8366,6 +8985,10 @@ function odLock(serverLogout){
  OD.allTruncated=false;OD.histLoading=false;OD.histErr="";OD.histFor="";
  OD.syncing=false;OD.syncErr="";OD.syncAttempt=0;
  OD.okMsg="";OD.loadErr="";OD.form={site:"",key:"",secret:""};
+ OD.courier={};OD.courierBusy=false;OD.courierErr="";OD.courierMsg="";
+ OD.courierCheckedAt=0;OD.courierBalance=null;OD.showCourier=false;
+ OD.courierConnecting=false;OD.courierTesting=false;OD.courierFormErr="";
+ OD.courierForm={apiKey:"",secretKey:""};
  odClearSavedSession();}
 /* business switch / delete: orders, form and messages in memory
    belong to the old shop, so drop them all — the new shop shows
@@ -8383,7 +9006,9 @@ document.addEventListener("psc-business-changed",function(ev){
  if(changed)odSaveConns(map);
  if(d.deletedId){
   var smap=odLoadSyncMeta();
-  if(smap[d.deletedId]){delete smap[d.deletedId];odSaveSyncMeta(smap);}}
+  if(smap[d.deletedId]){delete smap[d.deletedId];odSaveSyncMeta(smap);}
+  var cmap=odLoadCourierConns();
+  if(cmap[d.deletedId]){delete cmap[d.deletedId];odSaveCourierConns(cmap);}}
  OD.gen++;OD.orders=null;OD.loadedKey="";OD.showConnect=false;
  OD.loading=false;OD.connecting=false;OD.q="";
  OD.page=1;OD.detailId=null;OD.allOrders=null;OD.allKey="";
@@ -8391,6 +9016,10 @@ document.addEventListener("psc-business-changed",function(ev){
  OD.syncing=false;OD.syncErr="";OD.syncAttempt=0;
  OD.okMsg="";OD.loadErr="";OD.formErr="";
  OD.form={site:"",key:"",secret:""};
+ OD.courier={};OD.courierBusy=false;OD.courierErr="";OD.courierMsg="";
+ OD.courierCheckedAt=0;OD.courierBalance=null;OD.showCourier=false;
+ OD.courierConnecting=false;OD.courierTesting=false;OD.courierFormErr="";
+ OD.courierForm={apiKey:"",secretKey:""};
  var acct=odAccountGmail();
  if(!d.id||(OD.unlocked&&acct&&acct!==OD.email))odLock(true);});
 
@@ -8501,12 +9130,380 @@ function odLoadOrders(force){
   OD.orders=r.orders;OD.truncated=r.truncated;OD.loadedKey=key;
   OD.loading=false;
   if(U.view==="orderdata")VIEWS.orderdata();
+  odCourierRefresh(r.orders,false);
  },function(e){
   if(gen!==OD.gen||biz!==activeBizId)return;
   OD.loading=false;
   OD.loadErr=(e&&e.message)||t("অর্ডার আনা যায়নি। আবার চেষ্টা করুন।",
    "Could not fetch orders. Please try again.");
   if(U.view==="orderdata")VIEWS.orderdata();});}
+
+
+/* ----- Steadfast Courier (per-shop, owner-created) -----
+   Each shop/business connects its OWN Steadfast account with
+   its own API Key + Secret Key — there is NO default/shared
+   key; a new shop starts empty and its owner creates the
+   connection. Keys live on this device only, keyed by
+   business id ("psc_steadfast_by_business_v1"), masked in
+   the UI, and are sent only to Steadfast itself
+   (portal.steadfast.com.bd/api/v1, Api-Key / Secret-Key
+   headers) when reading parcel status — never to our
+   backend. Status is matched to a WooCommerce order by
+   consignment id / tracking code from the order meta when
+   present, otherwise by invoice = the order number/id the
+   parcel was booked with. Read-only: nothing is booked,
+   changed or cancelled from here. */
+var OD_SF_BASE="https://portal.steadfast.com.bd/api/v1";
+function odLoadCourierConns(){
+ try{var m=JSON.parse(localStorage.getItem(OD_COURIER_KEY)||"null");
+  return (m&&typeof m==="object"&&!Array.isArray(m))?m:{};}
+ catch(e){return{};}}
+function odSaveCourierConns(m){
+ try{localStorage.setItem(OD_COURIER_KEY,JSON.stringify(m));}catch(e){}}
+function odCourierConn(){
+ if(activeBizId==="__unassigned__")return null;
+ var c=odLoadCourierConns()[activeBizId];
+ return (c&&c.apiKey&&c.secretKey)?c:null;}
+function odSfErrMsg(status,data){
+ var detail=data&&(data.message||data.error)?String(data.message||data.error):"";
+ if(status===401||status===403)return t(
+  "Steadfast কানেক্ট হয়নি — API Key আর Secret Key ঠিকমতো কপি হয়েছে কিনা দেখুন (আগে-পিছে স্পেস ছাড়া)। ভুল key বারবার দিলে Steadfast কিছুক্ষণ ব্লক করে রাখতে পারে।",
+  "Steadfast did not connect — check the API Key and Secret Key were copied exactly (no extra spaces). Repeated wrong keys can make Steadfast block requests for a while.");
+ if(status===429)return t(
+  "Steadfast এখন বেশি অনুরোধের জন্য থামিয়ে রেখেছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+  "Steadfast is rate-limiting requests right now — please try again after a while.");
+ if(status===404)return t(
+  "Steadfast-এ এই তথ্য পাওয়া যায়নি।",
+  "Not found on Steadfast.");
+ return t("Steadfast থেকে উত্তর আসেনি (HTTP ","Steadfast did not answer properly (HTTP ")+
+  status+(detail?": "+detail:"")+t(")।",")");}
+function odSfFetch(path,conn){
+ return fetch(OD_SF_BASE+path,{headers:{
+  "Api-Key":conn.apiKey,"Secret-Key":conn.secretKey,
+  "Accept":"application/json"}}).then(function(res){
+  return res.text().then(function(txt){
+   var data=null;try{data=JSON.parse(txt);}catch(e){}
+   return{status:res.status,ok:res.ok,data:data};});
+ },function(){
+  var e=new Error(t(
+   "Steadfast-এ যোগাযোগ করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন। বারবার হলে ব্রাউজার থেকে Steadfast API-তে সরাসরি যোগাযোগ (CORS) বন্ধ থাকতে পারে; তখন key ঠিক থাকলেও এখান থেকে স্ট্যাটাস আনা যাবে না।",
+   "Could not reach Steadfast — check your connection and try again. If it keeps failing, Steadfast may block direct browser calls (CORS); then status cannot be fetched from here even with correct keys."));
+  e.odCourierNet=true;throw e;});}
+/* Steadfast delivery_status values -> label + pill colour.
+   Return-progress values come from
+   /status_with_return_status_by_cid. */
+var OD_SF_STATUSES={
+ delivered:["ডেলিভারি হয়েছে","Delivered","delivered"],
+ partial_delivered:["আংশিক ডেলিভারি হয়েছে","Partially delivered","partial"],
+ delivered_approval_pending:["ডেলিভারি হয়েছে — অনুমোদন বাকি","Delivered — approval pending","pending"],
+ partial_delivered_approval_pending:["আংশিক ডেলিভারি — অনুমোদন বাকি","Partially delivered — approval pending","pending"],
+ cancelled_approval_pending:["বাতিল — অনুমোদন বাকি","Cancelled — approval pending","cancelled"],
+ unknown_approval_pending:["অনুমোদন বাকি","Approval pending","pending"],
+ cancelled:["বাতিল — রিটার্ন আসবে","Cancelled — return coming","cancelled"],
+ cancelled_return_processing:["বাতিল — রিটার্ন প্রস্তুত হচ্ছে","Cancelled — return being prepared","returned"],
+ cancelled_return_rider_assigned:["বাতিল — রাইডার রিটার্ন আনছে","Cancelled — rider bringing the return","returned"],
+ cancelled_return_received:["রিটার্ন ফেরত পেয়েছেন","Return received back","returned"],
+ partial_delivered_return_processing:["আংশিক ডেলিভারি — বাকিটা রিটার্ন হচ্ছে","Partially delivered — rest returning","partial"],
+ partial_delivered_return_rider_assigned:["আংশিক ডেলিভারি — রাইডার বাকিটা ফেরত আনছে","Partially delivered — rider bringing the rest back","partial"],
+ partial_delivered_return_received:["আংশিক ডেলিভারি — বাকিটা ফেরত পেয়েছেন","Partially delivered — rest received back","partial"],
+ pending:["কুরিয়ারে আছে — ডেলিভারি বাকি","With courier — delivery pending","pending"],
+ in_review:["রিভিউতে আছে","In review","review"],
+ hold:["হোল্ডে আছে","On hold","hold"],
+ exceptional:["সমস্যা হয়েছে — Steadfast-এ যোগাযোগ করুন","Exception — contact Steadfast","cancelled"],
+ unknown:["স্ট্যাটাস জানা যায়নি","Status unknown","other"]};
+function odSfNorm(st){
+ return String(st||"").trim().toLowerCase().replace(/[\s-]+/g,"_");}
+function odSfLabel(st){
+ var m=OD_SF_STATUSES[odSfNorm(st)];
+ return m?t(m[0],m[1]):(String(st||"").trim()||"—");}
+function odSfCls(st){
+ var m=OD_SF_STATUSES[odSfNorm(st)];
+ return "od-c-"+(m?m[2]:"other");}
+/* final outcome for the customer delivery ratio; approval-
+   pending / in-transit states are not decided yet */
+function odSfOutcome(st){
+ var n=odSfNorm(st);
+ if(n==="delivered"||n==="partial_delivered"||
+    n.indexOf("partial_delivered_return_")===0)return"delivered";
+ if(n==="cancelled_return_received")return"returned";
+ if(n==="cancelled"||n.indexOf("cancelled_return_")===0)return"cancelled";
+ return null;}
+function odOrderMetaMap(o){
+ var map={};
+ (Array.isArray(o.meta_data)?o.meta_data:[]).forEach(function(m){
+  if(!m||m.key==null)return;
+  var v=m.value;
+  if(typeof v!=="string"&&typeof v!=="number")return;
+  map[String(m.key).toLowerCase()]=String(v).trim();});
+ return map;}
+/* how this order is found on Steadfast: consignment id or
+   tracking code saved in the order meta by the shop's
+   courier plugin, else invoice = order number/id */
+function odCourierRef(o){
+ var meta=odOrderMetaMap(o),cid="",tracking="",k;
+ var cidKeys=["_steadfast_consignment_id","steadfast_consignment_id",
+  "_packzy_consignment_id","packzy_consignment_id",
+  "consignment_id","_consignment_id","courier_consignment_id",
+  "_courier_consignment_id"];
+ for(var i=0;i<cidKeys.length&&!cid;i++)cid=meta[cidKeys[i]]||"";
+ if(!cid)for(k in meta)
+  if(k.indexOf("consignment")>=0&&/^\d+$/.test(meta[k])){cid=meta[k];break;}
+ var trkKeys=["_steadfast_tracking_code","steadfast_tracking_code",
+  "_packzy_tracking_code","packzy_tracking_code","tracking_code",
+  "_tracking_code","courier_tracking_code","_courier_tracking_code",
+  "tracking_number","_tracking_number"];
+ for(var j=0;j<trkKeys.length&&!tracking;j++)tracking=meta[trkKeys[j]]||"";
+ if(!tracking)for(k in meta)
+  if((k.indexOf("steadfast")>=0||k.indexOf("packzy")>=0||
+      k.indexOf("courier")>=0)&&k.indexOf("tracking")>=0&&meta[k]){
+   tracking=meta[k];break;}
+ if(/^\d+$/.test(cid))return{kind:"cid",value:cid};
+ if(tracking)return{kind:"tracking",value:tracking};
+ return{kind:"invoice",value:String(o.number||o.id)};}
+function odSfStatusByRef(ref,conn){
+ var path=ref.kind==="cid"
+  ?"/status_with_return_status_by_cid/"+encodeURIComponent(ref.value)
+  :ref.kind==="tracking"
+  ?"/status_by_trackingcode/"+encodeURIComponent(ref.value)
+  :"/status_by_invoice/"+encodeURIComponent(ref.value);
+ return odSfFetch(path,conn).then(function(r){
+  if(r.status===404||(r.data&&Number(r.data.status)===404))
+   return{found:false,ref:ref};
+  if(!r.ok||!r.data||r.data.delivery_status==null){
+   var e=new Error(odSfErrMsg(r.status,r.data));
+   e.odStatus=r.status;throw e;}
+  var d=r.data;
+  var reason=d.return_reason||d.cancel_reason||
+   d.cancellation_reason||d.reason||d.note||"";
+  return{found:true,status:String(d.delivery_status),
+   reason:String(reason||"").trim(),ref:ref};});}
+function odSfStatusFor(o,conn){
+ var ref=odCourierRef(o);
+ return odSfStatusByRef(ref,conn).then(function(r){
+  if(!r.found&&ref.kind!=="invoice"){
+   /* stale consignment/tracking in meta: try the invoice */
+   var inv={kind:"invoice",value:String(o.number||o.id)};
+   return odSfStatusByRef(inv,conn).then(function(r2){
+    r2.orderId=String(o.id);r2.checkedAt=Date.now();return r2;});}
+  r.orderId=String(o.id);r.checkedAt=Date.now();return r;});}
+/* refresh courier status for a set of orders (5 at a time).
+   Steadfast caches status for 60s, so already-checked orders
+   are not re-asked inside a minute unless forced (Refresh /
+   Sync now / courier update button); never-checked orders
+   are always fetched. Auth / network failure stops the
+   round with one clear message instead of many. */
+function odCourierRefresh(orders,force){
+ var conn=odCourierConn();
+ if(!OD.unlocked||!conn||OD.courierBusy)return;
+ var list=(orders||OD.orders||[]).slice(0,200);
+ if(!list.length)return;
+ if(!force){
+  var missing=list.filter(function(o){
+   return !OD.courier[String(o.id)];});
+  if(!missing.length&&Date.now()-OD.courierCheckedAt<60000)return;
+  if(missing.length)list=missing;}
+ OD.courierBusy=true;OD.courierErr="";
+ var biz=activeBizId,gen=OD.gen,idx=0,stopped=false;
+ function worker(){
+  if(idx>=list.length||stopped)return Promise.resolve();
+  var o=list[idx++];
+  return odSfStatusFor(o,conn).then(function(r){
+   if(gen===OD.gen&&biz===activeBizId)OD.courier[r.orderId]=r;
+  },function(e){
+   if(e&&(e.odCourierNet||e.odStatus===401||e.odStatus===403||
+          e.odStatus===429)){
+    stopped=true;OD.courierErr=e.message;}}).then(worker);}
+ var workers=[];
+ for(var i=0;i<Math.min(5,list.length);i++)workers.push(worker());
+ Promise.all(workers).then(function(){
+  if(gen!==OD.gen||biz!==activeBizId)return;
+  OD.courierBusy=false;OD.courierCheckedAt=Date.now();
+  if(U.view==="orderdata"){
+   if(OD.detailId!=null)VIEWS.orderdata();
+   else odRenderResults();}});}
+function odCourierPill(o){
+ if(!odCourierConn())return"";
+ var c=OD.courier[String(o.id)];
+ if(!c)return '<span class="od-courier">'+lineIcon("truck")+
+  esc(OD.courierBusy
+   ?t("কুরিয়ার স্ট্যাটাস আনা হচ্ছে…","Fetching courier status…")
+   :t("কুরিয়ার স্ট্যাটাস দেখা হয়নি","Courier status not checked yet"))+
+  '</span>';
+ if(!c.found)return '<span class="od-courier">'+lineIcon("truck")+
+  esc(t("Steadfast-এ পাওয়া যায়নি","Not found on Steadfast"))+'</span>';
+ return '<span class="od-courier '+odSfCls(c.status)+'">'+
+  lineIcon("truck")+
+  esc(t("কুরিয়ার: ","Courier: ")+odSfLabel(c.status))+'</span>';}
+function odCourierDetailHtml(o){
+ var conn=odCourierConn();
+ if(!conn)return"";
+ var c=OD.courier[String(o.id)],ref=odCourierRef(o);
+ var kv=function(k,v){
+  return v?'<div class="row"><span class="k">'+esc(k)+
+   '</span><span class="v">'+v+'</span></div>':"";};
+ var refLabel=ref.kind==="cid"?"Consignment ID"
+  :ref.kind==="tracking"?t("ট্র্যাকিং কোড","Tracking code")
+  :t("ইনভয়েস (অর্ডার নং)","Invoice (order no.)");
+ var body="";
+ if(OD.courierErr&&!c)
+  body+='<div class="bz-err" role="alert">'+esc(OD.courierErr)+'</div>';
+ if(!c)
+  body+='<div class="bz-sub">'+esc(OD.courierBusy
+   ?t("Steadfast থেকে স্ট্যাটাস আনা হচ্ছে…","Fetching status from Steadfast…")
+   :t("এই অর্ডারের কুরিয়ার স্ট্যাটাস এখনো দেখা হয়নি।",
+      "This order's courier status has not been checked yet."))+'</div>';
+ else if(!c.found)
+  body+='<div class="bz-sub">'+esc(t(
+   "Steadfast-এ এই অর্ডারের পার্সেল পাওয়া যায়নি — পার্সেল বুক করার সময় ইনভয়েস হিসেবে অর্ডার নং ("+
+    (o.number||o.id)+") দেওয়া থাকলে স্ট্যাটাস এখানে অটো আসবে।",
+   "No parcel for this order was found on Steadfast — if the parcel was booked with the order number ("+
+    (o.number||o.id)+") as its invoice, the status will appear here automatically."))+'</div>';
+ else
+  body+='<div class="od-kv">'+
+   kv(t("কুরিয়ার স্ট্যাটাস","Courier status"),
+    '<span class="od-courier '+odSfCls(c.status)+'" style="margin-top:0">'+
+    lineIcon("truck")+esc(odSfLabel(c.status))+'</span>')+
+   (c.reason?kv(t("রিটার্ন / বাতিলের কারণ","Return / cancel reason"),
+    esc(c.reason)):"")+
+   kv(refLabel,esc(ref.value))+
+   kv(t("শেষ আপডেট","Last updated"),esc(odSyncTimeLabel(c.checkedAt)))+
+   '</div>';
+ return '<div class="bz-card"><h3>'+lineIcon("truck")+" "+
+  esc(t("Steadfast কুরিয়ার","Steadfast Courier"))+'</h3>'+body+
+  '<div class="bz-row od-noprint" style="margin-top:12px">'+
+  '<button class="bz-btn small" type="button" data-od-courier-refresh'+
+  (OD.courierBusy?" disabled":"")+'>'+lineIcon("refresh")+
+  esc(OD.courierBusy?t("আপডেট হচ্ছে…","Updating…")
+   :t("কুরিয়ার স্ট্যাটাস আপডেট করুন","Update courier status"))+
+  '</button></div></div>';}
+function odCourierCardHtml(){
+ if(activeBizId==="__unassigned__")return"";
+ var conn=odCourierConn();
+ var showForm=OD.showCourier||!conn;
+ var html='<div class="bz-card od-noprint" id="odCourierCard"><h3>'+
+  lineIcon("truck")+" "+
+  esc(t("Steadfast কুরিয়ার কানেক্ট","Steadfast Courier Connect"))+" "+
+  (conn?'<span class="od-live"><i></i>Live</span>'
+   :'<span class="od-live off">'+esc(t("কানেক্ট করা হয়নি","Not connected"))+
+    '</span>')+'</h3>'+
+  '<div class="bz-sub">'+
+  (conn?esc("API Key: "+odMaskKey(conn.apiKey)+" · Secret: ••••••••")+
+    (OD.courierBalance!=null
+     ?esc(t(" · ব্যালেন্স: "," · Balance: "))+esc(fmt(OD.courierBalance)):"")+
+    (OD.courierCheckedAt
+     ?"<br>"+esc(t("কুরিয়ার স্ট্যাটাস শেষ আপডেট: ",
+        "Courier status last updated: "))+
+       esc(odSyncTimeLabel(OD.courierCheckedAt)):"")
+   :esc(t("এই শপের নিজের Steadfast অ্যাকাউন্ট কানেক্ট করুন — প্রতিটা অর্ডারের পাশে ডেলিভারি / রিটার্ন / বাতিল স্ট্যাটাস অটো আপডেট হবে। প্রতিটা শপের কানেকশন আলাদা; কোনো ডিফল্ট key নেই, যার যার অ্যাকাউন্টের key সে-ই বসাবে।",
+      "Connect this shop's own Steadfast account — delivery / return / cancelled status will update automatically beside each order. Each shop connects separately; there is no default key, each account owner enters their own keys.")))+
+  '</div>';
+ if(OD.courierMsg)
+  html+='<div class="od-msg" role="status">'+esc(OD.courierMsg)+'</div>';
+ if(OD.courierErr)
+  html+='<div class="bz-err" role="alert">'+esc(OD.courierErr)+'</div>';
+ if(showForm){
+  html+=(OD.courierFormErr
+   ?'<div class="bz-err" role="alert">'+esc(OD.courierFormErr)+'</div>':"")+
+   '<form id="odSfForm" novalidate><div class="od-formgrid">'+
+   '<div class="bz-field"><label for="odSfKey">API Key</label>'+
+   '<input class="bz-in" id="odSfKey" type="password" autocomplete="off" '+
+   'placeholder="'+(conn?esc(odMaskKey(conn.apiKey)):"API Key")+
+   '" value="'+esc(OD.courierForm.apiKey)+'"></div>'+
+   '<div class="bz-field"><label for="odSfSecret">Secret Key</label>'+
+   '<input class="bz-in" id="odSfSecret" type="password" autocomplete="off" '+
+   'placeholder="'+(conn?"••••••••":"Secret Key")+
+   '" value="'+esc(OD.courierForm.secretKey)+'"></div></div>'+
+   (conn?'<div class="bz-sub" style="margin-top:8px">'+esc(t(
+     "Key খালি রাখলে আগেরটাই থাকবে।",
+     "Leave the keys blank to keep the current ones."))+'</div>':"")+
+   '<div class="bz-note">'+lineIcon("shield")+esc(t(
+    "API Key আর Secret Key শুধু এই ডিভাইসে থাকে, আমাদের সার্ভারে যায় না। Steadfast পোর্টালের API সেটিংস থেকে এই শপের key দুটো বসান। এখান থেকে শুধু স্ট্যাটাস পড়া হয় — পার্সেল বুক বা বাতিল করা হয় না।",
+    "The API Key and Secret Key stay only on this device and never go to our server. Enter this shop's two keys from the Steadfast portal API settings. Only status is read here — no parcel is booked or cancelled."))+'</div>'+
+   '<div class="bz-row" style="margin-top:14px">'+
+   '<button class="bz-btn primary" type="submit"'+
+   (OD.courierConnecting?" disabled":"")+'>'+lineIcon("checkCircle")+
+   esc(OD.courierConnecting?t("টেস্ট করে কানেক্ট হচ্ছে…","Testing & connecting…")
+    :t("টেস্ট করে কানেক্ট করুন","Test & connect"))+'</button>'+
+   (conn?'<button class="bz-btn" type="button" id="odSfCancel">'+
+     esc(t("বাতিল","Cancel"))+'</button>'+
+     '<button class="bz-btn danger" type="button" id="odSfDisconnect">'+
+     lineIcon("trash")+esc(t("ডিসকানেক্ট","Disconnect"))+'</button>':"")+
+   '</div></form>';
+ }else{
+  html+='<div class="bz-row" style="margin-top:12px">'+
+   '<button class="bz-btn small" type="button" id="odSfRefresh"'+
+   (OD.courierBusy?" disabled":"")+'>'+lineIcon("refresh")+
+   esc(OD.courierBusy?t("আপডেট হচ্ছে…","Updating…")
+    :t("কুরিয়ার স্ট্যাটাস আপডেট করুন","Update courier status"))+'</button>'+
+   '<button class="bz-btn small" type="button" id="odSfTest"'+
+   (OD.courierTesting?" disabled":"")+'>'+lineIcon("shield")+
+   esc(OD.courierTesting?t("টেস্ট হচ্ছে…","Testing…")
+    :t("কানেকশন টেস্ট করুন","Test connection"))+'</button>'+
+   '<button class="bz-btn small" type="button" id="odSfEditBtn">'+
+   lineIcon("store")+esc(t("কানেকশন বদলান","Edit connection"))+
+   '</button></div>';}
+ return html+'</div>';}
+function odSfBalance(candidate){
+ return odSfFetch("/get_balance",candidate).then(function(r){
+  if(!r.ok||!r.data||r.data.current_balance==null){
+   var e=new Error(odSfErrMsg(r.status,r.data));
+   e.odStatus=r.status;throw e;}
+  return num(r.data.current_balance);});}
+function odCourierConnect(){
+ if(!OD.unlocked||activeBizId==="__unassigned__")return;
+ var biz=activeBizId,gen=OD.gen,conn=odCourierConn();
+ var apiKey=String(OD.courierForm.apiKey||"").replace(/\s+/g,"")||
+  (conn?conn.apiKey:"");
+ var secretKey=String(OD.courierForm.secretKey||"").replace(/\s+/g,"")||
+  (conn?conn.secretKey:"");
+ OD.courierFormErr="";OD.courierMsg="";
+ if(!apiKey||!secretKey){
+  OD.courierFormErr=t(
+   "API Key আর Secret Key — দুটোই দিন। Steadfast পোর্টালের API সেটিংসে পাবেন।",
+   "Enter both the API Key and the Secret Key. You will find them in the Steadfast portal API settings.");
+  VIEWS.orderdata();return;}
+ var candidate={apiKey:apiKey,secretKey:secretKey};
+ OD.courierConnecting=true;VIEWS.orderdata();
+ odSfBalance(candidate).then(function(balance){
+  if(odBizExists(biz)){
+   var map=odLoadCourierConns();
+   map[biz]={apiKey:apiKey,secretKey:secretKey,savedAt:Date.now()};
+   odSaveCourierConns(map);}
+  if(gen!==OD.gen||biz!==activeBizId)return;
+  OD.courierConnecting=false;OD.showCourier=false;
+  OD.courier={};OD.courierErr="";OD.courierCheckedAt=0;
+  OD.courierBalance=balance;
+  OD.courierForm={apiKey:"",secretKey:""};
+  OD.courierMsg=t("Steadfast কানেক্ট হয়েছে — «",
+    "Steadfast connected — courier status for “")+odBizLabel()+
+   t("»-এর অর্ডারে কুরিয়ার স্ট্যাটাস দেখাবে। ব্যালেন্স: ",
+     "” orders will now show. Balance: ")+fmt(balance);
+  VIEWS.orderdata();
+  odCourierRefresh(OD.orders,true);
+ },function(e){
+  if(gen!==OD.gen||biz!==activeBizId)return;
+  OD.courierConnecting=false;
+  OD.courierFormErr=((e&&e.message)||
+   t("কানেক্ট হয়নি।","Could not connect."))+
+   t(" কানেকশন সেভ হয়নি।"," The connection was not saved.");
+  VIEWS.orderdata();});}
+function odCourierTest(){
+ var conn=odCourierConn(),biz=activeBizId,gen=OD.gen;
+ if(!conn||OD.courierTesting)return;
+ OD.courierTesting=true;OD.courierErr="";OD.courierMsg="";
+ VIEWS.orderdata();
+ odSfBalance(conn).then(function(balance){
+  if(gen!==OD.gen||biz!==activeBizId)return;
+  OD.courierTesting=false;OD.courierBalance=balance;
+  OD.courierMsg=t("কানেকশন ঠিক আছে — Steadfast ব্যালেন্স: ",
+   "Connection is working — Steadfast balance: ")+fmt(balance);
+  VIEWS.orderdata();
+ },function(e){
+  if(gen!==OD.gen||biz!==activeBizId)return;
+  OD.courierTesting=false;
+  OD.courierErr=(e&&e.message)||
+   t("কানেকশন টেস্ট হয়নি।","Connection test failed.");
+  VIEWS.orderdata();});}
 
 /* ----- order helpers ----- */
 var OD_STATUSES=[
@@ -8638,6 +9635,7 @@ function odLoadHistory(order){
   OD.allOrders=r.orders;OD.allTruncated=r.truncated;OD.allKey=key;
   OD.histLoading=false;
   if(U.view==="orderdata"&&OD.detailId!=null)VIEWS.orderdata();
+  odCourierRefresh(odCustomerOrders(order),false);
  },function(e){
   if(gen!==OD.gen||biz!==activeBizId)return;
   OD.histLoading=false;
@@ -8827,6 +9825,7 @@ function odAutoSync(force){
     (result.added&&result.removed?" · ":"")+
     (result.removed?t(result.removed+"টি বাদ গেছে (বাতিল/রিটার্ন)",
       result.removed+" removed (cancelled/returned)"):""));
+  odCourierRefresh(OD.orders,false);
   if(U.view==="orderdata")VIEWS.orderdata();
   else if(result.added||result.updated||result.removed){
    if(["home","dashboard","list","stock","report"].indexOf(U.view)>=0)
@@ -8916,7 +9915,7 @@ function odDetailHtml(o){
     currency_symbol:o.currency_symbol}))+'</span></div>';};
  html+='<div class="bz-card"><div class="od-detailhead"><div>'+
   '<div class="ono">'+esc(t("অর্ডার #","Order #"))+esc(o.number||o.id)+
-  ' '+odPill(o)+'</div>'+
+  ' '+odPill(o)+' '+odCourierPill(o)+'</div>'+
   '<div class="bz-sub">'+odOrderDateTimeHtml(o)+'</div></div>'+
   '<div class="tot od-amt">'+esc(odMoney(o))+'</div></div>'+
   '<div class="od-kv">'+
@@ -8939,6 +9938,7 @@ function odDetailHtml(o){
   (tax>0?trow(t("ট্যাক্স","Tax"),tax):"")+
   trow(t("মোট","Total"),total,true)+
   '</div></div>';
+ html+=odCourierDetailHtml(o);
  /* customer + address */
  var billAddr=odAddressLines(b),shipAddr=odAddressLines(s);
  var shipName=[s.first_name,s.last_name].filter(Boolean).join(" ");
@@ -8972,6 +9972,21 @@ function odDetailHtml(o){
   return x.status===st;}).length;};
  var completed=cnt("completed"),cancelled=cnt("cancelled"),
      returned=cnt("refunded"),failed=cnt("failed");
+ /* where Steadfast status is known it decides the ratio:
+    courier delivered / cancelled / returned beats the
+    website status, which often lags the parcel */
+ var sfDelivered=0,sfCancelled=0,sfReturned=0;
+ hist.forEach(function(x){
+  var c=OD.courier[String(x.id)];
+  if(!c||!c.found)return;
+  var oc=odSfOutcome(c.status);
+  if(oc==="delivered")sfDelivered++;
+  else if(oc==="cancelled")sfCancelled++;
+  else if(oc==="returned")sfReturned++;});
+ var sfDecided=sfDelivered+sfCancelled+sfReturned;
+ if(sfDecided){
+  completed=sfDelivered;cancelled=sfCancelled;
+  returned=sfReturned;failed=0;}
  var decided=completed+cancelled+returned+failed;
  var ratio=decided?Math.round(completed/decided*100):null;
  var stat=function(icon,fg,k,v,cls){
@@ -9007,7 +10022,10 @@ function odDetailHtml(o){
    '<div class="mid"><div class="lbl">'+
    esc(t("ডেলিভারি রেশিও (কুরিয়ার রেশিও)","Delivery Ratio (Courier Ratio)"))+
    '</div><div class="sub">'+
-   (decided?esc(t(
+   (decided?esc(sfDecided?t(
+     "Steadfast কুরিয়ার স্ট্যাটাস অনুযায়ী: "+completed+"টি ডেলিভারি / "+decided+"টি ডেলিভারি-বাতিল-রিটার্ন পার্সেল",
+     "By Steadfast courier status: "+completed+" delivered of "+decided+" delivered / cancelled / returned parcels")
+    :t(
      completed+"টি ডেলিভারি / "+decided+"টি সম্পন্ন-বাতিল-রিটার্ন অর্ডার",
      completed+" delivered of "+decided+" completed / cancelled / returned orders"))
     :esc(t("এখনো সম্পন্ন বা বাতিল অর্ডার নেই।",
@@ -9030,7 +10048,8 @@ function odDetailHtml(o){
     '<div class="t2">'+odOrderDateTimeHtml(x)+
     (odItems(x,", ")?" · "+odItems(x,", "):"")+'</div></div>'+
     '<div style="text-align:right"><div class="amt od-amt">'+esc(odMoney(x))+
-    '</div>'+odPill(x)+'</div>'+
+    '</div>'+odPill(x)+
+    (odCourierPill(x)?'<br>'+odCourierPill(x):"")+'</div>'+
     (cur?"":'<span class="od-chev" aria-hidden="true">'+
      lineIcon("chevronRight")+'</span>')+'</div>';}).join("")+'</div>';
   if(hist.length>shownHist.length)html+='<div class="bz-note">'+esc(t(
@@ -9046,6 +10065,11 @@ function odBindDetail(scope,order){
    el.onclick=open;
    el.onkeydown=function(ev){
     if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();open();}};});
+ var sfRef=scope.querySelector("[data-od-courier-refresh]");
+ if(sfRef)sfRef.onclick=function(){
+  OD.courierErr="";
+  odCourierRefresh([order].concat(odCustomerOrders(order)),true);
+  VIEWS.orderdata();};
  var retry=scope.querySelector("[data-od-histretry]");
  if(retry)retry.onclick=function(){
   OD.allOrders=null;OD.allKey="";OD.histErr="";
@@ -9162,7 +10186,9 @@ function odResultsHtml(){
      '<td>'+odItems(o,"<br>")+'</td>'+
      '<td>'+esc(o.payment_method_title||"")+'</td>'+
      '<td class="od-amtcell"><b class="od-amt">'+esc(odMoney(o))+'</b></td>'+
-     '<td>'+odPill(o)+'<span class="od-chev" aria-hidden="true">'+
+     '<td>'+odPill(o)+
+     (odCourierPill(o)?'<br>'+odCourierPill(o):"")+
+     '<span class="od-chev" aria-hidden="true">'+
      lineIcon("chevronRight")+'</span></td></tr>';}).join("")+
    '</tbody></table></div>'+
    '<div class="od-cards">'+shown.map(function(o){
@@ -9175,6 +10201,7 @@ function odResultsHtml(){
      '<div class="cust">'+esc(odCustomer(o))+'</div>'+
      (b.phone?'<div class="meta">'+esc(b.phone)+'</div>':"")+
      '<div class="meta">'+odItems(o,", ")+'</div>'+
+     (odCourierPill(o)?'<div>'+odCourierPill(o)+'</div>':"")+
      '<div class="r2"><span class="meta">'+odOrderDateTimeHtml(o)+
      (o.payment_method_title?' · '+esc(o.payment_method_title):"")+'</span>'+
      '<span class="tot od-amt">'+esc(odMoney(o))+'</span></div></div>';}).join("")+
@@ -9206,7 +10233,16 @@ function odRenderResults(){
    var open=function(){odOpenDetail(el.getAttribute("data-od-open"));};
    el.onclick=open;
    el.onkeydown=function(ev){
-    if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();open();}};});}
+    if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();open();}};});
+ /* orders on this page whose courier status was never
+    checked (e.g. page 2+) fetch it now; a courier error
+    stops auto-retry so this can never loop */
+ if(odCourierConn()&&OD.orders&&!OD.courierBusy&&!OD.courierErr){
+  var rowsNow=odFiltered();
+  var shownNow=rowsNow.slice((OD.page-1)*OD.perPage,OD.page*OD.perPage);
+  var missingNow=shownNow.filter(function(o){
+   return !OD.courier[String(o.id)];});
+  if(missingNow.length)odCourierRefresh(missingNow,false);}}
 
 /* ----- the view ----- */
 VIEWS.orderdata=function(){
@@ -9302,6 +10338,9 @@ VIEWS.orderdata=function(){
   if(detailOrder&&odConn()){
    if(!OD.allOrders&&!OD.histLoading&&!OD.histErr)
     odLoadHistory(detailOrder);
+   if(odCourierConn()&&!OD.courier[String(detailOrder.id)]&&
+      !OD.courierBusy&&!OD.courierErr)
+    odCourierRefresh([detailOrder],true);
    app.innerHTML=header("অর্ডার বিস্তারিত","Order Details",null,null)+
     odDetailHtml(detailOrder);
    bindHeader();
@@ -9416,7 +10455,8 @@ VIEWS.orderdata=function(){
   (OD.okMsg?'<div class="od-msg" role="status">'+esc(OD.okMsg)+'</div>':"")+
   (OD.loadErr&&OD.orders?'<div class="bz-err" role="alert">'+
    esc(OD.loadErr)+'</div>':"")+
-  formHtml+filterHtml+'<div id="odResults"></div>';
+  formHtml+(noShop?"":odCourierCardHtml())+filterHtml+
+  '<div id="odResults"></div>';
  bindHeader();
  odRenderResults();
  /* status bar actions */
@@ -9427,12 +10467,14 @@ VIEWS.orderdata=function(){
   OD.showConnect=!OD.showConnect;OD.formErr="";VIEWS.orderdata();};
  var refBtn=$("odRefresh");
  if(refBtn)refBtn.onclick=function(){
-  OD.allOrders=null;OD.allKey="";
-  odLoadOrders(true);odAutoSync(true);};
+  OD.allOrders=null;OD.allKey="";OD.courierErr="";
+  odLoadOrders(true);odAutoSync(true);
+  odCourierRefresh(OD.orders,true);};
  var syncBtn=$("odSyncNow");
  if(syncBtn)syncBtn.onclick=function(){
-  OD.allOrders=null;OD.allKey="";
-  odLoadOrders(true);odAutoSync(true);};
+  OD.allOrders=null;OD.allKey="";OD.courierErr="";
+  odLoadOrders(true);odAutoSync(true);
+  odCourierRefresh(OD.orders,true);};
  /* connect form */
  ["odSite","odKey","odSecret"].forEach(function(id){
   var el=$(id);
@@ -9455,6 +10497,38 @@ VIEWS.orderdata=function(){
    OD.form={site:"",key:"",secret:""};
    toast2(t("ডিসকানেক্ট হয়েছে","Disconnected"));VIEWS.orderdata();},
    t("হ্যাঁ, ডিসকানেক্ট করুন","Yes, disconnect"));};
+ /* Steadfast courier connect card */
+ ["odSfKey","odSfSecret"].forEach(function(id){
+  var el=$(id);
+  if(el)el.oninput=function(){
+   OD.courierForm[id==="odSfKey"?"apiKey":"secretKey"]=this.value;};});
+ var sfForm=$("odSfForm");
+ if(sfForm)sfForm.onsubmit=function(ev){
+  ev.preventDefault();odCourierConnect();};
+ var sfCancel=$("odSfCancel");
+ if(sfCancel)sfCancel.onclick=function(){
+  OD.showCourier=false;OD.courierFormErr="";
+  OD.courierForm={apiKey:"",secretKey:""};VIEWS.orderdata();};
+ var sfDisc=$("odSfDisconnect");
+ if(sfDisc)sfDisc.onclick=function(){
+  askBox(t("«"+odBizLabel()+"»-এর Steadfast কানেকশন মুছে ফেলবেন? অন্য শপের কানেকশন থাকবে।",
+   "Disconnect the Steadfast connection for \u201c"+odBizLabel()+"\u201d? Other shops stay connected."),function(){
+   var map=odLoadCourierConns();delete map[activeBizId];
+   odSaveCourierConns(map);
+   OD.courier={};OD.courierErr="";OD.courierMsg="";
+   OD.courierCheckedAt=0;OD.courierBalance=null;OD.showCourier=false;
+   OD.courierForm={apiKey:"",secretKey:""};
+   toast2(t("ডিসকানেক্ট হয়েছে","Disconnected"));VIEWS.orderdata();},
+   t("হ্যাঁ, ডিসকানেক্ট করুন","Yes, disconnect"));};
+ var sfEdit=$("odSfEditBtn");
+ if(sfEdit)sfEdit.onclick=function(){
+  OD.showCourier=true;OD.courierFormErr="";VIEWS.orderdata();};
+ var sfTest=$("odSfTest");
+ if(sfTest)sfTest.onclick=odCourierTest;
+ var sfRefresh=$("odSfRefresh");
+ if(sfRefresh)sfRefresh.onclick=function(){
+  OD.courierErr="";OD.courierMsg="";
+  odCourierRefresh(OD.orders,true);VIEWS.orderdata();};
  /* filters */
  Array.prototype.forEach.call(app.querySelectorAll("[data-od-preset]"),
   function(b){b.onclick=function(){odPreset(b.getAttribute("data-od-preset"));};});
@@ -9504,13 +10578,15 @@ function odDownloadCsv(){
  var rows=odFiltered();
  if(!rows.length){
   toast2(t("ডাউনলোডের মতো কোনো অর্ডার নেই","No orders to download"));return;}
- var lines=[["Order","Date","Customer","Phone","Items","Payment","Total","Status"]];
+ var lines=[["Order","Date","Customer","Phone","Items","Payment","Total","Status","Courier Status (Steadfast)"]];
  rows.forEach(function(o){
   var b=o.billing||{};
   lines.push([o.number||o.id,odOrderDs(o),odCustomer(o),b.phone||"",
    (Array.isArray(o.line_items)?o.line_items:[]).map(function(li){
     return (li.name||"")+" x"+(li.quantity==null?1:li.quantity);}).join("; "),
-   o.payment_method_title||"",o.total||"",o.status||""]);});
+   o.payment_method_title||"",o.total||"",o.status||"",
+   (function(){var c=OD.courier[String(o.id)];
+    return c?(c.found?c.status:"not_found"):"";})()]);});
  var csv="﻿"+lines.map(function(r){
   return r.map(function(c){
    return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\r\n");
