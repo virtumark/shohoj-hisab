@@ -173,7 +173,7 @@ button{cursor:pointer}
 /* fixed box, same in light & dark and at every viewport: the
    mode-appropriate transparent logo fits inside it, vertically
    centred with the brand text — nothing shifts on a mode switch */
-.brand-logo{width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;
+.brand-logo{cursor:pointer;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;
   aspect-ratio:1/1;flex:none;align-self:center;display:block;object-fit:contain;
   object-position:center;background:transparent}
 .brand-logo.hub{width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px}
@@ -606,6 +606,7 @@ html[data-theme="dark"] .codeblock{background:#070d1a;border:1px solid var(--lin
 .dditem .bizmeta .bs{color:var(--muted);font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dditem .curtick{margin-left:auto;color:var(--green);font-weight:800;flex:none}
 .bizlist{display:grid;gap:10px;margin-top:18px}
+.switchlabel{padding:18px 2px 0;color:var(--faint);font-size:12.5px;font-weight:800;letter-spacing:.02em}
 .bizitem{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:1.5px solid var(--line);
   background:var(--card2);color:var(--text);border-radius:16px;padding:14px;min-height:4.4rem}
 .bizitem:hover{border-color:var(--indigo)}
@@ -1223,10 +1224,16 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
         <button class="iconbtn" id="bizListClose" type="button" aria-label="Close" hidden><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
     </div>
-    <div class="bizlist" id="bizListItems"></div>
+    <div id="acctListWrap" hidden>
+      <div class="switchlabel" id="acctListTitle"></div>
+      <div class="bizlist" id="acctListItems" style="margin-top:8px"></div>
+    </div>
+    <div class="switchlabel" id="shopListTitle" hidden></div>
+    <div class="bizlist" id="bizListItems" style="margin-top:8px"></div>
     <div class="formactions">
       <button class="btn primary" id="bizListAdd" type="button"></button>
       <button class="btn signinbtn" id="bizListSignIn" type="button" hidden></button>
+      <button class="btn" id="bizListSignUp" type="button" hidden></button>
       <button class="btn" id="bizListGuest" type="button" hidden></button>
       <button class="btn" id="bizListLogout" type="button" hidden></button>
     </div>
@@ -2718,7 +2725,18 @@ bn:{title:"সহজ হিসাব",subtitle:"দাম, লাভ ও ব্�
  menuSettings:"সেটিংস",menuAccount:"অ্যাকাউন্ট",menuFeedback:"ফিডব্যাক / রিভিউ দিন",
  menuLabel:"মেনু",menuMoreSettings:"আরও সেটিংস",menuAccountSettings:"অ্যাকাউন্ট সেটিংস",
  menuNotificationSettings:"নোটিফিকেশন সেটিংস",menuProfileSettings:"প্রোফাইল সেটিংস",
- menuLanguage:"ভাষা",menuSwitchAccount:"শপ সুইচ করুন",menuLogin:"সাইন ইন",menuSignup:"সাইন আপ (নতুন অ্যাকাউন্ট)",
+ menuLanguage:"ভাষা",menuSwitchAccount:"অ্যাকাউন্ট সুইচ করুন",menuLogin:"সাইন ইন",menuSignup:"সাইন আপ (নতুন অ্যাকাউন্ট)",
+ menuMyAccounts:"আমার অ্যাকাউন্টসমূহ",menuAddAccount:"নতুন অ্যাকাউন্ট যোগ করুন",
+ menuAddAccountSignIn:"আরেকটা অ্যাকাউন্টে সাইন ইন করুন",menuAddAccountNew:"নতুন অ্যাকাউন্ট খুলুন",
+ currentAccount:"এখন এই অ্যাকাউন্টে আছেন ✓",switchAcctGo:"বদলান →",
+ shopCount:function(n){return n+"টি শপ";},
+ switchBothTitle:"অ্যাকাউন্ট ও শপ সুইচ",
+ switchBothSub:"অ্যাকাউন্ট আর শপ আলাদা — এক অ্যাকাউন্টের আন্ডারে একাধিক শপ থাকতে পারে, প্রতিটা শপের হিসাব আলাদা।",
+ addAccountTitle:"নতুন অ্যাকাউন্ট যোগ করুন",
+ addAccountSub:"এটা সম্পূর্ণ আলাদা একটা অ্যাকাউন্ট — এর শপ, হিসাব ও অর্ডার ডেটা আগের অ্যাকাউন্ট থেকে আলাদা থাকবে। অ্যাকাউন্টের তথ্যের সাথে প্রথম শপের তথ্য দিন।",
+ addAccountSubmit:"অ্যাকাউন্ট তৈরি করুন",
+ accountSwitchedToast:function(n){return "এখন \""+n+"\" অ্যাকাউন্টে আছেন ✓";},
+ accountExistsErr:"এই main Gmail দিয়ে এই ডিভাইসে আগেই একটা অ্যাকাউন্ট আছে। অ্যাকাউন্ট সুইচ থেকে সেটাতে যান — অথবা সাইন ইন করুন। নতুন শপ যোগ করতে চাইলে \"নতুন শপ যোগ করুন\" ব্যবহার করুন।",
  accountTitle:"অ্যাকাউন্ট সেটিংস",
  accountSub:"অ্যাকাউন্টের তথ্য একবারই — সব শপে একই থাকবে।",sectionAccount:"অ্যাকাউন্ট",sectionShop:"শপ",sectionCurrentShop:"বর্তমান শপ",
  accountSave:"সেভ করুন",
@@ -3047,7 +3065,18 @@ en:{title:"Shohoj Hisab",subtitle:"Price, profit & business accounts",
  menuSettings:"Settings",menuAccount:"Account",menuFeedback:"Give feedback / review",
  menuLabel:"Menu",menuMoreSettings:"More Settings",menuAccountSettings:"Account Settings",
  menuNotificationSettings:"Notification Settings",menuProfileSettings:"Profile Settings",
- menuLanguage:"Language",menuSwitchAccount:"Switch Shop",menuLogin:"Sign In",menuSignup:"Sign Up (new account)",
+ menuLanguage:"Language",menuSwitchAccount:"Switch Account",menuLogin:"Sign In",menuSignup:"Sign Up (new account)",
+ menuMyAccounts:"My accounts",menuAddAccount:"Add New Account",
+ menuAddAccountSignIn:"Sign in to another account",menuAddAccountNew:"Create a new account",
+ currentAccount:"You are in this account ✓",switchAcctGo:"Switch →",
+ shopCount:function(n){return n+(n===1?" shop":" shops");},
+ switchBothTitle:"Switch account & shop",
+ switchBothSub:"Account and shop are different — one account can have several shops under it, and each shop keeps its own hisab.",
+ addAccountTitle:"Add New Account",
+ addAccountSub:"This is a completely separate account — its shops, hisab and order data stay apart from the previous account. Enter the account details with its first shop.",
+ addAccountSubmit:"Create account",
+ accountSwitchedToast:function(n){return "You are now in the \""+n+"\" account ✓";},
+ accountExistsErr:"An account with this main Gmail already exists on this device. Switch to it from Switch Account — or sign in. To add a shop under it, use \"Add New Shop\".",
  accountTitle:"Account Settings",
  accountSub:"Account details are set once — the same for every shop.",sectionAccount:"Account",sectionShop:"Shop",sectionCurrentShop:"Current shop",
  accountSave:"Save",
@@ -3888,15 +3917,23 @@ function initCountryCombo(){
 }
 
 /* ================= profile, queue & backend API ================= */
-/* One account, many shops. Store: {account, activeId, loggedInId,
-   businesses:[shop,...]} — "businesses" keeps its legacy name and
-   every shop keeps its existing id, so hisab, stock and the
-   per-shop WooCommerce connection stay exactly where they were.
-   The account (full name, WhatsApp, main Gmail, personal photo) is
-   set once and mirrored onto each shop record for the backend,
-   feedback and the Order Data code; adding a shop never asks for
-   Gmail/WhatsApp again. Migration: existing businesses become
-   shops under one account taken from the current shop. */
+/* ACCOUNT and SHOP are two different things.
+   - An ACCOUNT is a separate identity (full name, WhatsApp,
+     main Gmail, personal photo). Several accounts can live on
+     this device; each has its OWN shops under it.
+   - A SHOP is added with shop details under the CURRENT
+     account. Shop Switch lists only the current account's
+     shops; hisab, stock, order data and WooCommerce/courier
+     connections are per shop (keyed by shop id).
+   Store: {accounts:[{id, account, activeId, loggedInId,
+   loginExpiresAt, accountToken, accountTokenExpiresAt,
+   businesses:[shop,...]}], activeAccountId, ...} plus a
+   top-level mirror (account / activeId / loggedInId /
+   businesses / ...) of the ACTIVE account, which the hisab
+   and Order Data sections read directly. Switching account
+   preserves the previous account exactly as it was — nothing
+   mixes. Migration: existing data becomes the first account
+   with its existing shops. */
 function accountFromShop(b){
   return b?{fullName:b.fullName||"",whatsapp:b.whatsapp||"",
     email:b.email||"",personalPhoto:b.personalPhoto||""}:null;
@@ -3926,10 +3963,121 @@ function shopMeta(b){
     lang==="bn"?(b.countryBn||b.country||""):(b.country||"")]
     .filter(Boolean).join(" \u00b7 ");
 }
+/* ---- multi-account store plumbing ---- */
+function accountEmailOf(a){
+  return a?String(a.email||"").trim().toLowerCase():"";}
+function newAccountEntry(account,businesses){
+  return {id:"acct-"+newId(),account:account||null,
+    activeId:null,loggedInId:null,loginExpiresAt:null,
+    accountToken:"",accountTokenExpiresAt:"",
+    businesses:businesses||[]};}
+function activeEntry(store){
+  if(!Array.isArray(store.accounts))return null;
+  for(var i=0;i<store.accounts.length;i++)
+    if(store.accounts[i].id===store.activeAccountId)
+      return store.accounts[i];
+  return null;}
+function hydrateTop(store,entry){
+  store.activeAccountId=entry.id;
+  store.account=entry.account||null;
+  store.businesses=Array.isArray(entry.businesses)?entry.businesses:[];
+  entry.businesses=store.businesses;
+  store.activeId=entry.activeId||null;
+  store.loggedInId=entry.loggedInId||null;
+  store.loginExpiresAt=entry.loginExpiresAt||null;
+  store.accountToken=entry.accountToken||"";
+  store.accountTokenExpiresAt=entry.accountTokenExpiresAt||"";}
+function syncTopToEntry(store){
+  var e=activeEntry(store);if(!e)return;
+  e.account=store.account||null;
+  e.businesses=store.businesses||[];
+  e.activeId=store.activeId||null;
+  e.loggedInId=store.loggedInId||null;
+  e.loginExpiresAt=store.loginExpiresAt||null;
+  e.accountToken=store.accountToken||"";
+  e.accountTokenExpiresAt=store.accountTokenExpiresAt||"";}
+/* hydrate=true (loading from storage): the active account entry
+   is authoritative and the top-level mirror is rebuilt from it.
+   hydrate=false (saving after in-memory edits): the top level
+   is authoritative and is synced into its entry. */
+function ensureAccounts(store,hydrate){
+  if(!Array.isArray(store.accounts))store.accounts=[];
+  store.accounts=store.accounts.filter(function(e){
+    return e&&typeof e==="object"&&e.id;});
+  store.accounts.forEach(function(e){
+    if(!Array.isArray(e.businesses))e.businesses=[];
+    e.businesses=e.businesses.filter(function(b){
+      return b&&typeof b==="object"&&b.id;});
+    if(e.account&&typeof e.account!=="object")e.account=null;
+  });
+  if(!store.accounts.length){
+    if(store.account||(store.businesses&&store.businesses.length)){
+      var e=newAccountEntry(store.account||null,store.businesses||[]);
+      e.activeId=store.activeId||null;
+      e.loggedInId=store.loggedInId||null;
+      e.loginExpiresAt=store.loginExpiresAt||null;
+      e.accountToken=store.accountToken||"";
+      e.accountTokenExpiresAt=store.accountTokenExpiresAt||"";
+      store.accounts=[e];store.activeAccountId=e.id;
+    }else{
+      store.activeAccountId=null;
+    }
+    return;
+  }
+  if(!activeEntry(store))store.activeAccountId=store.accounts[0].id;
+  if(hydrate)hydrateTop(store,activeEntry(store));
+  else syncTopToEntry(store);
+}
+function listAccounts(){
+  var store=loadBizStore();
+  return Array.isArray(store.accounts)?store.accounts:[];}
+function anyShops(){
+  return listAccounts().some(function(e){return e.businesses.length>0;});}
+function accountMeta(entry){
+  var a=entry.account||{};
+  return [accountEmailOf(a)||a.whatsapp||"",
+    t().shopCount(entry.businesses.length)].filter(Boolean).join(" \u00b7 ");}
+function accountAvatarHtml(entry){
+  var a=entry.account||{};
+  var photo=safeImgSrc(a.personalPhoto);
+  var initial=escapeHtml(((a.fullName||accountEmailOf(a)||"?").trim().charAt(0)||"?").toUpperCase());
+  return photo?'<img class="avatarimg" alt="" src="'+photo+'">'
+    :'<span class="avatarinitial" aria-hidden="true">'+initial+'</span>';}
+/* Switch ACCOUNT (not shop): the previous account, its shops
+   and its 24-hour login stay preserved on this device; the
+   target account's own shops/data become current. */
+function switchAccount(id){
+  var store=loadBizStore();
+  if(!id||id===store.activeAccountId)return false;
+  syncTopToEntry(store);
+  var entry=null;
+  store.accounts.forEach(function(e){if(e.id===id)entry=e;});
+  if(!entry)return false;
+  hydrateTop(store,entry);
+  var expired=applyLoginExpiry(store);
+  saveBizStore(store);
+  clearGuestMode();
+  var name=(entry.account&&entry.account.fullName)||
+    accountEmailOf(entry.account)||"";
+  updateOnboardingLabels();updateQueueNotice();
+  if(store.loggedInId){
+    enterBusiness(store.loggedInId,false,
+      t().accountSwitchedToast(name));
+  }else{
+    notifyBusinessChanged({id:null,loggedIn:false,accountId:id});
+    openBizList();
+    toast(expired?(lang==="bn"
+      ?"২৪ ঘণ্টা শেষ — এই অ্যাকাউন্টে আবার লগইন করতে শপে ট্যাপ করুন।"
+      :"24 hours are over — tap a shop to log in to this account again.")
+      :t().accountSwitchedToast(name));
+  }
+  return true;
+}
 var bizStoreCache=null;
 /* account login lasts 24 hours from logging in (closing the
    browser does not log out); after that, entering the shop
-   again is required. Logging out ends it immediately. */
+   again is required. Logging out ends it immediately. Each
+   account keeps its own login window. */
 var LOGIN_MS=24*60*60*1000;
 function applyLoginExpiry(store){
   if(!store.loggedInId){store.loginExpiresAt=null;return false;}
@@ -3952,8 +4100,10 @@ function loadBizStore(){
     return bizStoreCache;}
   var store=null;
   try{store=JSON.parse(lsGet(LS.businesses)||"null");}catch(e){store=null;}
-  if(!store||typeof store!=="object"||!Array.isArray(store.businesses)){
-    store={account:null,activeId:null,loggedInId:null,businesses:[]};
+  if(!store||typeof store!=="object"||
+     (!Array.isArray(store.businesses)&&!Array.isArray(store.accounts))){
+    store={account:null,activeId:null,loggedInId:null,businesses:[],
+      accounts:[],activeAccountId:null};
     try{
       var old=JSON.parse(lsGet(LS.profile)||"null");
       if(old&&typeof old==="object"&&(old.businessName||old.fullName)){
@@ -3963,9 +4113,14 @@ function loadBizStore(){
         store.account=accountFromShop(old);
       }
     }catch(e){}
+    ensureAccounts(store,false);
     bizStoreCache=store;saveBizStore(store);
     return store;
   }
+  if(!Array.isArray(store.businesses))store.businesses=[];
+  /* migration: pre-multi-account data becomes the first account;
+     with accounts present, the active entry rebuilds the mirror */
+  ensureAccounts(store,true);
   store.businesses=store.businesses.filter(function(b){return b&&typeof b==="object"&&b.id;});
   var ids=store.businesses.map(function(b){return b.id;});
   if(ids.indexOf(store.activeId)<0)store.activeId=ids[0]||null;
@@ -3973,26 +4128,26 @@ function loadBizStore(){
   applyLoginExpiry(store);
   ensureAccount(store);
   bizStoreCache=store;
-  lsSet(LS.businesses,JSON.stringify(store));
-  document.body.classList.toggle("psc-logged-out",!store.loggedInId&&store.businesses.length>0);
+  saveBizStore(store);
   return store;
 }
 function saveBizStore(store){
-  ensureAccount(store);
   if(!store.loggedInId)store.loginExpiresAt=null;
+  ensureAccount(store);
+  ensureAccounts(store,false);
   bizStoreCache=store;
   var justExpired=store._loginJustExpired;
   delete store._loginJustExpired;
   lsSet(LS.businesses,JSON.stringify(store));
   if(justExpired)store._loginJustExpired=justExpired;
-  /* keep psc_profile as a mirror of the logged-in business */
+  /* keep psc_profile as a mirror of the logged-in shop */
   var prof=null;
   if(store.loggedInId){
     for(var i=0;i<store.businesses.length;i++)
       if(store.businesses[i].id===store.loggedInId)prof=store.businesses[i];
   }
   if(prof)lsSet(LS.profile,JSON.stringify(prof));else lsDel(LS.profile);
-  document.body.classList.toggle("psc-logged-out",!store.loggedInId&&store.businesses.length>0);
+  document.body.classList.toggle("psc-logged-out",!store.loggedInId&&anyShops());
 }
 function loadProfile(){
   var store=loadBizStore();
@@ -4001,10 +4156,22 @@ function loadProfile(){
     if(store.businesses[i].id===store.loggedInId)return store.businesses[i];
   return null;
 }
-function saveProfile(p){
+/* opts.newAccount: p is the first shop of a brand-new, separate
+   account — the previous account and its shops stay untouched.
+   Otherwise p is a shop of the current account (add shop, or
+   account/current-shop settings). */
+function saveProfile(p,opts){
   var store=loadBizStore(),found=false;
+  if(opts&&opts.newAccount){
+    syncTopToEntry(store);
+    var entry=newAccountEntry(accountFromShop(p),[]);
+    if(!Array.isArray(store.accounts))store.accounts=[];
+    store.accounts.push(entry);
+    hydrateTop(store,entry);
+  }
   /* account fields come from the account form (or, for a new shop,
-     are inherited unchanged) — one WhatsApp / main Gmail for all */
+     are inherited unchanged) — one WhatsApp / main Gmail for all
+     shops of THIS account */
   store.account=accountFromShop(p);
   store.businesses=store.businesses.map(function(b){
     if(b.id===p.id){found=true;return p;}return b;});
@@ -4045,7 +4212,7 @@ function notifyBusinessChanged(detail){
   try{document.dispatchEvent(new CustomEvent("psc-business-changed",{detail:detail||{}}));}
   catch(e){}
 }
-function enterBusiness(id,isLogin){
+function enterBusiness(id,isLogin,toastText){
   var store=loadBizStore(),prof=null;
   store.businesses.forEach(function(b){if(b.id===id)prof=b;});
   if(!prof)return;
@@ -4058,8 +4225,8 @@ function enterBusiness(id,isLogin){
   if(!isAdminRoute()){$("adminView").hidden=true;$("calculatorWrap").hidden=false;}
   updateOnboardingLabels();updateQueueNotice();
   notifyBusinessChanged({id:id,loggedIn:true});
-  toast(isLogin?t().welcomeBackToast(prof.businessName||prof.fullName||"")
-               :t().switchedToast(prof.businessName||prof.fullName||""));
+  toast(toastText||(isLogin?t().welcomeBackToast(prof.businessName||prof.fullName||"")
+               :t().switchedToast(prof.businessName||prof.fullName||"")));
   window.scrollTo(0,0);
 }
 function logoutBusiness(){
@@ -4097,12 +4264,43 @@ function bizAvatarHtml(prof){
 var _bizListSig="";
 function renderBizLists(){
   var L=t(),store=loadBizStore(),cur=loadProfile();
-  var sig=lang+"|"+(cur?cur.id:"")+"|"+store.businesses.map(function(b){
+  var accounts=Array.isArray(store.accounts)?store.accounts:[];
+  var sig=lang+"|"+(cur?cur.id:"")+"|"+(store.activeAccountId||"")+"|"+
+    accounts.map(function(e){
+      var a=e.account||{};
+      return [e.id,a.fullName,a.email,a.whatsapp,e.businesses.length,
+        (a.personalPhoto||"").length].join("~");
+    }).join("|")+"|"+store.businesses.map(function(b){
     return [b.id,b.businessName,b.domain,b.businessCategory,b.country,
       (b.businessLogo||"").length].join("~");
   }).join("|");
   if(sig===_bizListSig&&$("bizListItems").innerHTML)return;
   _bizListSig=sig;
+  /* ACCOUNT SWITCH: every account on this device. Adding /
+     signing in to another account lands here — never in the
+     shop list below. */
+  var acctWrap=$("acctListWrap"),acctBox=$("acctListItems");
+  if(acctWrap&&acctBox){
+    acctWrap.hidden=!accounts.length;
+    setText("acctListTitle",L.menuSwitchAccount);
+    acctBox.innerHTML=accounts.map(function(e){
+      var on=e.id===store.activeAccountId;
+      var a=e.account||{};
+      return '<button class="bizitem'+(on?" on":"")+'" type="button" data-acct-id="'+escapeHtml(e.id)+'">'+
+        accountAvatarHtml(e)+
+        '<span class="bizmeta"><span class="bn2">'+escapeHtml(a.fullName||accountEmailOf(a)||"")+'</span>'+
+        '<span class="bs" style="display:block">'+escapeHtml(accountMeta(e))+'</span>'+
+        (on?'<span class="bs" style="display:block;color:var(--green);font-weight:700">'+
+          escapeHtml(L.currentAccount)+'</span>':"")+'</span>'+
+        '<span class="go">'+escapeHtml(on?"✓":L.switchAcctGo)+'</span></button>';
+    }).join("");
+  }
+  /* SHOP SWITCH: only the current account's shops. */
+  var shopTitle=$("shopListTitle");
+  if(shopTitle){
+    shopTitle.hidden=!accounts.length&&!store.businesses.length;
+    shopTitle.textContent=L.menuSwitchBusiness;
+  }
   var listBox=$("bizListItems");
   if(listBox){
     listBox.innerHTML=store.businesses.map(function(b){
@@ -4117,14 +4315,20 @@ function renderBizLists(){
     }).join("");
   }
   var loggedIn=!!cur;
-  setText("bizListTitle",loggedIn?L.switchTitle:L.welcomeTitle);
-  setText("bizListSub",loggedIn?L.switchSub:L.welcomeSub);
+  setText("bizListTitle",loggedIn?L.switchBothTitle:L.welcomeTitle);
+  setText("bizListSub",loggedIn?L.switchBothSub:L.welcomeSub);
+  /* add SHOP (under the current account) vs add ACCOUNT
+     (sign in to another / create a new one) — separate flows */
   $("bizListAdd").innerHTML=window.pscIcon("plus")+escapeHtml(L.menuAddBusiness);
+  $("bizListAdd").hidden=!loadAccount();
   $("bizListGuest").innerHTML=window.pscIcon("eye")+escapeHtml(L.continueGuest);
   $("bizListLogout").innerHTML=window.pscIcon("logout")+escapeHtml(L.menuLogout);
   $("bizListGuest").hidden=loggedIn;
-  $("bizListSignIn").innerHTML=window.pscIcon("login")+escapeHtml(L.menuLogin);
-  $("bizListSignIn").hidden=loggedIn;
+  $("bizListSignIn").innerHTML=window.pscIcon("login")+
+    escapeHtml(accounts.length?L.menuAddAccountSignIn:L.menuLogin);
+  $("bizListSignIn").hidden=false;
+  $("bizListSignUp").innerHTML=window.pscIcon("plus")+escapeHtml(L.menuAddAccountNew);
+  $("bizListSignUp").hidden=false;
   $("bizListClose").hidden=false;
   $("bizListClose").setAttribute("aria-label",L.obCloseBtn);
   $("bizListLogout").hidden=!loggedIn;
@@ -4285,12 +4489,12 @@ function clearFieldError(id){setFieldError(id,"");}
 var obMode="new", obSubmitting=false, deleteBizArmed=false;
 function updateOnboardingLabels(){
   var L=t();
-  setText("obTitle",obMode==="account"?L.accountTitle:(obMode==="add"?L.addBizTitle:(obMode==="edit"?L.obTitleEdit:L.obTitleNew)));
-  setText("obSub",obMode==="account"?L.accountSub:(obMode==="add"?L.addBizSub:(obMode==="edit"?L.obSubEdit:L.obSubNew)));
-  if(!obSubmitting)setText("obSubmit",obMode==="account"?L.accountSave:(obMode==="add"?L.addBizSubmit:(obMode==="edit"?L.obSubmitEdit:L.obSubmitNew)));
+  setText("obTitle",obMode==="account"?L.accountTitle:(obMode==="add"?L.addBizTitle:(obMode==="newAccount"?L.addAccountTitle:(obMode==="edit"?L.obTitleEdit:L.obTitleNew))));
+  setText("obSub",obMode==="account"?L.accountSub:(obMode==="add"?L.addBizSub:(obMode==="newAccount"?L.addAccountSub:(obMode==="edit"?L.obSubEdit:L.obSubNew))));
+  if(!obSubmitting)setText("obSubmit",obMode==="account"?L.accountSave:(obMode==="add"?L.addBizSubmit:(obMode==="newAccount"?L.addAccountSubmit:(obMode==="edit"?L.obSubmitEdit:L.obSubmitNew))));
   $("obClose").hidden=false;
   $("obSkipWrap").hidden=obMode!=="new"||!!loadProfile();
-  $("obSignInWrap").hidden=obMode!=="new"||!!loadProfile();
+  $("obSignInWrap").hidden=!((obMode==="new"&&!loadProfile())||obMode==="newAccount");
   setText("obSignIn",L.obSignInPrompt);
   /* Add-shop is a clean shop-only interface: no name, WhatsApp or
      Gmail fields — those belong to the account, set once. */
@@ -4304,7 +4508,7 @@ function updateOnboardingLabels(){
   setText("obShopHead",obMode==="account"?L.sectionCurrentShop:L.sectionShop);
   setText("obSkip",L.skipAccount);
   setText("obSkipNote",L.skipAccountNote);
-  $("obImages").hidden=obMode==="new";
+  $("obImages").hidden=obMode==="new"||obMode==="newAccount";
   var prof=loadProfile(),danger=$("obDanger");
   if(danger){
     danger.hidden=!(obMode==="account"&&prof);
@@ -4425,26 +4629,49 @@ function buildMenu(){
   html+=item("theme",dark?SUN_SVG:MOON_SVG,dark?L.themeLight:L.themeDark,
     {attrs:' aria-pressed="'+(dark?"true":"false")+'"'});
   html+='<div class="dddivider" aria-hidden="true"></div>';
+  var accounts=Array.isArray(store.accounts)?store.accounts:[];
+  function accountItems(){
+    return accounts.map(function(e){
+      var on=e.id===store.activeAccountId;
+      var a=e.account||{};
+      return '<button class="dditem" type="button" role="menuitem" data-menu-acct="'+escapeHtml(e.id)+'">'+
+        accountAvatarHtml(e)+
+        '<span class="bizmeta"><span class="bn2">'+escapeHtml(a.fullName||accountEmailOf(a)||"")+'</span>'+
+        '<span class="bs" style="display:block">'+escapeHtml(accountMeta(e))+'</span></span>'+
+        (on?'<span class="curtick" aria-label="'+escapeHtml(L.currentAccount)+'">'+window.pscIcon("check")+'</span>':"")+'</button>';
+    }).join("");}
+  function shopItems(){
+    return store.businesses.map(function(b){
+      var on=prof&&b.id===prof.id;
+      return '<button class="dditem" type="button" role="menuitem" data-menu-biz="'+escapeHtml(b.id)+'">'+
+        bizAvatarHtml(b)+
+        '<span class="bizmeta"><span class="bn2">'+escapeHtml(b.businessName||b.fullName||"")+'</span>'+
+        '<span class="bs" style="display:block">'+escapeHtml(shopMeta(b))+'</span></span>'+
+        (on?'<span class="curtick" aria-label="'+escapeHtml(L.currentBiz)+'">'+window.pscIcon("check")+'</span>':"")+'</button>';
+    }).join("");}
   if(prof){
-    html+=item("switch",MENU_ICONS.switchAccount,L.menuSwitchAccount,
-      {chev:window.pscIcon(menuSwitchOpen?"chevronUp":"chevronDown"),attrs:' aria-expanded="'+(menuSwitchOpen?"true":"false")+'"'});
-    if(menuSwitchOpen){
-      html+='<div class="ddsub"><div class="ddlabel">'+escapeHtml(L.menuMyBusinesses)+'</div>'+
-        store.businesses.map(function(b){
-          var on=prof&&b.id===prof.id;
-          return '<button class="dditem" type="button" role="menuitem" data-menu-biz="'+escapeHtml(b.id)+'">'+
-            bizAvatarHtml(b)+
-            '<span class="bizmeta"><span class="bn2">'+escapeHtml(b.businessName||b.fullName||"")+'</span>'+
-            '<span class="bs" style="display:block">'+escapeHtml(shopMeta(b))+'</span></span>'+
-            (on?'<span class="curtick" aria-label="'+escapeHtml(L.currentBiz)+'">'+window.pscIcon("check")+'</span>':"")+'</button>';
-        }).join("")+'</div>';
-    }
+    /* ACCOUNT SWITCH — separate identities, each with its own
+       shops. Signing in / creating another account adds it
+       here, never to the shop list. */
+    html+='<div class="ddlabel">'+escapeHtml(L.menuSwitchAccount)+'</div>';
+    html+=accountItems();
+    html+=item("addAccountSignIn",MENU_ICONS.login,L.menuAddAccountSignIn);
+    html+=item("addAccountNew",MENU_ICONS.addBusiness,L.menuAddAccountNew);
+    html+='<div class="dddivider" aria-hidden="true"></div>';
+    /* SHOP SWITCH — only this account's shops. */
+    html+='<div class="ddlabel">'+escapeHtml(L.menuSwitchBusiness)+'</div>';
+    html+=shopItems();
     html+=item("add",MENU_ICONS.addBusiness,L.menuAddBusiness);
+    html+='<div class="dddivider" aria-hidden="true"></div>';
     html+=item("logout",MENU_ICONS.logout,L.menuLogout,{cls:"danger"});
   }else{
-    /* guest / not logged in: sign in to an existing account, or
-       sign up for a new one */
-    html+=item("login",MENU_ICONS.login,L.menuLogin);
+    /* guest / not logged in: accounts already on this device
+       can be switched to; otherwise sign in / sign up */
+    if(accounts.length){
+      html+='<div class="ddlabel">'+escapeHtml(L.menuSwitchAccount)+'</div>';
+      html+=accountItems();
+    }
+    html+=item("login",MENU_ICONS.login,accounts.length?L.menuAddAccountSignIn:L.menuLogin);
     html+=item("signup",MENU_ICONS.addBusiness,L.menuSignup);
   }
   html+='<div class="dddivider" aria-hidden="true"></div>';
@@ -4452,11 +4679,11 @@ function buildMenu(){
   dd.innerHTML=html;
 }
 /* ===== profile menu =====
-   Tapping the profile icon beside the bell (logo / photo / profile
-   icon + business name) opens this panel: Switch Business (every
-   business, current ticked, no limit), Add New Business / Add
-   Store, Profile Settings and Log Out. Same dropdown panel and
-   click handling as the 3-dot menu bar, which keeps its own items. */
+   Tapping the profile icon beside the bell opens this panel
+   with the same two separate sections: SHOP SWITCH (this
+   account's shops only) and ACCOUNT SWITCH (every account on
+   this device), plus add shop / add account, profile settings
+   and log out. */
 function buildProfileMenu(){
   var dd=$("menuDropdown"); if(!dd)return;
   var prof=loadProfile(), L=t(), store=loadBizStore();
@@ -4475,11 +4702,24 @@ function buildProfileMenu(){
     return '<button class="dditem" type="button" role="menuitem" data-menu-biz="'+escapeHtml(b.id)+'">'+
       bizAvatarHtml(b)+
       '<span class="bizmeta"><span class="bn2">'+escapeHtml(b.businessName||b.fullName||"")+'</span>'+
-      '<span class="bs" style="display:block">'+escapeHtml(b.fullName||"")+'</span></span>'+
+      '<span class="bs" style="display:block">'+escapeHtml(shopMeta(b))+'</span></span>'+
       (on?'<span class="curtick" aria-label="'+escapeHtml(L.currentBiz)+'">\u2713</span>':"")+'</button>';
   }).join("");
-  html+='<div class="dddivider" aria-hidden="true"></div>';
   html+=item("add",MENU_ICONS.addBusiness,L.menuAddBusiness);
+  html+='<div class="dddivider" aria-hidden="true"></div>';
+  html+='<div class="ddlabel">'+escapeHtml(L.menuSwitchAccount)+'</div>';
+  html+=(Array.isArray(store.accounts)?store.accounts:[]).map(function(e){
+    var on=e.id===store.activeAccountId;
+    var a=e.account||{};
+    return '<button class="dditem" type="button" role="menuitem" data-menu-acct="'+escapeHtml(e.id)+'">'+
+      accountAvatarHtml(e)+
+      '<span class="bizmeta"><span class="bn2">'+escapeHtml(a.fullName||accountEmailOf(a)||"")+'</span>'+
+      '<span class="bs" style="display:block">'+escapeHtml(accountMeta(e))+'</span></span>'+
+      (on?'<span class="curtick" aria-label="'+escapeHtml(L.currentAccount)+'">\u2713</span>':"")+'</button>';
+  }).join("");
+  html+=item("addAccountSignIn",MENU_ICONS.login,L.menuAddAccountSignIn);
+  html+=item("addAccountNew",MENU_ICONS.addBusiness,L.menuAddAccountNew);
+  html+='<div class="dddivider" aria-hidden="true"></div>';
   html+=item("profile",MENU_ICONS.profile,L.menuProfileSettings);
   html+=item("logout",MENU_ICONS.logout,L.menuLogout,{cls:"danger"});
   dd.innerHTML=html;
@@ -4548,6 +4788,14 @@ $("menuDropdown").addEventListener("click",function(e){
     },0);
     return;
   }
+  var acctBtn=e.target.closest?e.target.closest("[data-menu-acct]"):null;
+  if(acctBtn){
+    closeMenu();
+    if(acctBtn.getAttribute("data-menu-acct")!==loadBizStore().activeAccountId)
+      switchAccount(acctBtn.getAttribute("data-menu-acct"));
+    else if(!loadProfile())openBizList();
+    return;
+  }
   var bizBtn=e.target.closest?e.target.closest("[data-menu-biz]"):null;
   if(bizBtn){
     closeMenu();
@@ -4581,9 +4829,11 @@ $("menuDropdown").addEventListener("click",function(e){
     return;
   }
   if(action==="add"){closeMenu();openOnboarding("add");return;}
+  if(action==="addAccountSignIn"){closeMenu();openSignIn(true);return;}
+  if(action==="addAccountNew"){closeMenu();openOnboarding("newAccount");return;}
   if(action==="logout"){closeMenu();logoutBusiness();return;}
-  if(action==="login"){closeMenu();openSignIn();return;}
-  if(action==="signup"){closeMenu();openOnboarding("new");return;}
+  if(action==="login"){closeMenu();openSignIn(listAccounts().length>0);return;}
+  if(action==="signup"){closeMenu();openOnboarding(listAccounts().length?"newAccount":"new");return;}
   if(action==="feedback"){
     closeMenu();
     if($("calculatorWrap").hidden){
@@ -4611,8 +4861,18 @@ $("bizListItems").addEventListener("click",function(e){
   enterBusiness(b.getAttribute("data-biz-id"),!wasLoggedIn);
   document.body.style.overflow="";
 });
+$("acctListItems").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-acct-id]"):null;
+  if(!b)return;
+  if(b.getAttribute("data-acct-id")===loadBizStore().activeAccountId)return;
+  closeBizList();
+  switchAccount(b.getAttribute("data-acct-id"));
+});
 $("bizListAdd").addEventListener("click",function(){
   closeBizList();openOnboarding("add");
+});
+$("bizListSignUp").addEventListener("click",function(){
+  closeBizList();openOnboarding(listAccounts().length?"newAccount":"new");
 });
 $("bizListLogout").addEventListener("click",function(){logoutBusiness();});
 $("bizListGuest").addEventListener("click",function(){enterGuestMode();});
@@ -4638,11 +4898,34 @@ $("obDeleteBiz").addEventListener("click",function(){
     updateOnboardingLabels();updateQueueNotice();
     toast(t().deletedToast(name));
   }else{
-    store.activeId=null;store.loggedInId=null;store.account=null;
-    saveBizStore(store);
-    notifyBusinessChanged({id:null,loggedIn:false,deletedId:prof.id});
-    toast(t().deletedToast(name));
-    openOnboarding("new");
+    /* last shop of this account: the account itself goes, and
+       another account on this device (if any) becomes current
+       with its own shops — untouched */
+    store.accounts=(store.accounts||[]).filter(function(e){
+      return e.id!==store.activeAccountId;});
+    if(store.accounts.length){
+      hydrateTop(store,store.accounts[0]);
+      applyLoginExpiry(store);
+      saveBizStore(store);
+      closeOnboarding();
+      var acctName=(store.account&&store.account.fullName)||"";
+      if(store.loggedInId){
+        enterBusiness(store.loggedInId,false,
+          t().deletedToast(name)+" "+t().accountSwitchedToast(acctName));
+      }else{
+        notifyBusinessChanged({id:null,loggedIn:false,deletedId:prof.id});
+        updateOnboardingLabels();updateQueueNotice();
+        openBizList();
+        toast(t().deletedToast(name));
+      }
+    }else{
+      store.activeId=null;store.loggedInId=null;store.account=null;
+      store.businesses=[];store.activeAccountId=null;
+      saveBizStore(store);
+      notifyBusinessChanged({id:null,loggedIn:false,deletedId:prof.id});
+      toast(t().deletedToast(name));
+      openOnboarding("new");
+    }
   }
 });
 $("identityChip").addEventListener("click",function(e){
@@ -4707,7 +4990,7 @@ function setSignInStep(step){
   $("signInId").disabled=step===2;
   updateSignInLabels();
 }
-function openSignIn(){
+function openSignIn(blankEmail){
   closeMenu();
   signInReturnTo=!$("onboardWrap").hidden?"onboard":null;
   $("onboardWrap").hidden=true;
@@ -4717,8 +5000,10 @@ function openSignIn(){
   $("signInCode").value="";
   signInError("");signInMsg("");
   var acct=loadAccount();
-  if(acct&&acct.email&&isValidEmail(acct.email))
-    $("signInId").value=acct.email;
+  /* adding / switching to ANOTHER account starts blank so the
+     current account's Gmail is never signed in by mistake */
+  $("signInId").value=(!blankEmail&&acct&&acct.email&&
+    isValidEmail(acct.email))?acct.email:"";
   setSignInStep(1);
   startResendCooldown(0);
   $("signInWrap").hidden=false;
@@ -4789,10 +5074,14 @@ function requestSignInCode(isResend){
     signInError(t().signInNetError);
   });
 }
-/* Merge the backend account record into this device: shops are
-   matched by id (so each shop's hisab/stock stays attached),
-   missing shops are added, empty local fields are filled from
-   the backend, and no local shop or hisab is ever removed. */
+/* Merge the backend account record into ITS OWN account on
+   this device. Signing in with another account's Gmail adds /
+   switches to that account — its shops never merge into the
+   previous account's shop list, and the previous account is
+   preserved untouched. Shops are matched by id (so each
+   shop's hisab/stock stays attached); a shop that was wrongly
+   sitting under another account (from before accounts were
+   separated) is moved to the account it belongs to. */
 function restoreAccountFromBackend(data){
   var store=loadBizStore();
   var shops=Array.isArray(data.shops)?data.shops:[];
@@ -4800,12 +5089,39 @@ function restoreAccountFromBackend(data){
     "businessCategory","businessCategoryOther","productCategory",
     "productCategoryOther","countryCode","country","businessLogo",
     "personalPhoto"];
-  var restoredIds=[];
+  var acctIn=(data.account&&data.account.email)?data.account:(shops[0]||{});
+  var email=String(acctIn.email||signInEmail||"").trim().toLowerCase();
+  syncTopToEntry(store);
+  if(!Array.isArray(store.accounts))store.accounts=[];
+  var entry=null;
+  store.accounts.forEach(function(e){
+    if(email&&accountEmailOf(e.account)===email)entry=e;});
+  if(!entry){
+    entry=newAccountEntry(null,[]);
+    store.accounts.push(entry);
+  }
+  /* pull this account's shops out of any other account */
+  var restoredIds=shops.map(function(sh){return sh&&sh.id;})
+    .filter(Boolean);
+  var pulled={};
+  store.accounts.forEach(function(e){
+    if(e===entry)return;
+    e.businesses=e.businesses.filter(function(b){
+      if(restoredIds.indexOf(b.id)>=0){pulled[b.id]=b;return false;}
+      return true;});
+    var eids=e.businesses.map(function(b){return b.id;});
+    if(eids.indexOf(e.activeId)<0)e.activeId=eids[0]||null;
+    if(eids.indexOf(e.loggedInId)<0){
+      e.loggedInId=null;e.loginExpiresAt=null;}
+  });
+  hydrateTop(store,entry);
+  restoredIds=[];
   shops.forEach(function(sh){
     if(!sh||!sh.id)return;
     restoredIds.push(sh.id);
     var local=null;
     store.businesses.forEach(function(b){if(b.id===sh.id)local=b;});
+    if(!local&&pulled[sh.id]){local=pulled[sh.id];store.businesses.push(local);}
     if(local){
       fields.forEach(function(f){
         if(!local[f]&&sh[f])local[f]=sh[f];});
@@ -4826,13 +5142,12 @@ function restoreAccountFromBackend(data){
       store.businesses.push(nb);
     }
   });
-  var acct=(data.account&&data.account.email)?data.account:(shops[0]||{});
-  var prev=store.account||{};
+  var prev=entry.account||{};
   store.account={
-    fullName:acct.fullName||prev.fullName||"",
-    whatsapp:acct.whatsapp||prev.whatsapp||"",
-    email:String(acct.email||signInEmail||prev.email||"").toLowerCase(),
-    personalPhoto:acct.personalPhoto||prev.personalPhoto||""};
+    fullName:acctIn.fullName||prev.fullName||"",
+    whatsapp:acctIn.whatsapp||prev.whatsapp||"",
+    email:email||prev.email||"",
+    personalPhoto:acctIn.personalPhoto||prev.personalPhoto||""};
   if(data.token){
     store.accountToken=data.token;
     store.accountTokenExpiresAt=data.expiresAt||"";}
@@ -4857,11 +5172,16 @@ function verifySignInCode(){
   .then(function(data){
     signInBusy=false;btn.disabled=false;
     if(data&&data.ok&&Array.isArray(data.shops)&&data.shops.length){
+      var prevAcctId=loadBizStore().activeAccountId;
       var enterId=restoreAccountFromBackend(data);
       $("signInWrap").hidden=true;
       signInReturnTo=null;
       document.body.style.overflow="";
-      if(enterId)enterBusiness(enterId,true);
+      var acctNow=loadAccount()||{};
+      if(enterId)enterBusiness(enterId,true,
+        prevAcctId&&prevAcctId!==loadBizStore().activeAccountId
+          ?t().accountSwitchedToast(acctNow.fullName||acctNow.email||"")
+          :null);
       else{updateOnboardingLabels();openBizList();}
     }else if(data&&data.code==="no_account"){
       setSignInStep(1);signInMsg("");
@@ -4903,13 +5223,13 @@ $("signInCode").addEventListener("input",function(){signInError("");});
 $("signInClose").addEventListener("click",closeSignIn);
 $("signInCreate").addEventListener("click",function(){
   $("signInWrap").hidden=true;signInReturnTo=null;
-  openOnboarding("new");
+  openOnboarding(listAccounts().length?"newAccount":"new");
 });
 $("headerSignIn").addEventListener("click",function(e){
   e.stopPropagation();openSignIn();
 });
-$("obSignIn").addEventListener("click",function(){openSignIn();});
-$("bizListSignIn").addEventListener("click",function(){openSignIn();});
+$("obSignIn").addEventListener("click",function(){openSignIn(obMode==="newAccount");});
+$("bizListSignIn").addEventListener("click",function(){openSignIn(listAccounts().length>0);});
 
 /* image upload: resize/compress client-side to a small JPEG data URL */
 function renderImagePreviews(){
@@ -5125,6 +5445,11 @@ $("fbForm").addEventListener("submit",function(e){
 function openOnboarding(mode){
   /* a shop can only be added under an existing account */
   if(mode==="add"&&!loadAccount())mode="new";
+  /* signing up while accounts already exist on this device
+     creates ANOTHER, separate account — it never overwrites
+     or merges into the existing one */
+  if(mode==="new"&&listAccounts().length)mode="newAccount";
+  if(mode==="newAccount"&&!listAccounts().length)mode="new";
   obMode=mode;
   deleteBizArmed=false;
   var cur=loadProfile();
@@ -5139,6 +5464,7 @@ function openOnboarding(mode){
   }
   pendingLogo=safeImgSrc(p.businessLogo);
   pendingPhoto=safeImgSrc(mode==="add"?(acct.personalPhoto||""):p.personalPhoto);
+  if(mode==="newAccount"){pendingLogo="";pendingPhoto="";}
   showBox("imgError","");
   renderImagePreviews();
   $("obName").value=p.fullName||"";
@@ -5167,13 +5493,14 @@ function closeOnboarding(){
   document.body.style.overflow="";
   closeCombo();
   updateOnboardingLabels();
-  if(!loadProfile()&&!isGuestMode()&&loadBizStore().businesses.length&&!isAdminRoute())openBizList();
+  if(!loadProfile()&&!isGuestMode()&&anyShops()&&!isAdminRoute())openBizList();
 }
 /* X (cross) and "Create account later" both skip account creation:
    a logged-out visitor enters the full app as a guest instead of
    being blocked by the form. Logged-in users just close the form. */
 function skipOnboarding(){
-  if(!loadProfile())enterGuestMode();else closeOnboarding();
+  if(loadProfile()||obMode==="newAccount")closeOnboarding();
+  else enterGuestMode();
 }
 $("obClose").addEventListener("click",skipOnboarding);
 $("obSkip").addEventListener("click",skipOnboarding);
@@ -5219,6 +5546,22 @@ $("obForm").addEventListener("submit",function(e){
     check("obWhatsapp",isValidPhone(whatsapp),L.errPhone);
     check("obEmail",!email||isValidEmail(email),L.errEmail);
   }
+  /* an account is its main Gmail identity: the same Gmail
+     cannot become a second account on this device (that is
+     what Account Switch / sign-in is for). A new shop under
+     the same account goes through "Add New Shop" instead. */
+  if(!addShop&&email){
+    var dup=listAccounts().some(function(e){
+      var ownEntry=(obMode==="account"||obMode==="edit")&&
+        e.id===loadBizStore().activeAccountId;
+      return !ownEntry&&accountEmailOf(e.account)===email;});
+    if(dup&&(obMode==="new"||obMode==="newAccount"||obMode==="account"||obMode==="edit")){
+      $("obFormError").hidden=false;
+      $("obFormError").textContent=L.accountExistsErr;
+      $("obEmail").focus();
+      return;
+    }
+  }
   check("obBusiness",businessName.length>=2,L.errBusiness);
   check("obDomain",!domain||(/^[^\s]+\.[^\s]+$/.test(domain)),L.errDomain);
   check("obCountry",!!selectedCountryCode,L.errCountry);
@@ -5251,10 +5594,12 @@ $("obForm").addEventListener("submit",function(e){
     userAgent:navigator.userAgent||""
   };
   var isNewAccount=!existing.id;
-  saveProfile(profile);
+  var firstEverAccount=isNewAccount&&!listAccounts().length;
+  saveProfile(profile,{newAccount:obMode==="newAccount"||
+    (obMode==="new"&&listAccounts().length>0)});
   clearGuestMode();
   $("bizListWrap").hidden=true;
-  notifyBusinessChanged({id:profile.id,loggedIn:true,isNewAccount:isNewAccount});
+  notifyBusinessChanged({id:profile.id,loggedIn:true,isNewAccount:firstEverAccount,addedAccount:isNewAccount&&!firstEverAccount});
   obSubmitting=true;
   $("obSubmit").disabled=true;
   setText("obSubmit",L.obSending);
@@ -6265,7 +6610,7 @@ function applyRoute(){
       if(!$("onboardWrap").hidden){$("onboardWrap").hidden=true;document.body.style.overflow="";}
       updateOnboardingLabels();
       updateQueueNotice();
-    }else if(loadBizStore().businesses.length){
+    }else if(anyShops()){
       updateOnboardingLabels();
       if($("onboardWrap").hidden)openBizList();
     }else{
@@ -6336,6 +6681,8 @@ html[data-theme="dark"] #bizNav button.on{color:#c7d2fe}
 #bizNav button.addbtn.on{background:transparent}
 #bizApp{max-width:860px;margin:0 auto;padding:16px 16px 40px}
 .bz-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bz-logobtn{border:0;background:transparent;padding:0;line-height:0;cursor:pointer;flex:none}
+.bz-logobtn .brand-logo{width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px}
 .bz-back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);
   color:var(--text);border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px;min-height:2.7rem;box-shadow:var(--shadow)}
 .bz-back:hover{border-color:var(--indigo)}
@@ -7420,12 +7767,15 @@ function headBtnsHtml(){
    '</div>';}
 function header(titleBn,titleEn,subBn,subEn){
   return '<div class="bz-head">'+
+   '<button class="bz-logobtn" type="button" data-bz-home aria-label="'+esc(t("হোমে যান","Go to Home"))+'" title="'+esc(t("হোমে যান","Go to Home"))+'"><img class="brand-logo" data-brand-logo src="'+window.pscBrandLogo()+'" alt="" aria-hidden="true" width="40" height="40"></button>'+
    '<button class="bz-back" type="button" data-bz-back>'+lineIcon("arrowLeft")+esc(t("ব্যাক","Back"))+'</button>'+
    '<div><h2 class="bz-title">'+esc(t(titleBn,titleEn))+'</h2>'+
    (currentBizName()?'<div class="bz-sub" style="font-weight:800;color:var(--indigo)">'+lineIcon("store")+esc(currentBizName())+'</div>':"")+
    (subBn?'<div class="bz-sub">'+esc(t(subBn,subEn))+'</div>':"")+'</div>'+
    headBtnsHtml()+'</div>';}
 function bindHeader(){
+  var homeBtn=document.querySelector("[data-bz-home]");
+  if(homeBtn)homeBtn.onclick=function(){go("home");};
   var back=document.querySelector("[data-bz-back]");
   if(back)back.onclick=function(){
     if(U.view==="support"&&U.support){U.supportSent=null;
@@ -11755,6 +12105,32 @@ window.addEventListener("scroll",function(){
     lastScrollY=y;});
 },{passive:true});
 window.pscRefresh=refresh;
+window.pscGoHome=function(){
+  if(typeof closeMenu==="function")closeMenu();
+  ["onboardWrap","bizListWrap","signInWrap"].forEach(function(id){
+    var el=$(id);if(el)el.hidden=true;});
+  document.body.style.overflow="";
+  if(isAdminRoute()){
+    $("adminView").hidden=true;
+    document.body.classList.remove("bz-admin");
+    if(location.hash)location.hash="";
+    setTimeout(function(){go("home");},0);
+    return;
+  }
+  /* no account entered yet: home is the guest home, exactly
+     like skipping account creation */
+  if(!loggedProfile()&&!isGuestHisab()&&typeof enterGuestMode==="function"){
+    enterGuestMode();
+  }
+  go("home");
+};
+document.addEventListener("click",function(ev){
+  var logo=ev.target.closest?ev.target.closest("[data-brand-logo],.brand"):null;
+  if(!logo)return;
+  if(ev.target.closest&&ev.target.closest("[data-bz-home]"))return;
+  ev.preventDefault();
+  window.pscGoHome();
+});
 var topBell=$("topBellBtn");
 if(topBell)topBell.onclick=function(){openNotifications();};
 var priceBack=$("priceBackBtn");
