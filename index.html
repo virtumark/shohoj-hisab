@@ -6746,6 +6746,19 @@ html[data-theme="dark"] .od-st-refunded{color:#c4b5fd}
 .od-c-partial{background:color-mix(in srgb,var(--violet) 15%,var(--card));color:var(--violet)}
 html[data-theme="dark"] .od-c-partial{color:#c4b5fd}
 .od-c-other{background:var(--card2);color:var(--muted)}
+/* courier selector: pick the courier you use, then connect it */
+.od-courier-sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:9px;margin-top:14px}
+.od-courier-opt{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;
+  border:1.5px solid var(--line);background:var(--card2);color:var(--text);border-radius:15px;
+  padding:12px 13px;cursor:pointer;font:inherit;min-width:0}
+.od-courier-opt .nm{display:flex;align-items:center;gap:7px;font-weight:800;font-size:14.5px;overflow-wrap:anywhere}
+.od-courier-opt .nm .cat-ic{width:17px;height:17px;color:var(--indigo);flex:none}
+.od-courier-opt:hover,.od-courier-opt:focus-visible{border-color:var(--indigo);outline:none}
+.od-courier-opt.on{border-color:var(--indigo);
+  background:color-mix(in srgb,var(--indigo) 9%,var(--card2))}
+.od-courier-panel{margin-top:16px;border-top:1.5px solid var(--line);padding-top:14px}
+.od-courier-panel h4{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.od-courier-panel h4 .cat-ic{width:19px;height:19px;color:var(--indigo)}
 /* each order is its own separated card row, so one order never
    blends into the next; the whole row/card opens its detail page */
 .od-table{width:100%;border-collapse:separate;border-spacing:0 10px;font-size:14px;margin-top:2px}
@@ -6860,6 +6873,33 @@ html[data-theme="dark"] .od-c-partial{color:#c4b5fd}
   color:var(--profit);border-radius:14px;padding:10px 14px;margin-top:14px;
   font-weight:700;font-size:13.5px;line-height:1.55}
 .od-syncmini .cat-ic{width:18px;height:18px;flex:none}
+/* Collect Today's Data: one prominent button, click-only */
+.od-collect{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--card);
+  border:1.5px solid var(--bright);border-radius:18px;padding:16px;box-shadow:var(--shadow);
+  margin-top:14px;min-width:0}
+.od-collect .ic{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;
+  background:var(--greenbg);color:var(--profit)}
+.od-collect .ic .cat-ic{width:23px;height:23px}
+.od-collect .mid{flex:1 1 220px;min-width:0}
+.od-collect .t1{font-weight:800;font-size:16.5px;line-height:1.4}
+.od-collect .t2{color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.od-collect .t2.err{color:var(--red);font-weight:700}
+.od-collect .t2.ok{color:var(--profit);font-weight:700}
+.od-collect .bz-btn{flex:1 1 220px;padding:14px 18px;font-size:16px;border-radius:15px}
+.od-collect .bz-btn .cat-ic{width:19px;height:19px}
+.od-collect.busy .ic .cat-ic{animation:odspin 1.1s linear infinite}
+@media(prefers-reduced-motion:reduce){.od-collect.busy .ic .cat-ic{animation:none}}
+.od-collect-range{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.od-collect-range label{flex:1 1 140px;min-width:0}
+.od-collect-range label span{display:block;color:var(--muted);
+  font-size:12.5px;font-weight:700;margin-bottom:5px}
+.od-collect-range .bz-in{padding:10px 12px;min-height:2.8rem}
+.od-today-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.od-today-stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.od-today-stat .k{color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.45}
+.od-today-stat .v{font-size:20px;font-weight:800;margin-top:2px;overflow-wrap:anywhere}
+.od-today-lines{color:var(--muted);font-size:13.5px;line-height:1.75}
+.od-today-lines b{color:var(--text)}
 .od-loading{text-align:center;color:var(--muted);padding:34px 16px;font-weight:700;line-height:1.7}
 .od-loading .cat-ic{width:30px;height:30px;color:var(--indigo);animation:odspin 1.1s linear infinite}
 @keyframes odspin{to{transform:rotate(360deg)}}
@@ -7428,7 +7468,7 @@ function entryRow(e,showActions){
   var tag=periodTag(e);
   var sub=rangeLabel(e)+(tag?' <span class="bz-pill">'+esc(tag)+'</span>':"")+
     (e.source==="woo"?' <span class="bz-pill">'+
-      esc(t("ওয়েবসাইট অটো সিঙ্ক","Website auto-sync"))+'</span>':"")+
+      esc(t("ওয়েবসাইট থেকে","From website"))+'</span>':"")+
     (e.orders>0?" · "+fmtN(e.orders)+" "+esc(t("অর্ডার","orders")):"")+
     (itemsSummary(e)?"<br>"+esc(itemsSummary(e)):"")+
     (e.note?" · "+esc(e.note):"");
@@ -8372,10 +8412,11 @@ VIEWS.dashboard=function(){
   var s=summarize(range[0],range[1]);
   var html=header("ড্যাশবোর্ড","Dashboard","এক নজরে আপনার ব্যবসার হিসাব","Your business at a glance")+
     periodChips(U.dashPeriod,U.dashCustom,"dash")+
-    (typeof odSyncMiniHtml==="function"?odSyncMiniHtml():"");
+    (typeof odSyncMiniHtml==="function"?odSyncMiniHtml():"")+
+    (typeof odCollectCardHtml==="function"?odCollectCardHtml():"");
   if(DB.entries.length===0){
     app.innerHTML=html+emptyState();
-    bindHeader();bindGoAdd(app);
+    bindHeader();bindGoAdd(app);odBindCollect(app);
     bindPeriodChips("dash",function(){return{period:U.dashPeriod,custom:U.dashCustom};},
       function(p,c){U.dashPeriod=p;U.dashCustom=c;},VIEWS.dashboard);
     return;}
@@ -8444,7 +8485,7 @@ VIEWS.dashboard=function(){
    '<button class="bz-btn small" id="dashAll" type="button">'+esc(t("সব দেখুন","See all"))+'</button></div>'+
    recent.map(function(e){return entryRow(e,false);}).join("");
   app.innerHTML=html;
-  bindHeader();
+  bindHeader();odBindCollect(app);
   bindPeriodChips("dash",function(){return{period:U.dashPeriod,custom:U.dashCustom};},
     function(p,c){U.dashPeriod=p;U.dashCustom=c;},VIEWS.dashboard);
   $("dashAll").onclick=function(){go("list");};};
@@ -8452,9 +8493,11 @@ VIEWS.dashboard=function(){
 /* ---------- Entries list (হিসাব) — its own section ---------- */
 VIEWS.list=function(){
   var app=$("bizApp");
-  var html=header("হিসাব","Entries","সব বিক্রি আর খরচের তালিকা","All your sales and expenses");
+  var html=header("হিসাব","Entries","সব বিক্রি আর খরচের তালিকা","All your sales and expenses")+
+    (typeof odCollectCardHtml==="function"?odCollectCardHtml():"");
   if(DB.entries.length===0){
-    app.innerHTML=html+emptyState();bindHeader();bindGoAdd(app);return;}
+    app.innerHTML=html+emptyState();bindHeader();bindGoAdd(app);
+    odBindCollect(app);return;}
   var presentCats={};
   DB.entries.forEach(function(e){presentCats[e.catId]=true;});
   html+='<div class="bz-filters">'+
@@ -8496,7 +8539,7 @@ VIEWS.list=function(){
       html+=entryRow(e,true);});
   }
   app.innerHTML=html;
-  bindHeader();bindEntryActions(app);
+  bindHeader();bindEntryActions(app);odBindCollect(app);
   var qEl=$("listQ");
   qEl.oninput=function(){U.listQ=qEl.value;
     var pos=qEl.selectionStart;VIEWS.list();
@@ -8513,8 +8556,8 @@ VIEWS.stock=function(){
     '<div class="stock-info" role="note"><h4>'+lineIcon("warehouse")+
     esc(t("স্টক বারবার আপডেট করতে হবে না",
           "No need to update stock again and again"))+'</h4><p>'+
-    esc(t("প্রোডাক্ট একবার যোগ করলেই হবে। প্রতিদিনের বিক্রির হিসাব (নতুন হিসাব) দেওয়ার সময় কোন প্রোডাক্ট কতটা বিক্রি হয়েছে সিলেক্ট করলেই স্টক থেকে অটো বাদ যাবে (স্টক আউট), আর পণ্য কেনার হিসাব দিলে স্টকে অটো যোগ হবে (স্টক ইন)। ওয়েবসাইট কানেক্ট করা থাকলে সম্পন্ন অর্ডার থেকে বিক্রি ও স্টক আউট অটো হবে — আলাদা করে হিসাব দিতে হবে না।",
-          "Just add each product once. When you enter your daily sales (New Entry) and select which products sold and how many, they are deducted from stock automatically (stock out) — and a product purchase entry adds to stock automatically (stock in). If your website is connected, completed orders update sales and stock out automatically — no separate entry needed."))+
+    esc(t("প্রোডাক্ট একবার যোগ করলেই হবে। প্রতিদিনের বিক্রির হিসাব (নতুন হিসাব) দেওয়ার সময় কোন প্রোডাক্ট কতটা বিক্রি হয়েছে সিলেক্ট করলেই স্টক থেকে অটো বাদ যাবে (স্টক আউট), আর পণ্য কেনার হিসাব দিলে স্টকে অটো যোগ হবে (স্টক ইন)। ওয়েবসাইট কানেক্ট করা থাকলে অর্ডার এলেই স্টক বাদ যাবে আর সম্পন্ন হলে বিক্রি যোগ হবে, অথবা ড্যাশবোর্ড / হিসাব / অর্ডার ডেটায় «আজকের হিসাব যুক্ত করুন» বাটনে এক ক্লিকেই (তারিখ বেছে আগের দিনেরটাও) সব জায়গায় যুক্ত হবে — আলাদা করে হিসাব দিতে হবে না।",
+          "Just add each product once. When you enter your daily sales (New Entry) and select which products sold and how many, they are deducted from stock automatically (stock out) — and a product purchase entry adds to stock automatically (stock in). If your website is connected, stock is deducted when an order arrives and the sale is added when it completes, or one click on Collect Today's Data (Dashboard / Entries / Order Data, with a date range for forgotten days) updates every place at once — no separate entry needed."))+
     '</p></div>'+
     (typeof odSyncMiniHtml==="function"?odSyncMiniHtml():"")+
     productsHtml("stock");
@@ -8856,6 +8899,7 @@ function bindBackup(app){
      when fetching its orders (read-only GET). */
 var OD_WOO_KEY="psc_woo_by_business_v1",OD_SESS_KEY="psc_orderdata_session_v1",
  OD_SYNC_KEY="psc_woo_sync_v1",OD_COURIER_KEY="psc_steadfast_by_business_v1",
+ OD_COURIERS_KEY="psc_couriers_by_business_v1",
  OD_LOGIN_MS=24*60*60*1000;
 var OD={unlocked:false,email:"",role:"",token:"",step:1,msg:"",err:"",
  gateBusy:false,restoring:false,restoreToken:"",
@@ -8867,12 +8911,14 @@ var OD={unlocked:false,email:"",role:"",token:"",step:1,msg:"",err:"",
  allOrders:null,allKey:"",allTruncated:false,
  histLoading:false,histErr:"",histFor:"",
  syncing:false,syncErr:"",syncAttempt:0,
+ collecting:false,collectErr:"",todaySummary:null,
+ collectFrom:"",collectTo:"",
  showConnect:false,connecting:false,formErr:"",gen:0,
  form:{site:"",key:"",secret:""},
  courier:{},courierBusy:false,courierErr:"",courierMsg:"",
- courierCheckedAt:0,courierBalance:null,
- showCourier:false,courierConnecting:false,courierTesting:false,
- courierFormErr:"",courierForm:{apiKey:"",secretKey:""}};
+ courierCheckedAt:0,courierBalance:null,courierSel:"steadfast",
+ courierOpen:"",courierConnecting:"",courierTesting:"",
+ courierFormErr:"",courierForms:null,pathaoToken:null};
 function odClearSavedSession(){
  try{localStorage.removeItem(OD_SESS_KEY);}catch(e){}
  try{sessionStorage.removeItem(OD_SESS_KEY);}catch(e){}}
@@ -8984,11 +9030,9 @@ function odLock(serverLogout){
  OD.page=1;OD.detailId=null;OD.allOrders=null;OD.allKey="";
  OD.allTruncated=false;OD.histLoading=false;OD.histErr="";OD.histFor="";
  OD.syncing=false;OD.syncErr="";OD.syncAttempt=0;
+ OD.collecting=false;OD.collectErr="";OD.todaySummary=null;
  OD.okMsg="";OD.loadErr="";OD.form={site:"",key:"",secret:""};
- OD.courier={};OD.courierBusy=false;OD.courierErr="";OD.courierMsg="";
- OD.courierCheckedAt=0;OD.courierBalance=null;OD.showCourier=false;
- OD.courierConnecting=false;OD.courierTesting=false;OD.courierFormErr="";
- OD.courierForm={apiKey:"",secretKey:""};
+ odResetCourierUi();
  odClearSavedSession();}
 /* business switch / delete: orders, form and messages in memory
    belong to the old shop, so drop them all — the new shop shows
@@ -9007,19 +9051,17 @@ document.addEventListener("psc-business-changed",function(ev){
  if(d.deletedId){
   var smap=odLoadSyncMeta();
   if(smap[d.deletedId]){delete smap[d.deletedId];odSaveSyncMeta(smap);}
-  var cmap=odLoadCourierConns();
-  if(cmap[d.deletedId]){delete cmap[d.deletedId];odSaveCourierConns(cmap);}}
+  var cmap=odLoadCouriersMap();
+  if(cmap[d.deletedId]){delete cmap[d.deletedId];odSaveCouriersMap(cmap);}}
  OD.gen++;OD.orders=null;OD.loadedKey="";OD.showConnect=false;
  OD.loading=false;OD.connecting=false;OD.q="";
  OD.page=1;OD.detailId=null;OD.allOrders=null;OD.allKey="";
  OD.allTruncated=false;OD.histLoading=false;OD.histErr="";OD.histFor="";
  OD.syncing=false;OD.syncErr="";OD.syncAttempt=0;
+ OD.collecting=false;OD.collectErr="";OD.todaySummary=null;
  OD.okMsg="";OD.loadErr="";OD.formErr="";
  OD.form={site:"",key:"",secret:""};
- OD.courier={};OD.courierBusy=false;OD.courierErr="";OD.courierMsg="";
- OD.courierCheckedAt=0;OD.courierBalance=null;OD.showCourier=false;
- OD.courierConnecting=false;OD.courierTesting=false;OD.courierFormErr="";
- OD.courierForm={apiKey:"",secretKey:""};
+ odResetCourierUi();
  var acct=odAccountGmail();
  if(!d.id||(OD.unlocked&&acct&&acct!==OD.email))odLock(true);});
 
@@ -9065,7 +9107,12 @@ function odFetchOrders(conn,opts){
  var base=odNormSite(conn.site);
  var maxPages=opts.maxPages||50;
  var params="per_page=100&orderby=date&order=desc";
- if(opts.modifiedAfter){
+ if(opts.modifiedAfterIso){
+  /* Collect Today's Data: every order created or touched
+     since Dhaka midnight today, any status */
+  params+="&status=any&modified_after="+
+   encodeURIComponent(opts.modifiedAfterIso);}
+ else if(opts.modifiedAfter){
   /* auto-sync: every order touched since sync started, any
      status, so completions, cancels and refunds all reconcile */
   params+="&status=any&modified_after="+encodeURIComponent(
@@ -9139,59 +9186,174 @@ function odLoadOrders(force){
   if(U.view==="orderdata")VIEWS.orderdata();});}
 
 
-/* ----- Steadfast Courier (per-shop, owner-created) -----
-   Each shop/business connects its OWN Steadfast account with
-   its own API Key + Secret Key — there is NO default/shared
-   key; a new shop starts empty and its owner creates the
-   connection. Keys live on this device only, keyed by
-   business id ("psc_steadfast_by_business_v1"), masked in
-   the UI, and are sent only to Steadfast itself
-   (portal.steadfast.com.bd/api/v1, Api-Key / Secret-Key
-   headers) when reading parcel status — never to our
-   backend. Status is matched to a WooCommerce order by
-   consignment id / tracking code from the order meta when
-   present, otherwise by invoice = the order number/id the
-   parcel was booked with. Read-only: nothing is booked,
-   changed or cancelled from here. */
-var OD_SF_BASE="https://portal.steadfast.com.bd/api/v1";
-function odLoadCourierConns(){
- try{var m=JSON.parse(localStorage.getItem(OD_COURIER_KEY)||"null");
-  return (m&&typeof m==="object"&&!Array.isArray(m))?m:{};}
- catch(e){return{};}}
-function odSaveCourierConns(m){
- try{localStorage.setItem(OD_COURIER_KEY,JSON.stringify(m));}catch(e){}}
+/* ----- Couriers (per-shop, owner-created, multi-connect) -----
+   Steadfast / Pathao (পাঠাও) / Paperfly / CarryBee / RedX.
+   Each shop/business connects its OWN courier account(s) —
+   there is NO default/shared key; a new shop starts empty
+   and its owner selects the courier they use and creates
+   that connection. Several couriers may be connected at
+   once. Credentials live on this device only, keyed by
+   business id then courier id
+   ("psc_couriers_by_business_v1"; a legacy Steadfast-only
+   record in "psc_steadfast_by_business_v1" is migrated in
+   and kept in sync), masked in the UI, and are sent only
+   to that courier itself when testing / reading parcel
+   status — never to our backend. Read-only: nothing is
+   booked, changed or cancelled from here. Disconnect
+   removes only that courier's credentials for that shop;
+   hisab / stock / report data is untouched and the courier
+   can be reconnected later.
+   Credential shapes (each courier's merchant API):
+   - Steadfast: API Key + Secret Key (Api-Key / Secret-Key
+     headers, portal.steadfast.com.bd/api/v1).
+   - Pathao: Client ID + Client Secret + Username (email)
+     + Password (+ optional Store ID); OAuth token from
+     api-hermes.pathao.com/aladdin/api/v1/issue-token,
+     status by consignment id /orders/{id}/info.
+   - Paperfly: merchant Username + Password + paperflykey
+     (Basic auth + paperflykey header, api.paperfly.com.bd,
+     tracking POST /API-Order-Tracking by reference number).
+   - CarryBee: Client ID + Client Secret + Client Context
+     (+ optional Store ID); Client-ID / Client-Secret /
+     Client-Context headers, developers.carrybee.com
+     /api/v2, status /orders/{consignment}/details.
+   - RedX: API Access Token (API-ACCESS-TOKEN: Bearer …,
+     openapi.redx.com.bd/v1.0.0-beta, status
+     /parcel/info/{tracking_id}). */
+var OD_COURIERS=[
+ {id:"steadfast",name:"Steadfast",bn:"Steadfast",
+  fields:[
+   {k:"apiKey",label:"API Key",type:"password",req:true,ph:"API Key"},
+   {k:"secretKey",label:"Secret Key",type:"password",req:true,ph:"Secret Key"}],
+  where:["Steadfast পোর্টালের API সেটিংস থেকে এই শপের API Key আর Secret Key বসান।",
+   "Enter this shop's API Key and Secret Key from the Steadfast portal API settings."]},
+ {id:"pathao",name:"Pathao",bn:"Pathao (পাঠাও)",
+  fields:[
+   {k:"clientId",label:"Client ID",type:"password",req:true,ph:"Client ID"},
+   {k:"clientSecret",label:"Client Secret",type:"password",req:true,ph:"Client Secret"},
+   {k:"username",label:"Username (Email)",type:"email",req:true,ph:"you@example.com"},
+   {k:"password",label:"Password",type:"password",req:true,ph:"Password"},
+   {k:"storeId",label:"Store ID",type:"text",req:false,ph:"Store ID"}],
+  where:["Pathao Merchant প্যানেলের API / Developer সেটিংস থেকে Client ID, Client Secret আর আপনার Pathao Username (email) ও Password বসান। Store ID থাকলে বসান (ঐচ্ছিক)।",
+   "Enter the Client ID, Client Secret and your Pathao Username (email) and Password from the Pathao Merchant panel API / Developer settings. Add the Store ID if you have one (optional)."]},
+ {id:"paperfly",name:"Paperfly",bn:"Paperfly",
+  fields:[
+   {k:"username",label:"Merchant Username",type:"text",req:true,ph:"Username"},
+   {k:"password",label:"Merchant Password",type:"password",req:true,ph:"Password"},
+   {k:"paperflyKey",label:"API Key (paperflykey)",type:"password",req:true,ph:"paperflykey"}],
+  where:["Paperfly Merchant ড্যাশবোর্ড → Developer & Plugins → API Docs থেকে Merchant Username, Password আর paperflykey বসান।",
+   "Enter the Merchant Username, Password and paperflykey from the Paperfly Merchant dashboard → Developer & Plugins → API Docs."]},
+ {id:"carrybee",name:"CarryBee",bn:"CarryBee",
+  fields:[
+   {k:"clientId",label:"Client ID",type:"password",req:true,ph:"Client ID"},
+   {k:"clientSecret",label:"Client Secret",type:"password",req:true,ph:"Client Secret"},
+   {k:"clientContext",label:"Client Context",type:"password",req:true,ph:"Client Context"},
+   {k:"storeId",label:"Store ID",type:"text",req:false,ph:"Store ID"}],
+  where:["CarryBee Merchant প্যানেল → API Integration → API Credentials (Production) থেকে Client ID, Client Secret আর Client Context বসান। Store ID থাকলে বসান (ঐচ্ছিক)।",
+   "Enter the Client ID, Client Secret and Client Context from the CarryBee Merchant panel → API Integration → API Credentials (Production). Add the Store ID if you have one (optional)."]},
+ {id:"redx",name:"RedX",bn:"RedX",
+  fields:[
+   {k:"accessToken",label:"API Access Token",type:"password",req:true,ph:"API Access Token"}],
+  where:["RedX Merchant প্যানেলের OpenAPI সেটিংস থেকে API Access Token বসান (লগইন পাসওয়ার্ড নয়)।",
+   "Enter the API Access Token from the RedX Merchant panel OpenAPI settings (not your login password)."]}];
+function odCourierDef(id){
+ for(var i=0;i<OD_COURIERS.length;i++)
+  if(OD_COURIERS[i].id===id)return OD_COURIERS[i];
+ return OD_COURIERS[0];}
+function odCourierName(id){
+ var d=odCourierDef(id);return t(d.bn,d.name);}
+function odEmptyCourierForms(){
+ var f={};
+ OD_COURIERS.forEach(function(d){
+  f[d.id]={};
+  d.fields.forEach(function(fl){f[d.id][fl.k]="";});});
+ return f;}
+function odResetCourierUi(){
+ OD.courier={};OD.courierBusy=false;OD.courierErr="";OD.courierMsg="";
+ OD.courierCheckedAt=0;OD.courierBalance=null;OD.courierSel="steadfast";
+ OD.courierOpen="";OD.courierConnecting="";OD.courierTesting="";
+ OD.courierFormErr="";OD.courierForms=odEmptyCourierForms();
+ OD.pathaoToken=null;}
+function odLoadCouriersMap(){
+ var m={};
+ try{var raw=JSON.parse(localStorage.getItem(OD_COURIERS_KEY)||"null");
+  if(raw&&typeof raw==="object"&&!Array.isArray(raw))m=raw;}
+ catch(e){}
+ /* migrate a legacy Steadfast-only connection in */
+ try{var legacy=JSON.parse(localStorage.getItem(OD_COURIER_KEY)||"null");
+  if(legacy&&typeof legacy==="object"&&!Array.isArray(legacy))
+   Object.keys(legacy).forEach(function(biz){
+    var c=legacy[biz];
+    if(c&&c.apiKey&&c.secretKey){
+     if(!m[biz]||typeof m[biz]!=="object")m[biz]={};
+     if(!m[biz].steadfast)m[biz].steadfast=c;}});}
+ catch(e){}
+ return m;}
+function odSaveCouriersMap(m){
+ try{localStorage.setItem(OD_COURIERS_KEY,JSON.stringify(m));}catch(e){}
+ /* keep the legacy Steadfast record in sync (older builds) */
+ try{var legacy={};
+  Object.keys(m||{}).forEach(function(biz){
+   var c=m[biz]&&m[biz].steadfast;
+   if(c&&c.apiKey&&c.secretKey)legacy[biz]=c;});
+  localStorage.setItem(OD_COURIER_KEY,JSON.stringify(legacy));}
+ catch(e){}}
+function odCourierConns(){
+ if(activeBizId==="__unassigned__")return{};
+ var all=odLoadCouriersMap()[activeBizId];
+ var out={};
+ if(all&&typeof all==="object")
+  OD_COURIERS.forEach(function(d){
+   var c=all[d.id];
+   if(c&&d.fields.every(function(fl){
+     return !fl.req||String(c[fl.k]||"").trim();}))
+    out[d.id]=c;});
+ return out;}
+function odCourierConnFor(id){return odCourierConns()[id]||null;}
+/* any courier connected? (first one, for existing checks) */
 function odCourierConn(){
- if(activeBizId==="__unassigned__")return null;
- var c=odLoadCourierConns()[activeBizId];
- return (c&&c.apiKey&&c.secretKey)?c:null;}
-function odSfErrMsg(status,data){
- var detail=data&&(data.message||data.error)?String(data.message||data.error):"";
+ var conns=odCourierConns();
+ for(var i=0;i<OD_COURIERS.length;i++)
+  if(conns[OD_COURIERS[i].id])return conns[OD_COURIERS[i].id];
+ return null;}
+function odConnectedCourierIds(){
+ var conns=odCourierConns();
+ return OD_COURIERS.map(function(d){return d.id;})
+  .filter(function(id){return !!conns[id];});}
+/* ----- shared fetch / error helpers ----- */
+function odCourierNetErr(name){
+ var e=new Error(t(
+  name+"-এ যোগাযোগ করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন। বারবার হলে ব্রাউজার থেকে "+name+" API-তে সরাসরি যোগাযোগ (CORS) বন্ধ থাকতে পারে; তখন key ঠিক থাকলেও এখান থেকে স্ট্যাটাস আনা যাবে না।",
+  "Could not reach "+name+" — check your connection and try again. If it keeps failing, "+name+" may block direct browser calls (CORS); then status cannot be fetched from here even with correct keys."));
+ e.odCourierNet=true;return e;}
+function odCourierHttpErr(name,status,data){
+ var detail="";
+ if(data){
+  detail=String(data.message||data.error||
+   (data.errors&&JSON.stringify(data.errors))||"").slice(0,180);}
  if(status===401||status===403)return t(
-  "Steadfast কানেক্ট হয়নি — API Key আর Secret Key ঠিকমতো কপি হয়েছে কিনা দেখুন (আগে-পিছে স্পেস ছাড়া)। ভুল key বারবার দিলে Steadfast কিছুক্ষণ ব্লক করে রাখতে পারে।",
-  "Steadfast did not connect — check the API Key and Secret Key were copied exactly (no extra spaces). Repeated wrong keys can make Steadfast block requests for a while.");
+  name+" কানেক্ট হয়নি — credential গুলো ঠিকমতো কপি হয়েছে কিনা দেখুন (আগে-পিছে স্পেস ছাড়া)। ভুল credential বারবার দিলে "+name+" কিছুক্ষণ ব্লক করে রাখতে পারে।",
+  name+" did not connect — check the credentials were copied exactly (no extra spaces). Repeated wrong credentials can make "+name+" block requests for a while.");
  if(status===429)return t(
-  "Steadfast এখন বেশি অনুরোধের জন্য থামিয়ে রেখেছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।",
-  "Steadfast is rate-limiting requests right now — please try again after a while.");
+  name+" এখন বেশি অনুরোধের জন্য থামিয়ে রেখেছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+  name+" is rate-limiting requests right now — please try again after a while.");
  if(status===404)return t(
-  "Steadfast-এ এই তথ্য পাওয়া যায়নি।",
-  "Not found on Steadfast.");
- return t("Steadfast থেকে উত্তর আসেনি (HTTP ","Steadfast did not answer properly (HTTP ")+
-  status+(detail?": "+detail:"")+t(")।",")");}
-function odSfFetch(path,conn){
- return fetch(OD_SF_BASE+path,{headers:{
-  "Api-Key":conn.apiKey,"Secret-Key":conn.secretKey,
-  "Accept":"application/json"}}).then(function(res){
+  name+"-এ এই তথ্য পাওয়া যায়নি।","Not found on "+name+".");
+ return t(name+" থেকে উত্তর আসেনি (HTTP ",
+  name+" did not answer properly (HTTP ")+status+
+  (detail?": "+detail:"")+t(")।",")");}
+function odCourierFetch(name,url,opts){
+ return fetch(url,opts||{}).then(function(res){
   return res.text().then(function(txt){
    var data=null;try{data=JSON.parse(txt);}catch(e){}
    return{status:res.status,ok:res.ok,data:data};});
- },function(){
-  var e=new Error(t(
-   "Steadfast-এ যোগাযোগ করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন। বারবার হলে ব্রাউজার থেকে Steadfast API-তে সরাসরি যোগাযোগ (CORS) বন্ধ থাকতে পারে; তখন key ঠিক থাকলেও এখান থেকে স্ট্যাটাস আনা যাবে না।",
-   "Could not reach Steadfast — check your connection and try again. If it keeps failing, Steadfast may block direct browser calls (CORS); then status cannot be fetched from here even with correct keys."));
-  e.odCourierNet=true;throw e;});}
-/* Steadfast delivery_status values -> label + pill colour.
-   Return-progress values come from
-   /status_with_return_status_by_cid. */
+ },function(){throw odCourierNetErr(name);});}
+function odCourierThrow(name,r){
+ var e=new Error(odCourierHttpErr(name,r.status,r.data));
+ e.odStatus=r.status;throw e;}
+/* ----- generic status mapping (delivered/return/cancel…) ----- */
+function odCourierNorm(st){
+ return String(st||"").trim().toLowerCase().replace(/[\s-]+/g,"_");}
 var OD_SF_STATUSES={
  delivered:["ডেলিভারি হয়েছে","Delivered","delivered"],
  partial_delivered:["আংশিক ডেলিভারি হয়েছে","Partially delivered","partial"],
@@ -9211,23 +9373,56 @@ var OD_SF_STATUSES={
  hold:["হোল্ডে আছে","On hold","hold"],
  exceptional:["সমস্যা হয়েছে — Steadfast-এ যোগাযোগ করুন","Exception — contact Steadfast","cancelled"],
  unknown:["স্ট্যাটাস জানা যায়নি","Status unknown","other"]};
-function odSfNorm(st){
- return String(st||"").trim().toLowerCase().replace(/[\s-]+/g,"_");}
 function odSfLabel(st){
- var m=OD_SF_STATUSES[odSfNorm(st)];
+ var m=OD_SF_STATUSES[odCourierNorm(st)];
  return m?t(m[0],m[1]):(String(st||"").trim()||"—");}
 function odSfCls(st){
- var m=OD_SF_STATUSES[odSfNorm(st)];
+ var m=OD_SF_STATUSES[odCourierNorm(st)];
  return "od-c-"+(m?m[2]:"other");}
-/* final outcome for the customer delivery ratio; approval-
-   pending / in-transit states are not decided yet */
 function odSfOutcome(st){
- var n=odSfNorm(st);
+ var n=odCourierNorm(st);
  if(n==="delivered"||n==="partial_delivered"||
     n.indexOf("partial_delivered_return_")===0)return"delivered";
  if(n==="cancelled_return_received")return"returned";
  if(n==="cancelled"||n.indexOf("cancelled_return_")===0)return"cancelled";
  return null;}
+/* one result object per courier: {provider,found,status,
+   label,cls,outcome,reason,ref} — label/cls/outcome are
+   decided here so every courier reads the same in Bangla */
+function odCourierResult(provider,found,status,reason,ref,rawLabel){
+ var n=odCourierNorm(status),label,cls,outcome=null;
+ if(provider==="steadfast"&&found){
+  label=odSfLabel(status);cls=odSfCls(status);
+  outcome=odSfOutcome(status);}
+ else if(!found){label="";cls="od-c-other";}
+ else if(n.indexOf("partial")>=0&&n.indexOf("deliver")>=0){
+  label=t("আংশিক ডেলিভারি হয়েছে","Partially delivered");
+  cls="od-c-partial";outcome="delivered";}
+ else if(n.indexOf("deliver")>=0){
+  label=t("ডেলিভারি হয়েছে","Delivered");
+  cls="od-c-delivered";outcome="delivered";}
+ else if(n.indexOf("return")>=0){
+  label=t("রিটার্ন","Returned");
+  cls="od-c-returned";outcome="returned";}
+ else if(n.indexOf("cancel")>=0){
+  label=t("বাতিল","Cancelled");
+  cls="od-c-cancelled";outcome="cancelled";}
+ else if(n.indexOf("hold")>=0){
+  label=t("হোল্ডে আছে","On hold");cls="od-c-hold";}
+ else if(n.indexOf("review")>=0){
+  label=t("রিভিউতে আছে","In review");cls="od-c-review";}
+ else if(n.indexOf("fail")>=0||n.indexOf("exception")>=0||
+         n.indexOf("lost")>=0||n.indexOf("damage")>=0){
+  label=t("সমস্যা হয়েছে — কুরিয়ারে যোগাযোগ করুন",
+   "Problem — contact the courier");cls="od-c-cancelled";}
+ else if(n){
+  label=t("কুরিয়ারে আছে — ডেলিভারি বাকি",
+   "With courier — delivery pending");cls="od-c-pending";}
+ else{label=t("স্ট্যাটাস জানা যায়নি","Status unknown");cls="od-c-other";}
+ return{provider:provider,found:!!found,
+  status:String(status||""),label:label,cls:cls,
+  outcome:outcome,reason:String(reason||"").trim(),
+  ref:ref||null,rawLabel:String(rawLabel||"").trim()};}
 function odOrderMetaMap(o){
  var map={};
  (Array.isArray(o.meta_data)?o.meta_data:[]).forEach(function(m){
@@ -9236,30 +9431,73 @@ function odOrderMetaMap(o){
   if(typeof v!=="string"&&typeof v!=="number")return;
   map[String(m.key).toLowerCase()]=String(v).trim();});
  return map;}
-/* how this order is found on Steadfast: consignment id or
-   tracking code saved in the order meta by the shop's
-   courier plugin, else invoice = order number/id */
-function odCourierRef(o){
- var meta=odOrderMetaMap(o),cid="",tracking="",k;
- var cidKeys=["_steadfast_consignment_id","steadfast_consignment_id",
-  "_packzy_consignment_id","packzy_consignment_id",
-  "consignment_id","_consignment_id","courier_consignment_id",
-  "_courier_consignment_id"];
- for(var i=0;i<cidKeys.length&&!cid;i++)cid=meta[cidKeys[i]]||"";
- if(!cid)for(k in meta)
-  if(k.indexOf("consignment")>=0&&/^\d+$/.test(meta[k])){cid=meta[k];break;}
- var trkKeys=["_steadfast_tracking_code","steadfast_tracking_code",
-  "_packzy_tracking_code","packzy_tracking_code","tracking_code",
-  "_tracking_code","courier_tracking_code","_courier_tracking_code",
-  "tracking_number","_tracking_number"];
- for(var j=0;j<trkKeys.length&&!tracking;j++)tracking=meta[trkKeys[j]]||"";
- if(!tracking)for(k in meta)
-  if((k.indexOf("steadfast")>=0||k.indexOf("packzy")>=0||
-      k.indexOf("courier")>=0)&&k.indexOf("tracking")>=0&&meta[k]){
-   tracking=meta[k];break;}
- if(/^\d+$/.test(cid))return{kind:"cid",value:cid};
- if(tracking)return{kind:"tracking",value:tracking};
- return{kind:"invoice",value:String(o.number||o.id)};}
+/* which courier this order was booked with, from order meta
+   keys saved by the shop's courier plugin (if any) */
+function odCourierHint(o){
+ var meta=odOrderMetaMap(o),keys=Object.keys(meta);
+ var hints=[["steadfast",["steadfast","packzy"]],
+  ["pathao",["pathao","ptc_"]],
+  ["paperfly",["paperfly"]],
+  ["carrybee",["carrybee","carry_bee"]],
+  ["redx",["redx","red_x"]]];
+ for(var i=0;i<hints.length;i++)
+  for(var j=0;j<keys.length;j++)
+   for(var k=0;k<hints[i][1].length;k++)
+    if(keys[j].indexOf(hints[i][1][k])>=0&&meta[keys[j]])
+     return hints[i][0];
+ return "";}
+/* consignment / tracking reference for one courier: meta
+   keys naming that courier first, then generic courier
+   keys, then (where the API allows) the order number */
+function odCourierRefFor(o,provider){
+ var meta=odOrderMetaMap(o),k;
+ var names={steadfast:["steadfast","packzy"],pathao:["pathao","ptc"],
+  paperfly:["paperfly"],carrybee:["carrybee","carry_bee"],
+  redx:["redx","red_x"]}[provider]||[provider];
+ function named(kindWords){
+  for(k in meta){
+   if(!meta[k])continue;
+   var namedHere=names.some(function(nm){return k.indexOf(nm)>=0;});
+   if(namedHere&&kindWords.some(function(w){return k.indexOf(w)>=0;}))
+    return meta[k];}
+  return "";}
+ var cid=named(["consignment"]);
+ var tracking=named(["tracking"]);
+ if(!cid&&!tracking){
+  var cidKeys=["consignment_id","_consignment_id",
+   "courier_consignment_id","_courier_consignment_id"];
+  for(var i=0;i<cidKeys.length&&!cid;i++)cid=meta[cidKeys[i]]||"";
+  var trkKeys=["tracking_code","_tracking_code",
+   "courier_tracking_code","_courier_tracking_code",
+   "tracking_number","_tracking_number","tracking_id",
+   "_tracking_id"];
+  for(var j=0;j<trkKeys.length&&!tracking;j++)
+   tracking=meta[trkKeys[j]]||"";}
+ if(provider==="steadfast"){
+  if(/^\d+$/.test(cid))return{kind:"cid",value:cid};
+  if(tracking)return{kind:"tracking",value:tracking};
+  return{kind:"invoice",value:String(o.number||o.id)};}
+ if(provider==="paperfly"){
+  /* tracking is keyed by the merchant order reference */
+  if(tracking)return{kind:"reference",value:tracking};
+  return{kind:"reference",value:String(o.number||o.id)};}
+ /* Pathao / CarryBee / RedX status needs the consignment /
+    tracking id their API issued — no lookup by order no. */
+ if(cid)return{kind:"consignment",value:cid};
+ if(tracking)return{kind:"consignment",value:tracking};
+ return null;}
+function odCourierRef(o){return odCourierRefFor(o,"steadfast");}
+/* ----- Steadfast ----- */
+var OD_SF_BASE="https://portal.steadfast.com.bd/api/v1";
+function odSfFetch(path,conn){
+ return odCourierFetch("Steadfast",OD_SF_BASE+path,{headers:{
+  "Api-Key":conn.apiKey,"Secret-Key":conn.secretKey,
+  "Accept":"application/json"}});}
+function odSfBalance(candidate){
+ return odSfFetch("/get_balance",candidate).then(function(r){
+  if(!r.ok||!r.data||r.data.current_balance==null)
+   odCourierThrow("Steadfast",r);
+  return num(r.data.current_balance);});}
 function odSfStatusByRef(ref,conn){
  var path=ref.kind==="cid"
   ?"/status_with_return_status_by_cid/"+encodeURIComponent(ref.value)
@@ -9268,33 +9506,251 @@ function odSfStatusByRef(ref,conn){
   :"/status_by_invoice/"+encodeURIComponent(ref.value);
  return odSfFetch(path,conn).then(function(r){
   if(r.status===404||(r.data&&Number(r.data.status)===404))
-   return{found:false,ref:ref};
-  if(!r.ok||!r.data||r.data.delivery_status==null){
-   var e=new Error(odSfErrMsg(r.status,r.data));
-   e.odStatus=r.status;throw e;}
+   return odCourierResult("steadfast",false,"","",ref);
+  if(!r.ok||!r.data||r.data.delivery_status==null)
+   odCourierThrow("Steadfast",r);
   var d=r.data;
   var reason=d.return_reason||d.cancel_reason||
    d.cancellation_reason||d.reason||d.note||"";
-  return{found:true,status:String(d.delivery_status),
-   reason:String(reason||"").trim(),ref:ref};});}
+  return odCourierResult("steadfast",true,
+   String(d.delivery_status),reason,ref);});}
 function odSfStatusFor(o,conn){
- var ref=odCourierRef(o);
+ var ref=odCourierRefFor(o,"steadfast");
  return odSfStatusByRef(ref,conn).then(function(r){
   if(!r.found&&ref.kind!=="invoice"){
-   /* stale consignment/tracking in meta: try the invoice */
    var inv={kind:"invoice",value:String(o.number||o.id)};
-   return odSfStatusByRef(inv,conn).then(function(r2){
-    r2.orderId=String(o.id);r2.checkedAt=Date.now();return r2;});}
-  r.orderId=String(o.id);r.checkedAt=Date.now();return r;});}
+   return odSfStatusByRef(inv,conn);}
+  return r;});}
+/* ----- Pathao ----- */
+var OD_PATHAO_BASE="https://api-hermes.pathao.com";
+function odPathaoToken(conn){
+ var cached=OD.pathaoToken;
+ if(cached&&cached.biz===activeBizId&&
+    cached.clientId===conn.clientId&&
+    cached.username===conn.username&&
+    cached.exp>Date.now()+60000)
+  return Promise.resolve(cached.token);
+ return odCourierFetch("Pathao",
+  OD_PATHAO_BASE+"/aladdin/api/v1/issue-token",{
+  method:"POST",
+  headers:{"Content-Type":"application/json",
+   "Accept":"application/json"},
+  body:JSON.stringify({client_id:conn.clientId,
+   client_secret:conn.clientSecret,username:conn.username,
+   password:conn.password,grant_type:"password"})})
+ .then(function(r){
+  if(!r.ok||!r.data||!r.data.access_token)
+   odCourierThrow("Pathao",r);
+  OD.pathaoToken={biz:activeBizId,clientId:conn.clientId,
+   username:conn.username,token:r.data.access_token,
+   exp:Date.now()+(Number(r.data.expires_in)||3600)*1000};
+  return r.data.access_token;});}
+function odPathaoFetch(path,conn){
+ return odPathaoToken(conn).then(function(token){
+  return odCourierFetch("Pathao",OD_PATHAO_BASE+path,{headers:{
+   "Authorization":"Bearer "+token,
+   "Accept":"application/json"}});});}
+function odPathaoTest(conn){
+ return odPathaoFetch("/aladdin/api/v1/stores",conn)
+ .then(function(r){
+  if(!r.ok)odCourierThrow("Pathao",r);
+  var stores=(r.data&&r.data.data&&(r.data.data.data||r.data.data))||[];
+  if(conn.storeId&&Array.isArray(stores)&&stores.length){
+   var found=stores.some(function(s){
+    return String(s.store_id||s.id||"")===String(conn.storeId);});
+   if(!found){
+    var e=new Error(t(
+     "Pathao কানেক্ট হয়েছে, কিন্তু এই Store ID আপনার Pathao অ্যাকাউন্টে পাওয়া যায়নি — Store ID ঠিক করে আবার চেষ্টা করুন, অথবা খালি রাখুন।",
+     "Pathao connected, but this Store ID was not found in your Pathao account — fix the Store ID and try again, or leave it blank."));
+    throw e;}}
+  return Array.isArray(stores)?stores.length:null;});}
+function odPathaoStatusFor(o,conn){
+ var ref=odCourierRefFor(o,"pathao");
+ if(!ref)return Promise.resolve(
+  odCourierResult("pathao",false,"","",null));
+ return odPathaoFetch("/aladdin/api/v1/orders/"+
+  encodeURIComponent(ref.value)+"/info",conn).then(function(r){
+  if(r.status===404)
+   return odCourierResult("pathao",false,"","",ref);
+  if(!r.ok||!r.data)odCourierThrow("Pathao",r);
+  var d=r.data.data||r.data;
+  var status=d.order_status_slug||d.order_status||d.status||"";
+  if(!status)return odCourierResult("pathao",false,"","",ref);
+  return odCourierResult("pathao",true,String(status),
+   d.reason||d.return_reason||"",ref,String(d.order_status||""));});}
+/* ----- Paperfly ----- */
+var OD_PAPERFLY_BASE="https://api.paperfly.com.bd";
+function odPaperflyFetch(path,conn,body){
+ var auth="";
+ try{auth=btoa(unescape(encodeURIComponent(
+  conn.username+":"+conn.password)));}catch(e){}
+ return odCourierFetch("Paperfly",OD_PAPERFLY_BASE+path,{
+  method:"POST",
+  headers:{"Authorization":"Basic "+auth,
+   "paperflykey":conn.paperflyKey,
+   "Content-Type":"application/json",
+   "Accept":"application/json"},
+  body:JSON.stringify(body)});}
+function odPaperflyTrack(refValue,conn){
+ return odPaperflyFetch("/API-Order-Tracking",conn,
+  {ReferenceNumber:String(refValue)});}
+function odPaperflyTest(conn){
+ /* no balance endpoint: a tracking call with a dummy
+    reference proves the credentials — auth failure is
+    401/403, a not-found answer means we got through */
+ return odPaperflyTrack("__shohoj_hisab_test__",conn)
+ .then(function(r){
+  if(r.status===401||r.status===403||r.status===429||
+     r.status>=500||!r.data)
+   odCourierThrow("Paperfly",r);
+  return null;});}
+function odPaperflyStatusFor(o,conn){
+ var ref=odCourierRefFor(o,"paperfly");
+ return odPaperflyTrack(ref.value,conn).then(function(r){
+  if(r.status===404)
+   return odCourierResult("paperfly",false,"","",ref);
+  if(!r.ok||!r.data)odCourierThrow("Paperfly",r);
+  var list=(r.data.success&&r.data.success.trackingStatus)||
+   r.data.trackingStatus||[];
+  var s=Array.isArray(list)?list[0]:list;
+  if(!s)return odCourierResult("paperfly",false,"","",ref);
+  function hit(v){
+   v=String(v==null?"":v).trim();
+   return !!v&&v!=="0"&&v.toLowerCase()!=="false";}
+  var status="";
+  if(hit(s.Delivered))status="delivered";
+  else if(hit(s.Returned))status="returned";
+  else if(hit(s.Partial))status="partial_delivered";
+  else if(hit(s.onHoldSchedule)||hit(s.OnHold)||hit(s.hold))
+   status="hold";
+  else if(hit(s.PickedForDelivery))status="out_for_delivery";
+  else if(hit(s.ReceivedAtPoint))status="received_at_point";
+  else if(hit(s.inTransit))status="in_transit";
+  else if(hit(s.Pick))status="picked_up";
+  else if(hit(s.close))status="closed";
+  if(!status)return odCourierResult("paperfly",false,"","",ref);
+  return odCourierResult("paperfly",true,status,
+   s.return_reason||s.ReturnReason||s.reason||"",ref);});}
+/* ----- CarryBee ----- */
+var OD_CARRYBEE_BASE="https://developers.carrybee.com";
+function odCarrybeeFetch(path,conn){
+ return odCourierFetch("CarryBee",OD_CARRYBEE_BASE+path,{headers:{
+  "Client-ID":conn.clientId,"Client-Secret":conn.clientSecret,
+  "Client-Context":conn.clientContext,
+  "Accept":"application/json"}});}
+function odCarrybeeTest(conn){
+ return odCarrybeeFetch("/api/v2/stores",conn).then(function(r){
+  if(!r.ok)odCourierThrow("CarryBee",r);
+  var stores=(r.data&&r.data.data&&
+   (r.data.data.stores||r.data.data))||[];
+  if(conn.storeId&&Array.isArray(stores)&&stores.length){
+   var found=stores.some(function(s){
+    return String(s.id||s.store_id||"")===String(conn.storeId);});
+   if(!found){
+    var e=new Error(t(
+     "CarryBee কানেক্ট হয়েছে, কিন্তু এই Store ID আপনার CarryBee অ্যাকাউন্টে পাওয়া যায়নি — Store ID ঠিক করে আবার চেষ্টা করুন, অথবা খালি রাখুন।",
+     "CarryBee connected, but this Store ID was not found in your CarryBee account — fix the Store ID and try again, or leave it blank."));
+    throw e;}}
+  return Array.isArray(stores)?stores.length:null;});}
+function odCarrybeeStatusFor(o,conn){
+ var ref=odCourierRefFor(o,"carrybee");
+ if(!ref)return Promise.resolve(
+  odCourierResult("carrybee",false,"","",null));
+ return odCarrybeeFetch("/api/v2/orders/"+
+  encodeURIComponent(ref.value)+"/details",conn).then(function(r){
+  if(r.status===404)
+   return odCourierResult("carrybee",false,"","",ref);
+  if(!r.ok||!r.data)odCourierThrow("CarryBee",r);
+  var d=(r.data.data&&(r.data.data.order||r.data.data))||
+   r.data.order||r.data;
+  var status=d.transfer_status||d.order_status||d.status||"";
+  if(!status)return odCourierResult("carrybee",false,"","",ref);
+  return odCourierResult("carrybee",true,String(status),
+   d.reason||d.return_reason||d.cancellation_reason||"",ref);});}
+/* ----- RedX ----- */
+var OD_REDX_BASE="https://openapi.redx.com.bd/v1.0.0-beta";
+function odRedxFetch(path,conn){
+ var token=String(conn.accessToken||"").replace(/^Bearer\s+/i,"");
+ return odCourierFetch("RedX",OD_REDX_BASE+path,{headers:{
+  "API-ACCESS-TOKEN":"Bearer "+token,
+  "Accept":"application/json"}});}
+function odRedxTest(conn){
+ return odRedxFetch("/areas",conn).then(function(r){
+  if(!r.ok)odCourierThrow("RedX",r);
+  return null;});}
+function odRedxStatusFor(o,conn){
+ var ref=odCourierRefFor(o,"redx");
+ if(!ref)return Promise.resolve(
+  odCourierResult("redx",false,"","",null));
+ return odRedxFetch("/parcel/info/"+
+  encodeURIComponent(ref.value),conn).then(function(r){
+  if(r.status===404)
+   return odCourierResult("redx",false,"","",ref);
+  if(!r.ok||!r.data)odCourierThrow("RedX",r);
+  var d=r.data.parcel||(r.data.data&&r.data.data.parcel)||
+   r.data.data||r.data;
+  var status=d.status||d.parcel_status||"";
+  if(!status)return odCourierResult("redx",false,"","",ref);
+  return odCourierResult("redx",true,String(status),
+   d.reason||d.return_reason||d.cancellation_reason||"",ref);});}
+/* ----- dispatch ----- */
+function odCourierTestFor(id,conn){
+ if(id==="steadfast")return odSfBalance(conn);
+ if(id==="pathao")return odPathaoTest(conn);
+ if(id==="paperfly")return odPaperflyTest(conn);
+ if(id==="carrybee")return odCarrybeeTest(conn);
+ return odRedxTest(conn);}
+function odCourierStatusFor(id,o,conn){
+ if(id==="steadfast")return odSfStatusFor(o,conn);
+ if(id==="pathao")return odPathaoStatusFor(o,conn);
+ if(id==="paperfly")return odPaperflyStatusFor(o,conn);
+ if(id==="carrybee")return odCarrybeeStatusFor(o,conn);
+ return odRedxStatusFor(o,conn);}
+/* one order across the connected couriers: the courier
+   named in the order meta first (only that one if it is
+   connected), otherwise each connected courier in turn
+   until one finds the parcel */
+function odCourierStatusMerged(o,conns,stopped){
+ var hint=odCourierHint(o);
+ var ids=odConnectedCourierIds().filter(function(id){
+  return !stopped[id];});
+ if(hint&&conns[hint]&&!stopped[hint])ids=[hint];
+ var by={},idx=0;
+ function step(){
+  if(idx>=ids.length){
+   var best=null;
+   Object.keys(by).forEach(function(id){
+    if(by[id].found&&!best)best=by[id];});
+   var merged=best?Object.assign({},best):odCourierResult(ids[0]||hint||"steadfast",
+    false,"","",null);
+   merged.by=by;merged.orderId=String(o.id);
+   merged.checkedAt=Date.now();
+   merged.tried=ids.slice();
+   return Promise.resolve(merged);}
+  var id=ids[idx++];
+  return odCourierStatusFor(id,o,conns[id]).then(function(r){
+   by[id]=r;
+   if(r.found){
+    var merged=Object.assign({},r);merged.by=by;merged.orderId=String(o.id);
+    merged.checkedAt=Date.now();merged.tried=ids.slice(0,idx);
+    return merged;}
+   return step();
+  },function(e){
+   if(e&&(e.odCourierNet||e.odStatus===401||
+          e.odStatus===403||e.odStatus===429)){
+    stopped[id]=true;
+    if(!OD.courierErr)OD.courierErr=e.message;}
+   return step();});}
+ return step();}
 /* refresh courier status for a set of orders (5 at a time).
-   Steadfast caches status for 60s, so already-checked orders
-   are not re-asked inside a minute unless forced (Refresh /
-   Sync now / courier update button); never-checked orders
-   are always fetched. Auth / network failure stops the
-   round with one clear message instead of many. */
+   Already-checked orders are not re-asked inside a minute
+   unless forced (Refresh / Sync now / courier update
+   button); never-checked orders are always fetched. An
+   auth / network failure stops that one courier for the
+   round with one clear message; other couriers continue. */
 function odCourierRefresh(orders,force){
- var conn=odCourierConn();
- if(!OD.unlocked||!conn||OD.courierBusy)return;
+ var conns=odCourierConns();
+ if(!OD.unlocked||!odCourierConn()||OD.courierBusy)return;
  var list=(orders||OD.orders||[]).slice(0,200);
  if(!list.length)return;
  if(!force){
@@ -9303,16 +9759,13 @@ function odCourierRefresh(orders,force){
   if(!missing.length&&Date.now()-OD.courierCheckedAt<60000)return;
   if(missing.length)list=missing;}
  OD.courierBusy=true;OD.courierErr="";
- var biz=activeBizId,gen=OD.gen,idx=0,stopped=false;
+ var biz=activeBizId,gen=OD.gen,idx=0,stopped={};
  function worker(){
-  if(idx>=list.length||stopped)return Promise.resolve();
+  if(idx>=list.length)return Promise.resolve();
   var o=list[idx++];
-  return odSfStatusFor(o,conn).then(function(r){
+  return odCourierStatusMerged(o,conns,stopped).then(function(r){
    if(gen===OD.gen&&biz===activeBizId)OD.courier[r.orderId]=r;
-  },function(e){
-   if(e&&(e.odCourierNet||e.odStatus===401||e.odStatus===403||
-          e.odStatus===429)){
-    stopped=true;OD.courierErr=e.message;}}).then(worker);}
+  }).then(worker);}
  var workers=[];
  for(var i=0;i<Math.min(5,list.length);i++)workers.push(worker());
  Promise.all(workers).then(function(){
@@ -9330,180 +9783,263 @@ function odCourierPill(o){
    :t("কুরিয়ার স্ট্যাটাস দেখা হয়নি","Courier status not checked yet"))+
   '</span>';
  if(!c.found)return '<span class="od-courier">'+lineIcon("truck")+
-  esc(t("Steadfast-এ পাওয়া যায়নি","Not found on Steadfast"))+'</span>';
- return '<span class="od-courier '+odSfCls(c.status)+'">'+
+  esc(t("কুরিয়ারে পাওয়া যায়নি","Not found with courier"))+'</span>';
+ return '<span class="od-courier '+c.cls+'">'+
   lineIcon("truck")+
-  esc(t("কুরিয়ার: ","Courier: ")+odSfLabel(c.status))+'</span>';}
+  esc(odCourierName(c.provider)+": "+c.label)+'</span>';}
 function odCourierDetailHtml(o){
- var conn=odCourierConn();
- if(!conn)return"";
- var c=OD.courier[String(o.id)],ref=odCourierRef(o);
+ var conns=odCourierConns();
+ if(!odCourierConn())return"";
+ var c=OD.courier[String(o.id)];
  var kv=function(k,v){
   return v?'<div class="row"><span class="k">'+esc(k)+
    '</span><span class="v">'+v+'</span></div>':"";};
- var refLabel=ref.kind==="cid"?"Consignment ID"
-  :ref.kind==="tracking"?t("ট্র্যাকিং কোড","Tracking code")
-  :t("ইনভয়েস (অর্ডার নং)","Invoice (order no.)");
  var body="";
  if(OD.courierErr&&!c)
   body+='<div class="bz-err" role="alert">'+esc(OD.courierErr)+'</div>';
  if(!c)
   body+='<div class="bz-sub">'+esc(OD.courierBusy
-   ?t("Steadfast থেকে স্ট্যাটাস আনা হচ্ছে…","Fetching status from Steadfast…")
+   ?t("কুরিয়ার থেকে স্ট্যাটাস আনা হচ্ছে…","Fetching status from courier…")
    :t("এই অর্ডারের কুরিয়ার স্ট্যাটাস এখনো দেখা হয়নি।",
       "This order's courier status has not been checked yet."))+'</div>';
  else if(!c.found)
   body+='<div class="bz-sub">'+esc(t(
-   "Steadfast-এ এই অর্ডারের পার্সেল পাওয়া যায়নি — পার্সেল বুক করার সময় ইনভয়েস হিসেবে অর্ডার নং ("+
-    (o.number||o.id)+") দেওয়া থাকলে স্ট্যাটাস এখানে অটো আসবে।",
-   "No parcel for this order was found on Steadfast — if the parcel was booked with the order number ("+
-    (o.number||o.id)+") as its invoice, the status will appear here automatically."))+'</div>';
- else
-  body+='<div class="od-kv">'+
+   "কানেক্ট করা কুরিয়ারে এই অর্ডারের পার্সেল পাওয়া যায়নি — পার্সেল বুক করার সময় ইনভয়েস / রেফারেন্স হিসেবে অর্ডার নং ("+
+    (o.number||o.id)+") দেওয়া থাকলে, অথবা ওয়েবসাইটের অর্ডারে কুরিয়ারের consignment / tracking id থাকলে স্ট্যাটাস এখানে অটো আসবে।",
+   "No parcel for this order was found with the connected courier(s) — if the parcel was booked with the order number ("+
+    (o.number||o.id)+") as its invoice / reference, or the website order carries the courier consignment / tracking id, the status will appear here automatically."))+'</div>';
+ else{
+  var rows=kv(t("কুরিয়ার","Courier"),esc(odCourierName(c.provider)))+
    kv(t("কুরিয়ার স্ট্যাটাস","Courier status"),
-    '<span class="od-courier '+odSfCls(c.status)+'" style="margin-top:0">'+
-    lineIcon("truck")+esc(odSfLabel(c.status))+'</span>')+
+    '<span class="od-courier '+c.cls+'" style="margin-top:0">'+
+    lineIcon("truck")+esc(c.label)+'</span>')+
    (c.reason?kv(t("রিটার্ন / বাতিলের কারণ","Return / cancel reason"),
     esc(c.reason)):"")+
-   kv(refLabel,esc(ref.value))+
-   kv(t("শেষ আপডেট","Last updated"),esc(odSyncTimeLabel(c.checkedAt)))+
-   '</div>';
+   (c.ref?kv(c.ref.kind==="invoice"
+     ?t("ইনভয়েস (অর্ডার নং)","Invoice (order no.)")
+     :c.ref.kind==="reference"
+     ?t("রেফারেন্স (অর্ডার নং)","Reference (order no.)")
+     :c.ref.kind==="tracking"
+     ?t("ট্র্যাকিং কোড","Tracking code"):"Consignment ID",
+    esc(c.ref.value)):"")+
+   kv(t("শেষ আপডেট","Last updated"),esc(odSyncTimeLabel(c.checkedAt)));
+  /* other connected couriers that also found this parcel */
+  if(c.by)Object.keys(c.by).forEach(function(id){
+   var r=c.by[id];
+   if(id!==c.provider&&r.found)
+    rows+=kv(odCourierName(id),
+     '<span class="od-courier '+r.cls+'" style="margin-top:0">'+
+     lineIcon("truck")+esc(r.label)+'</span>');});
+  body+='<div class="od-kv">'+rows+'</div>';}
  return '<div class="bz-card"><h3>'+lineIcon("truck")+" "+
-  esc(t("Steadfast কুরিয়ার","Steadfast Courier"))+'</h3>'+body+
+  esc(t("কুরিয়ার স্ট্যাটাস","Courier Status"))+'</h3>'+body+
   '<div class="bz-row od-noprint" style="margin-top:12px">'+
   '<button class="bz-btn small" type="button" data-od-courier-refresh'+
   (OD.courierBusy?" disabled":"")+'>'+lineIcon("refresh")+
   esc(OD.courierBusy?t("আপডেট হচ্ছে…","Updating…")
    :t("কুরিয়ার স্ট্যাটাস আপডেট করুন","Update courier status"))+
   '</button></div></div>';}
+/* ----- courier connect card: selector + per-courier panel ----- */
+function odCourierSummary(id,conn){
+ var def=odCourierDef(id);
+ var parts=def.fields.filter(function(fl){
+  return String(conn[fl.k]||"").trim();}).map(function(fl){
+  var v=String(conn[fl.k]);
+  return fl.label+": "+(fl.type==="password"
+   ?odMaskKey(v):v);});
+ var s=parts.join(" · ");
+ if(id==="steadfast"&&OD.courierBalance!=null)
+  s+=t(" · ব্যালেন্স: "," · Balance: ")+fmt(OD.courierBalance);
+ return s;}
 function odCourierCardHtml(){
  if(activeBizId==="__unassigned__")return"";
- var conn=odCourierConn();
- var showForm=OD.showCourier||!conn;
+ var conns=odCourierConns();
+ var sel=odCourierDef(OD.courierSel).id;
+ var conn=conns[sel]||null;
+ var showForm=OD.courierOpen===sel||!conn;
+ var connectedCount=Object.keys(conns).length;
  var html='<div class="bz-card od-noprint" id="odCourierCard"><h3>'+
   lineIcon("truck")+" "+
-  esc(t("Steadfast কুরিয়ার কানেক্ট","Steadfast Courier Connect"))+" "+
-  (conn?'<span class="od-live"><i></i>Live</span>'
+  esc(t("কুরিয়ার কানেক্ট","Courier Connect"))+" "+
+  (connectedCount
+   ?'<span class="od-live"><i></i>'+esc(t(
+     connectedCount+"টি কানেক্ট করা",connectedCount+" connected"))+'</span>'
    :'<span class="od-live off">'+esc(t("কানেক্ট করা হয়নি","Not connected"))+
     '</span>')+'</h3>'+
-  '<div class="bz-sub">'+
-  (conn?esc("API Key: "+odMaskKey(conn.apiKey)+" · Secret: ••••••••")+
-    (OD.courierBalance!=null
-     ?esc(t(" · ব্যালেন্স: "," · Balance: "))+esc(fmt(OD.courierBalance)):"")+
-    (OD.courierCheckedAt
-     ?"<br>"+esc(t("কুরিয়ার স্ট্যাটাস শেষ আপডেট: ",
-        "Courier status last updated: "))+
-       esc(odSyncTimeLabel(OD.courierCheckedAt)):"")
-   :esc(t("এই শপের নিজের Steadfast অ্যাকাউন্ট কানেক্ট করুন — প্রতিটা অর্ডারের পাশে ডেলিভারি / রিটার্ন / বাতিল স্ট্যাটাস অটো আপডেট হবে। প্রতিটা শপের কানেকশন আলাদা; কোনো ডিফল্ট key নেই, যার যার অ্যাকাউন্টের key সে-ই বসাবে।",
-      "Connect this shop's own Steadfast account — delivery / return / cancelled status will update automatically beside each order. Each shop connects separately; there is no default key, each account owner enters their own keys.")))+
-  '</div>';
+  '<div class="bz-sub">'+esc(t(
+   "আপনি যে কুরিয়ার ব্যবহার করেন সেটা সিলেক্ট করে API কানেক্ট করুন — একাধিক কুরিয়ারও একসাথে কানেক্ট রাখা যাবে। প্রতিটা শপের কানেকশন আলাদা; কোনো ডিফল্ট key নেই, যার যার অ্যাকাউন্টের credential সে-ই বসাবে। প্রতিটা অর্ডারের পাশে ডেলিভারি / রিটার্ন / বাতিল স্ট্যাটাস অটো আপডেট হবে।",
+   "Select the courier you use and connect its API — several couriers can stay connected at once. Each shop connects separately; there is no default key, each account owner enters their own credentials. Delivery / return / cancelled status will update automatically beside each order."))+
+  (OD.courierCheckedAt
+   ?"<br>"+esc(t("কুরিয়ার স্ট্যাটাস শেষ আপডেট: ",
+      "Courier status last updated: "))+
+     esc(odSyncTimeLabel(OD.courierCheckedAt)):"")+
+  '</div>'+
+  '<div class="od-courier-sel" role="tablist" aria-label="'+
+  esc(t("কুরিয়ার সিলেক্ট করুন","Select courier"))+'">'+
+  OD_COURIERS.map(function(d){
+   var on=!!conns[d.id];
+   return '<button class="od-courier-opt'+(sel===d.id?" on":"")+
+    '" type="button" role="tab" aria-selected="'+(sel===d.id)+
+    '" data-od-courier-sel="'+d.id+'">'+
+    '<span class="nm">'+lineIcon("truck")+esc(t(d.bn,d.name))+'</span>'+
+    (on?'<span class="od-live"><i></i>Live</span>'
+     :'<span class="od-live off">'+esc(t("কানেক্ট হয়নি","Not connected"))+
+      '</span>')+'</button>';}).join("")+'</div>';
  if(OD.courierMsg)
   html+='<div class="od-msg" role="status">'+esc(OD.courierMsg)+'</div>';
  if(OD.courierErr)
   html+='<div class="bz-err" role="alert">'+esc(OD.courierErr)+'</div>';
+ html+='<div class="od-courier-panel"><h4>'+lineIcon("truck")+" "+
+  esc(odCourierName(sel))+" "+
+  esc(t("কুরিয়ার কানেক্ট","Courier Connect"))+" "+
+  (conn?'<span class="od-live"><i></i>Live</span>'
+   :'<span class="od-live off">'+esc(t("কানেক্ট করা হয়নি","Not connected"))+
+    '</span>')+'</h4>';
+ if(conn)
+  html+='<div class="bz-sub">'+esc(odCourierSummary(sel,conn))+'</div>';
  if(showForm){
+  var def=odCourierDef(sel);
+  var form=(OD.courierForms&&OD.courierForms[sel])||{};
   html+=(OD.courierFormErr
    ?'<div class="bz-err" role="alert">'+esc(OD.courierFormErr)+'</div>':"")+
-   '<form id="odSfForm" novalidate><div class="od-formgrid">'+
-   '<div class="bz-field"><label for="odSfKey">API Key</label>'+
-   '<input class="bz-in" id="odSfKey" type="password" autocomplete="off" '+
-   'placeholder="'+(conn?esc(odMaskKey(conn.apiKey)):"API Key")+
-   '" value="'+esc(OD.courierForm.apiKey)+'"></div>'+
-   '<div class="bz-field"><label for="odSfSecret">Secret Key</label>'+
-   '<input class="bz-in" id="odSfSecret" type="password" autocomplete="off" '+
-   'placeholder="'+(conn?"••••••••":"Secret Key")+
-   '" value="'+esc(OD.courierForm.secretKey)+'"></div></div>'+
+   '<form id="odCourierForm" novalidate><div class="od-formgrid">'+
+   def.fields.map(function(fl){
+    var fid="odCf_"+sel+"_"+fl.k;
+    var ph=conn&&String(conn[fl.k]||"")
+     ?(fl.type==="password"?"••••••••":String(conn[fl.k]))
+     :fl.ph+(fl.req?"":t(" (ঐচ্ছিক)"," (optional)"));
+    return '<div class="bz-field"><label for="'+fid+'">'+
+     esc(fl.label+(fl.req?"":t(" (ঐচ্ছিক)"," (optional)")))+'</label>'+
+     '<input class="bz-in" id="'+fid+'" type="'+fl.type+
+     '" autocomplete="off" data-od-cf="'+fl.k+
+     '" placeholder="'+esc(ph)+'" value="'+
+     esc(form[fl.k]||"")+'"></div>';}).join("")+'</div>'+
    (conn?'<div class="bz-sub" style="margin-top:8px">'+esc(t(
-     "Key খালি রাখলে আগেরটাই থাকবে।",
-     "Leave the keys blank to keep the current ones."))+'</div>':"")+
-   '<div class="bz-note">'+lineIcon("shield")+esc(t(
-    "API Key আর Secret Key শুধু এই ডিভাইসে থাকে, আমাদের সার্ভারে যায় না। Steadfast পোর্টালের API সেটিংস থেকে এই শপের key দুটো বসান। এখান থেকে শুধু স্ট্যাটাস পড়া হয় — পার্সেল বুক বা বাতিল করা হয় না।",
-    "The API Key and Secret Key stay only on this device and never go to our server. Enter this shop's two keys from the Steadfast portal API settings. Only status is read here — no parcel is booked or cancelled."))+'</div>'+
+     "ঘর খালি রাখলে আগের credential-ই থাকবে।",
+     "Leave a field blank to keep the current credential."))+'</div>':"")+
+   '<div class="bz-note">'+lineIcon("shield")+esc(
+    t(def.where[0],def.where[1])+" "+t(
+    "Credential শুধু এই ডিভাইসে থাকে, আমাদের সার্ভারে যায় না। এখান থেকে শুধু স্ট্যাটাস পড়া হয় — পার্সেল বুক বা বাতিল করা হয় না।",
+    "Credentials stay only on this device and never go to our server. Only status is read here — no parcel is booked or cancelled."))+'</div>'+
    '<div class="bz-row" style="margin-top:14px">'+
    '<button class="bz-btn primary" type="submit"'+
    (OD.courierConnecting?" disabled":"")+'>'+lineIcon("checkCircle")+
-   esc(OD.courierConnecting?t("টেস্ট করে কানেক্ট হচ্ছে…","Testing & connecting…")
+   esc(OD.courierConnecting===sel
+    ?t("টেস্ট করে কানেক্ট হচ্ছে…","Testing & connecting…")
     :t("টেস্ট করে কানেক্ট করুন","Test & connect"))+'</button>'+
-   (conn?'<button class="bz-btn" type="button" id="odSfCancel">'+
+   (conn?'<button class="bz-btn" type="button" id="odCourierCancel">'+
      esc(t("বাতিল","Cancel"))+'</button>'+
-     '<button class="bz-btn danger" type="button" id="odSfDisconnect">'+
+     '<button class="bz-btn danger" type="button" data-od-courier-disconnect="'+sel+'">'+
      lineIcon("trash")+esc(t("ডিসকানেক্ট","Disconnect"))+'</button>':"")+
    '</div></form>';
  }else{
   html+='<div class="bz-row" style="margin-top:12px">'+
-   '<button class="bz-btn small" type="button" id="odSfRefresh"'+
+   '<button class="bz-btn small" type="button" id="odCourierRefresh"'+
    (OD.courierBusy?" disabled":"")+'>'+lineIcon("refresh")+
    esc(OD.courierBusy?t("আপডেট হচ্ছে…","Updating…")
     :t("কুরিয়ার স্ট্যাটাস আপডেট করুন","Update courier status"))+'</button>'+
-   '<button class="bz-btn small" type="button" id="odSfTest"'+
+   '<button class="bz-btn small" type="button" id="odCourierTest"'+
    (OD.courierTesting?" disabled":"")+'>'+lineIcon("shield")+
-   esc(OD.courierTesting?t("টেস্ট হচ্ছে…","Testing…")
+   esc(OD.courierTesting===sel?t("টেস্ট হচ্ছে…","Testing…")
     :t("কানেকশন টেস্ট করুন","Test connection"))+'</button>'+
-   '<button class="bz-btn small" type="button" id="odSfEditBtn">'+
+   '<button class="bz-btn small" type="button" id="odCourierEditBtn">'+
    lineIcon("store")+esc(t("কানেকশন বদলান","Edit connection"))+
-   '</button></div>';}
- return html+'</div>';}
-function odSfBalance(candidate){
- return odSfFetch("/get_balance",candidate).then(function(r){
-  if(!r.ok||!r.data||r.data.current_balance==null){
-   var e=new Error(odSfErrMsg(r.status,r.data));
-   e.odStatus=r.status;throw e;}
-  return num(r.data.current_balance);});}
+   '</button>'+
+   '<button class="bz-btn small danger" type="button" data-od-courier-disconnect="'+sel+'">'+
+   lineIcon("trash")+esc(t("ডিসকানেক্ট","Disconnect"))+'</button>'+
+   '</div>';}
+ return html+'</div></div>';}
 function odCourierConnect(){
+ var id=odCourierDef(OD.courierSel).id,def=odCourierDef(id);
  if(!OD.unlocked||activeBizId==="__unassigned__")return;
- var biz=activeBizId,gen=OD.gen,conn=odCourierConn();
- var apiKey=String(OD.courierForm.apiKey||"").replace(/\s+/g,"")||
-  (conn?conn.apiKey:"");
- var secretKey=String(OD.courierForm.secretKey||"").replace(/\s+/g,"")||
-  (conn?conn.secretKey:"");
+ var biz=activeBizId,gen=OD.gen,conn=odCourierConnFor(id);
+ var form=(OD.courierForms&&OD.courierForms[id])||{};
+ var candidate={},missing=[];
+ def.fields.forEach(function(fl){
+  var v=String(form[fl.k]||"");
+  v=fl.type==="password"||fl.k==="clientId"||fl.k==="storeId"
+   ?v.replace(/\s+/g,""):v.trim();
+  if(!v&&conn)v=String(conn[fl.k]||"");
+  candidate[fl.k]=v;
+  if(fl.req&&!v)missing.push(fl.label);});
  OD.courierFormErr="";OD.courierMsg="";
- if(!apiKey||!secretKey){
+ if(missing.length){
   OD.courierFormErr=t(
-   "API Key আর Secret Key — দুটোই দিন। Steadfast পোর্টালের API সেটিংসে পাবেন।",
-   "Enter both the API Key and the Secret Key. You will find them in the Steadfast portal API settings.");
+   "সব credential দিন — বাকি আছে: "+missing.join(", ")+"। "+def.where[0],
+   "Enter all credentials — missing: "+missing.join(", ")+". "+def.where[1]);
   VIEWS.orderdata();return;}
- var candidate={apiKey:apiKey,secretKey:secretKey};
- OD.courierConnecting=true;VIEWS.orderdata();
- odSfBalance(candidate).then(function(balance){
+ OD.courierConnecting=id;VIEWS.orderdata();
+ odCourierTestFor(id,candidate).then(function(info){
   if(odBizExists(biz)){
-   var map=odLoadCourierConns();
-   map[biz]={apiKey:apiKey,secretKey:secretKey,savedAt:Date.now()};
-   odSaveCourierConns(map);}
+   var map=odLoadCouriersMap();
+   if(!map[biz]||typeof map[biz]!=="object")map[biz]={};
+   candidate.savedAt=Date.now();
+   map[biz][id]=candidate;
+   odSaveCouriersMap(map);}
   if(gen!==OD.gen||biz!==activeBizId)return;
-  OD.courierConnecting=false;OD.showCourier=false;
+  OD.courierConnecting="";OD.courierOpen="";
   OD.courier={};OD.courierErr="";OD.courierCheckedAt=0;
-  OD.courierBalance=balance;
-  OD.courierForm={apiKey:"",secretKey:""};
-  OD.courierMsg=t("Steadfast কানেক্ট হয়েছে — «",
-    "Steadfast connected — courier status for “")+odBizLabel()+
-   t("»-এর অর্ডারে কুরিয়ার স্ট্যাটাস দেখাবে। ব্যালেন্স: ",
-     "” orders will now show. Balance: ")+fmt(balance);
+  if(id==="steadfast")OD.courierBalance=info;
+  if(id==="pathao")OD.pathaoToken=null;
+  OD.courierForms=odEmptyCourierForms();
+  OD.courierMsg=odCourierName(id)+t(" কানেক্ট হয়েছে — «",
+    " connected — courier status for “")+odBizLabel()+
+   t("»-এর অর্ডারে কুরিয়ার স্ট্যাটাস দেখাবে।",
+     "” orders will now show.")+
+   (id==="steadfast"&&info!=null
+    ?t(" ব্যালেন্স: "," Balance: ")+fmt(info):"");
   VIEWS.orderdata();
   odCourierRefresh(OD.orders,true);
  },function(e){
   if(gen!==OD.gen||biz!==activeBizId)return;
-  OD.courierConnecting=false;
+  OD.courierConnecting="";
   OD.courierFormErr=((e&&e.message)||
    t("কানেক্ট হয়নি।","Could not connect."))+
    t(" কানেকশন সেভ হয়নি।"," The connection was not saved.");
   VIEWS.orderdata();});}
 function odCourierTest(){
- var conn=odCourierConn(),biz=activeBizId,gen=OD.gen;
+ var id=odCourierDef(OD.courierSel).id;
+ var conn=odCourierConnFor(id),biz=activeBizId,gen=OD.gen;
  if(!conn||OD.courierTesting)return;
- OD.courierTesting=true;OD.courierErr="";OD.courierMsg="";
+ OD.courierTesting=id;OD.courierErr="";OD.courierMsg="";
  VIEWS.orderdata();
- odSfBalance(conn).then(function(balance){
+ odCourierTestFor(id,conn).then(function(info){
   if(gen!==OD.gen||biz!==activeBizId)return;
-  OD.courierTesting=false;OD.courierBalance=balance;
-  OD.courierMsg=t("কানেকশন ঠিক আছে — Steadfast ব্যালেন্স: ",
-   "Connection is working — Steadfast balance: ")+fmt(balance);
+  OD.courierTesting="";
+  if(id==="steadfast")OD.courierBalance=info;
+  OD.courierMsg=t("কানেকশন ঠিক আছে — ","Connection is working — ")+
+   odCourierName(id)+
+   (id==="steadfast"&&info!=null
+    ?t(" ব্যালেন্স: "," balance: ")+fmt(info):"");
   VIEWS.orderdata();
  },function(e){
   if(gen!==OD.gen||biz!==activeBizId)return;
-  OD.courierTesting=false;
+  OD.courierTesting="";
   OD.courierErr=(e&&e.message)||
    t("কানেকশন টেস্ট হয়নি।","Connection test failed.");
   VIEWS.orderdata();});}
+function odCourierDisconnect(id){
+ id=odCourierDef(id).id;
+ if(!odCourierConnFor(id))return;
+ askBox(t("«"+odBizLabel()+"»-এর "+odCourierName(id)+
+   " কুরিয়ার কানেকশন ডিসকানেক্ট করবেন? এই শপের "+odCourierName(id)+
+   " credential মুছে যাবে, অন্য কুরিয়ার আর অন্য শপের কানেকশন থাকবে। হিসাবের ডেটা মুছবে না — পরে আবার কানেক্ট করতে পারবেন।",
+  "Disconnect the "+odCourierName(id)+" courier connection for “"+
+   odBizLabel()+"”? This shop's "+odCourierName(id)+
+   " credentials will be removed; other couriers and other shops stay connected. Hisab data is untouched — you can reconnect later."),
+  function(){
+   var map=odLoadCouriersMap();
+   if(map[activeBizId])delete map[activeBizId][id];
+   odSaveCouriersMap(map);
+   OD.courier={};OD.courierErr="";OD.courierMsg="";
+   OD.courierCheckedAt=0;OD.courierOpen="";
+   if(id==="steadfast")OD.courierBalance=null;
+   if(id==="pathao")OD.pathaoToken=null;
+   OD.courierForms=odEmptyCourierForms();
+   toast2(t("ডিসকানেক্ট হয়েছে","Disconnected"));
+   VIEWS.orderdata();
+   if(odCourierConn())odCourierRefresh(OD.orders,true);},
+  t("হ্যাঁ, ডিসকানেক্ট করুন","Yes, disconnect"));}
 
 /* ----- order helpers ----- */
 var OD_STATUSES=[
@@ -9686,7 +10222,7 @@ function odSyncMeta(){
  var meta=odLoadSyncMeta()[activeBizId];
  if(!meta||meta.site!==odNormSite(conn.site))
   return{site:odNormSite(conn.site),since:todayStr(),
-   lastSync:0,lastResult:null};
+   lastSync:0,lastResult:null,reservations:{}};
  return meta;}
 function odSyncTimeLabel(ts){
  if(!ts)return t("এখনো সিঙ্ক হয়নি","Not synced yet");
@@ -9728,29 +10264,65 @@ function odPayCode(o){
  if(m.indexOf("nagad")>=0||title.indexOf("nagad")>=0)return"nagad";
  if(m==="bacs"||m.indexOf("bank")>=0)return"bank";
  return"other";}
-function odSyncEntryFor(o,site,existing){
+function odOrderRefund(o){
+ /* partial refunds on a still-completed order (WooCommerce
+    lists them on the order; totals are negative there) */
+ var total=0;
+ (Array.isArray(o.refunds)?o.refunds:[]).forEach(function(r){
+  total+=Math.abs(num(r&&r.total));});
+ return round2(Math.min(total,Math.max(0,num(o.total))));}
+function odOrderAmounts(o){
+ /* one order, split the way the hisab keeps it: product sales
+    and delivery-charge income are separate entries that add up
+    to exactly what the customer paid, minus any refund. The
+    refund comes off the product part first, then delivery. */
+ var total=round2(Math.max(0,num(o.total)));
+ var shipping=round2(Math.min(Math.max(0,num(o.shipping_total)),total));
+ var refund=odOrderRefund(o);
+ var sales=round2(Math.max(0,total-shipping-refund));
+ var shipNet=round2(Math.max(0,total-refund-sales));
+ return{total:total,shipping:shipping,refund:refund,
+  sales:sales,shipNet:shipNet,net:round2(total-refund)};}
+function odSyncEntriesFor(o,site,existing,existingShip){
  var items=[],unmatched=[];
  (Array.isArray(o.line_items)?o.line_items:[]).forEach(function(li){
   var qty=Math.max(1,Math.round(num(li.quantity)||1));
   var p=odMatchProduct(li);
   if(p)items.push({productId:p.id,name:p.name,qty:qty});
   else if(li.name)unmatched.push(li.name+" ×"+qty);});
- var note=t("ওয়েবসাইট অর্ডার #","Website order #")+(o.number||o.id)+
-  (odCustomer(o)?" · "+odCustomer(o):"")+
-  (unmatched.length?" · "+unmatched.join(", "):"");
- return cleanEntry({
-  id:existing?existing.id:
-   "woo-"+odHost(site).replace(/[^a-z0-9]+/gi,"-")+"-"+o.id,
-  type:"income",catId:"sales",amount:num(o.total),
-  from:odCompletedDs(o),to:odCompletedDs(o),period:"day",
+ var amt=odOrderAmounts(o),ds=odCompletedDs(o);
+ var baseNote=t("ওয়েবসাইট অর্ডার #","Website order #")+(o.number||o.id)+
+  (odCustomer(o)?" · "+odCustomer(o):"");
+ var note=baseNote+
+  (unmatched.length?" · "+unmatched.join(", "):"")+
+  (amt.refund>0?" · "+t("রিফান্ড ","Refund ")+fmt(amt.refund)+
+   t(" বাদ"," deducted"):"");
+ var hostId="woo-"+odHost(site).replace(/[^a-z0-9]+/gi,"-")+"-"+o.id;
+ var sales=cleanEntry({
+  id:existing?existing.id:hostId,
+  type:"income",catId:"sales",amount:amt.sales,
+  from:ds,to:ds,period:"day",
   orders:1,items:items,note:note,pay:odPayCode(o),
   wooOrderId:odHost(site)+"#"+o.id,source:"woo",
   wooStock:existing?existing.wooStock:null,
-  createdAt:existing?existing.createdAt:Date.now()});}
+  createdAt:existing?existing.createdAt:Date.now()});
+ var ship=null;
+ if(amt.shipNet>0)ship=cleanEntry({
+  id:existingShip?existingShip.id:hostId+"-ship",
+  type:"income",catId:"delcharge",amount:amt.shipNet,
+  from:ds,to:ds,period:"day",
+  orders:0,items:[],
+  note:baseNote+" · "+t("ডেলিভারি চার্জ","Delivery charge"),
+  pay:odPayCode(o),
+  wooOrderId:odHost(site)+"#"+o.id+"#ship",source:"woo",
+  wooStock:null,
+  createdAt:existingShip?existingShip.createdAt:Date.now()});
+ return{sales:sales,ship:ship,unmatched:unmatched,amounts:amt};}
 function odSyncApplyStock(entry,dir){
  /* records exactly how much stock was really deducted (stock
     never goes below zero), so a later reversal restores exactly
-    that — no stock is invented or lost */
+    that — no stock is invented or lost. Returns units moved. */
+ var moved=0;
  if(dir>0){
   var applied={};
   entry.items.forEach(function(it){
@@ -9759,45 +10331,149 @@ function odSyncApplyStock(entry,dir){
    var take=Math.min(Math.max(0,Math.round(num(p.stock))),
     Math.round(num(it.qty)));
    p.stock=Math.max(0,Math.round(num(p.stock))-take);
-   applied[it.productId]=(applied[it.productId]||0)+take;});
+   applied[it.productId]=(applied[it.productId]||0)+take;
+   moved+=take;});
   entry.wooStock=applied;
  }else{
   var was=entry.wooStock||{};
   Object.keys(was).forEach(function(pid){
    var p=productById(pid);
-   if(p)p.stock=Math.max(0,Math.round(num(p.stock)+num(was[pid])));});
-  entry.wooStock=null;}}
-function odApplySync(orders,site,since){
- var added=0,updated=0,removed=0;
+   if(p){p.stock=Math.max(0,Math.round(num(p.stock)+num(was[pid])));
+    moved+=num(was[pid]);}});
+  entry.wooStock=null;}
+ return moved;}
+function odSameSyncEntry(a,b){
+ return a.amount===b.amount&&a.from===b.from&&a.note===b.note&&
+  a.pay===b.pay&&a.catId===b.catId&&
+  JSON.stringify(a.items)===JSON.stringify(b.items);}
+function odApplySync(orders,site,since,reservations){
+ /* shared by auto-sync and Collect Today's Data, so the two
+    can never double-count: strictly one sales entry (+ one
+    delivery entry when there is a charge) per shop + website
+    order id, and stock moves exactly once per order.
+    - ordered (pending / processing / on-hold / any other
+      live status): stock is deducted right away and held as
+      a reservation — no sale in the hisab yet;
+    - completed / delivered: the sale joins hisab / report /
+      dashboard and the reserved stock becomes the sale's
+      stock-out, with no second deduction;
+    - cancelled / refunded / returned / failed: the sale (if
+      any) leaves the hisab and the stock goes back exactly.
+    Re-running over the same orders changes nothing: already
+    added orders stay saved and are counted as already added,
+    never added again and never deleted. Orders that are not
+    in this fetch are not touched at all. */
+ reservations=(reservations&&typeof reservations==="object")?
+  reservations:{};
+ var added=0,updated=0,removed=0,unchanged=0,skippedOld=0;
+ var reserved=0,alreadyReserved=0,reservationChanged=false;
+ var stockOut=0,stockBack=0;
  var byKey={};
  DB.entries.forEach(function(e){
   if(e.wooOrderId)byKey[e.wooOrderId]=e;});
+ function dropEntry(entry,keepStock){
+  if(!entry)return;
+  if(entry.catId==="sales"&&!keepStock)
+   stockBack+=odSyncApplyStock(entry,-1);
+  DB.entries=DB.entries.filter(function(e){return e!==entry;});
+  delete byKey[entry.wooOrderId];}
+ function restoreReservation(key){
+  var res=reservations[key];
+  if(!res)return;
+  stockBack+=odSyncApplyStock(
+   {items:[],wooStock:res.stock||{}},-1);
+  delete reservations[key];reservationChanged=true;}
+ function deductItems(items){
+  var fake={items:items,wooStock:null};
+  var moved=odSyncApplyStock(fake,1);
+  return{stock:fake.wooStock||{},moved:moved};}
  orders.forEach(function(o){
-  var key=odHost(site)+"#"+o.id;
-  var existing=byKey[key]||null;
-  if(o.status!=="completed"){
-   if(existing){
-    odSyncApplyStock(existing,-1);
-    DB.entries=DB.entries.filter(function(e){return e!==existing;});
-    delete byKey[key];removed++;}
+  var key=odHost(site)+"#"+o.id,shipKey=key+"#ship";
+  var existing=byKey[key]||null,existingShip=byKey[shipKey]||null;
+  var res=reservations[key]||null;
+  var terminal=["cancelled","refunded","failed"].indexOf(o.status)>=0;
+  if(terminal){
+   if(existing||existingShip||res){
+    dropEntry(existing);dropEntry(existingShip);
+    restoreReservation(key);removed++;}
    return;}
-  if(odCompletedDs(o)<since&&!existing)return;
-  if(!(num(o.total)>0))return;
-  var next=odSyncEntryFor(o,site,existing);
-  if(!next)return;
+  if(o.status!=="completed"){
+   /* ordered but not delivered yet: reserve the stock */
+   if(odOrderDs(o)<since&&!existing&&!res){skippedOld++;return;}
+   var built0=odSyncEntriesFor(o,site,existing,existingShip);
+   var items0=built0.sales?built0.sales.items:[];
+   if(existing||existingShip){
+    /* was completed, went back to processing: the sale leaves
+       the hisab but the stock stays out as a reservation */
+    var held=existing?(existing.wooStock||{}):{};
+    dropEntry(existing,true);dropEntry(existingShip);
+    reservations[key]={items:items0,stock:held};
+    reservationChanged=true;removed++;reserved++;
+    return;}
+   if(res&&JSON.stringify(res.items||[])===JSON.stringify(items0)){
+    alreadyReserved++;return;}
+   if(res)restoreReservation(key);
+   var ded=deductItems(items0);
+   reservations[key]={items:items0,stock:ded.stock};
+   reservationChanged=true;stockOut+=ded.moved;reserved++;
+   return;}
+  if(odCompletedDs(o)<since&&!existing&&!existingShip&&!res){
+   skippedOld++;return;}
+  var built=odSyncEntriesFor(o,site,existing,existingShip);
+  if(!built.sales||!(built.amounts.net>0)){
+   /* fully refunded but still marked completed: nothing to keep */
+   if(existing||existingShip||res){
+    dropEntry(existing);dropEntry(existingShip);
+    restoreReservation(key);removed++;}
+   return;}
+  var changed=false;
   if(!existing){
-   DB.entries.push(next);byKey[key]=next;
-   odSyncApplyStock(next,1);added++;
-  }else if(existing.amount!==next.amount||existing.from!==next.from||
-   existing.note!==next.note||existing.pay!==next.pay||
-   JSON.stringify(existing.items)!==JSON.stringify(next.items)){
-   odSyncApplyStock(existing,-1);
-   DB.entries[DB.entries.indexOf(existing)]=next;byKey[key]=next;
-   odSyncApplyStock(next,1);updated++;}});
- return{added:added,updated:updated,removed:removed};}
+   DB.entries.push(built.sales);byKey[key]=built.sales;
+   if(res&&JSON.stringify(res.items||[])===
+     JSON.stringify(built.sales.items)){
+    /* stock already went out when the order was placed:
+       hand the reservation to the sale, deduct nothing again */
+    built.sales.wooStock=res.stock||{};
+    delete reservations[key];reservationChanged=true;
+   }else{
+    if(res)restoreReservation(key);
+    stockOut+=odSyncApplyStock(built.sales,1);}
+   changed=true;
+  }else if(!odSameSyncEntry(existing,built.sales)){
+   /* count only the net stock movement, so an amount-only
+      update (e.g. a partial refund) does not report the same
+      units as both out and back */
+   var backUnits=odSyncApplyStock(existing,-1);
+   DB.entries[DB.entries.indexOf(existing)]=built.sales;
+   byKey[key]=built.sales;
+   var outUnits=odSyncApplyStock(built.sales,1);
+   if(outUnits>backUnits)stockOut+=outUnits-backUnits;
+   else stockBack+=backUnits-outUnits;
+   changed=true;}
+  if(res&&existing){
+   /* a sale and a reservation for one order would double the
+      stock-out: the sale already holds it, drop the extra */
+   restoreReservation(key);changed=true;}
+  if(built.ship&&!existingShip){
+   DB.entries.push(built.ship);byKey[shipKey]=built.ship;
+   changed=true;
+  }else if(built.ship&&existingShip&&
+   !odSameSyncEntry(existingShip,built.ship)){
+   DB.entries[DB.entries.indexOf(existingShip)]=built.ship;
+   byKey[shipKey]=built.ship;changed=true;
+  }else if(!built.ship&&existingShip){
+   dropEntry(existingShip);changed=true;}
+  if(!existing&&!existingShip)added++;
+  else if(changed)updated++;
+  else unchanged++;});
+ return{added:added,updated:updated,removed:removed,
+  unchanged:unchanged,skippedOld:skippedOld,
+  reserved:reserved,alreadyReserved:alreadyReserved,
+  reservationChanged:reservationChanged,
+  stockOut:stockOut,stockBack:stockBack};}
 function odAutoSync(force){
  var conn=odConn(),biz=activeBizId,gen=OD.gen;
- if(!OD.unlocked||!conn||OD.syncing)return;
+ if(!OD.unlocked||!conn||OD.syncing||OD.collecting)return;
  var now=Date.now();
  if(!force&&now-OD.syncAttempt<60000)return;
  OD.syncAttempt=now;OD.syncing=true;OD.syncErr="";
@@ -9810,11 +10486,14 @@ function odAutoSync(force){
  if(U.view==="orderdata")VIEWS.orderdata();
  odFetchOrders(conn,{modifiedAfter:dAdd(meta.since,-1)}).then(function(r){
   if(gen!==OD.gen||biz!==activeBizId||!OD.unlocked)return;
-  var result=odApplySync(r.orders,conn.site,meta.since);
-  if(result.added||result.updated||result.removed)saveDB();
+  var result=odApplySync(r.orders,conn.site,meta.since,
+   meta.reservations||(meta.reservations={}));
+  if(result.added||result.updated||result.removed||
+   result.reservationChanged)saveDB();
   var map=odLoadSyncMeta();
   map[biz]={site:odNormSite(conn.site),since:meta.since,
-   lastSync:Date.now(),lastResult:result};
+   lastSync:Date.now(),lastResult:result,
+   reservations:meta.reservations};
   odSaveSyncMeta(map);
   OD.syncing=false;OD.syncErr="";
   OD.allOrders=null;OD.allKey=""; /* history refetches fresh */
@@ -9827,7 +10506,8 @@ function odAutoSync(force){
       result.removed+" removed (cancelled/returned)"):""));
   odCourierRefresh(OD.orders,false);
   if(U.view==="orderdata")VIEWS.orderdata();
-  else if(result.added||result.updated||result.removed){
+  else if(result.added||result.updated||result.removed||
+   result.reservationChanged){
    if(["home","dashboard","list","stock","report"].indexOf(U.view)>=0)
     refresh();}
  },function(e){
@@ -9858,8 +10538,8 @@ function odSyncBarHtml(){
   '<span class="od-live"><i></i>Live</span></div>'+
   '<div class="t2'+(OD.syncErr&&!OD.syncing?" err":"")+'">'+esc(line2)+
   '<br>'+esc(t(
-   dateLabel(meta.since)+" থেকে সম্পন্ন অর্ডার অটো বিক্রির হিসাবে যোগ হয়, মিলে যাওয়া পণ্যের স্টক অটো বাদ যায়। বাতিল / রিটার্ন হলে অটো বাদ যায়।",
-   "Completed orders from "+dateLabel(meta.since)+" are added to sales automatically and matched products leave stock. Cancelled / returned orders are removed automatically."))+
+   dateLabel(meta.since)+" থেকে অর্ডার এলে মিলে যাওয়া পণ্যের স্টক অটো বাদ যায়, সম্পন্ন হলে বিক্রির হিসাবে যোগ হয়। বাতিল / রিটার্ন হলে হিসাব থেকে বাদ গিয়ে স্টক ফিরে আসে।",
+   "Completed orders from "+dateLabel(meta.since)+" deduct matched stock when ordered and join sales when completed. Cancelled / returned orders leave the hisab and their stock comes back."))+
   '</div></div>'+
   '<button class="bz-btn primary" type="button" id="odSyncNow"'+
   (OD.syncing?" disabled":"")+'>'+lineIcon("refresh")+
@@ -9875,6 +10555,311 @@ function odSyncMiniHtml(){
        "Website auto-sync on — last synced: "))+
   esc(OD.syncing?t("সিঙ্ক হচ্ছে…","syncing…")
    :odSyncTimeLabel(meta.lastSync))+'</span></div>';}
+
+/* ----- Collect Today's Data (আজকের হিসাব যুক্ত করুন) -----
+   Click-only, never automatic: one tap fetches every order
+   created or touched today (Dhaka) from this shop's connected
+   website and folds it into hisab / stock / report / dashboard
+   through the same odApplySync the auto-sync uses — completed
+   orders become sales (+ delivery-charge income) with matched
+   stock deducted, cancelled / refunded / returned orders are
+   removed and their stock restored, partial refunds are
+   deducted. Dedupe is by website + order id, so clicking
+   again the same day adds only new or changed orders and
+   never doubles anything. Pending / processing / on-hold
+   orders are counted in the summary but are NOT sales yet —
+   they join the hisab when they complete. */
+function odModifiedDs(o){
+ return odGmtDs(o.date_modified_gmt)||
+  String(o.date_modified||"").slice(0,10);}
+function odCollectRange(){
+ var td=todayStr();
+ var from=OD.collectFrom||td,to=OD.collectTo||td;
+ if(to>td)to=td;
+ if(from>to)from=to;
+ return{from:from,to:to,isToday:from===td&&to===td};}
+function odCollectCardHtml(){
+ var conn=(typeof OD!=="undefined"&&OD.unlocked)?odConn():null;
+ var busy=typeof OD!=="undefined"&&(OD.collecting||OD.syncing);
+ var range=odCollectRange(),td=todayStr();
+ var sum=(typeof OD!=="undefined"&&OD.todaySummary&&
+  OD.todaySummary.biz===activeBizId)?OD.todaySummary:null;
+ var sub=conn?t(
+   "এক ক্লিকে ওয়েবসাইটের অর্ডার থেকে বিক্রি, ডেলিভারি চার্জ আর স্টক হিসাব, স্টক, রিপোর্ট ও ড্যাশবোর্ডে যুক্ত হবে — কোথাও আলাদা করে বসাতে হবে না। অর্ডার এলেই স্টক বাদ যাবে, সম্পন্ন হলে বিক্রিতে যোগ হবে। এক-দুই দিন ভুলে গেলে তারিখ বেছে সেই দিনের হিসাবও যুক্ত করা যাবে; আগেই যোগ করা অর্ডার আবার যোগ হবে না, মুছবেও না।",
+   "One click adds website orders — sales, delivery charges and stock — to Entries, Stock, Report and Dashboard, with nothing to enter place by place. Stock is deducted when an order arrives and the sale is added when it completes. Forgot a day or two? Pick the dates and collect that range too; orders already added are never added again and never deleted.")
+  :t("আগে অর্ডার ডেটায় ঢুকে এই শপের WordPress / WooCommerce ওয়েবসাইট কানেক্ট করুন — তারপর এক ক্লিকে অর্ডারের হিসাব এখানে যুক্ত হবে, প্রতিদিন হাতে বসাতে হবে না।",
+   "First enter Order Data and connect this shop's WordPress / WooCommerce website — then one click adds the orders here, with no manual daily entry.");
+ return '<div class="od-collect od-noprint'+(OD.collecting?" busy":"")+'">'+
+  '<div class="ic" aria-hidden="true">'+lineIcon("download")+'</div>'+
+  '<div class="mid"><div class="t1">'+
+  esc(t("আজকের হিসাব যুক্ত করুন","Collect Today's Data"))+'</div>'+
+  '<div class="t2">'+esc(sub)+'</div>'+
+  '<div class="od-collect-range">'+
+  '<label><span>'+esc(t("শুরু তারিখ","From"))+'</span>'+
+  '<input class="bz-in" type="date" data-od-collect-from max="'+td+
+  '" value="'+esc(range.from)+'" aria-label="'+
+  esc(t("শুরু তারিখ","From date"))+'"></label>'+
+  '<label><span>'+esc(t("শেষ তারিখ","To"))+'</span>'+
+  '<input class="bz-in" type="date" data-od-collect-to max="'+td+
+  '" value="'+esc(range.to)+'" aria-label="'+
+  esc(t("শেষ তারিখ","To date"))+'"></label></div>'+
+  (OD.collectErr?'<div class="t2 err" role="alert">'+esc(OD.collectErr)+
+   '</div>':"")+
+  (sum&&!OD.collectErr?'<div class="t2 ok">'+esc(t(
+    "শেষবার যুক্ত হয়েছে: ","Last collected: "))+
+   esc(odSyncTimeLabel(sum.at))+" · "+
+   esc(sum.from===sum.to?odFullDateLabel(sum.from)
+    :odFullDateLabel(sum.from)+" – "+odFullDateLabel(sum.to))+
+   " · "+esc(t(sum.rangeOrders+"টি অর্ডার",
+     ""+sum.rangeOrders+" order(s)"))+
+   " · "+esc(t("বিক্রি ","Sales "))+esc(fmt(sum.salesNet))+
+   (sum.added?" · "+esc(t(sum.added+"টি নতুন যোগ",
+     sum.added+" newly added")):"")+
+   (sum.unchanged?" · "+esc(t(sum.unchanged+"টি আগেই যোগ ছিল",
+     sum.unchanged+" already added")):"")+'</div>':"")+
+  '</div>'+
+  '<button class="bz-btn primary" type="button" data-od-collect'+
+  (busy?" disabled":"")+'>'+lineIcon(OD.collecting?"refresh":"download")+
+  '<span data-od-collect-label>'+
+  esc(OD.collecting?t("হিসাব আনা হচ্ছে…","Collecting…")
+   :OD.syncing?t("সিঙ্ক চলছে…","Syncing…")
+   :range.isToday?t("আজকের হিসাব যুক্ত করুন","Collect Today's Data")
+   :t("নির্বাচিত তারিখের হিসাব যুক্ত করুন","Collect Selected Dates"))+
+  '</span></button></div>';}
+function odBindCollect(scope){
+ Array.prototype.forEach.call(
+  scope.querySelectorAll("[data-od-collect]"),function(b){
+   b.onclick=function(){odCollectTodayClick();};});
+ var fromIn=scope.querySelector("[data-od-collect-from]"),
+     toIn=scope.querySelector("[data-od-collect-to]");
+ function rangeChanged(){
+  if(fromIn&&fromIn.value)OD.collectFrom=fromIn.value;
+  if(toIn&&toIn.value)OD.collectTo=toIn.value;
+  var r=odCollectRange();
+  OD.collectFrom=r.from;OD.collectTo=r.to;
+  if(fromIn)fromIn.value=r.from;
+  if(toIn)toIn.value=r.to;
+  var lbl=scope.querySelector("[data-od-collect-label]");
+  if(lbl&&!OD.collecting&&!OD.syncing)lbl.textContent=r.isToday
+   ?t("আজকের হিসাব যুক্ত করুন","Collect Today's Data")
+   :t("নির্বাচিত তারিখের হিসাব যুক্ত করুন","Collect Selected Dates");}
+ if(fromIn)fromIn.onchange=rangeChanged;
+ if(toIn)toIn.onchange=rangeChanged;}
+function odCollectTodayClick(){
+ if(OD.collecting)return;
+ if(OD.syncing){
+  toast2(t("সিঙ্ক চলছে — একটু পরে আবার ক্লিক করুন।",
+   "Sync is running — please click again in a moment."));return;}
+ if(activeBizId==="__unassigned__"){
+  OD.msg=t("হিসাব যুক্ত করতে আগে একটি শপ যোগ করুন বা সিলেক্ট করুন, তারপর সেই শপের ওয়েবসাইট কানেক্ট করুন।",
+   "To collect data, first add or select a shop, then connect that shop's website.");
+  go("orderdata");return;}
+ if(!OD.unlocked){
+  OD.msg=t("হিসাব যুক্ত করতে আগে main Gmail-এর কোড দিয়ে অর্ডার ডেটায় ঢুকুন, তারপর ওয়েবসাইট কানেক্ট করে আবার এই বাটনে ক্লিক করুন।",
+   "To collect data, first enter Order Data with the code sent to your main Gmail, connect the website, then click this button again.");
+  go("orderdata");return;}
+ if(!odConn()){
+  OD.showConnect=true;OD.formErr="";
+  OD.okMsg=t("আগে এই শপের WordPress / WooCommerce ওয়েবসাইট কানেক্ট করুন — কানেক্ট হলেই «আজকের হিসাব যুক্ত করুন» বাটনে অর্ডার হিসাব, স্টক ও রিপোর্টে যুক্ত হবে।",
+   "First connect this shop's WordPress / WooCommerce website — once connected, the Collect Today's Data button adds orders to Entries, Stock and Report.");
+  go("orderdata");
+  setTimeout(function(){
+   var c=$("odConnectCard");
+   if(c&&c.scrollIntoView)c.scrollIntoView({behavior:"smooth",block:"start"});
+  },60);
+  return;}
+ odCollectToday();}
+function odTodaySummaryHtml(sum){
+ var stat=function(k,v){
+  return '<div class="od-today-stat"><div class="k">'+esc(k)+
+   '</div><div class="v">'+esc(v)+'</div></div>';};
+ var statusLine=OD_STATUSES.filter(function(st){
+   return sum.byStatus[st[0]]>0;}).map(function(st){
+   return t(st[1],st[2])+" "+sum.byStatus[st[0]];}).join(" · ");
+ var otherSt=Object.keys(sum.byStatus).filter(function(st){
+   return !OD_STATUSES.some(function(x){return x[0]===st;});})
+  .map(function(st){return st+" "+sum.byStatus[st];}).join(" · ");
+ if(otherSt)statusLine+=(statusLine?" · ":"")+otherSt;
+ var rangeWord=sum.isToday?t("আজকের","Today's")
+  :t("নির্বাচিত তারিখের","Selected dates'");
+ var lines=[];
+ lines.push(rangeWord+t(" অর্ডার (স্ট্যাটাস অনুযায়ী): ",
+   " orders by status: ")+
+  (statusLine||t("এই তারিখে কোনো অর্ডার আসেনি","no orders in this range")));
+ if(sum.olderTouched)lines.push(t(
+  "আগের "+sum.olderTouched+"টি অর্ডার এই সময়ে আপডেট হয়েছে (সম্পন্ন / বাতিল / রিটার্নসহ) — সেগুলোও হিসাবে মিলিয়ে দেওয়া হয়েছে।",
+  sum.olderTouched+" earlier order(s) changed in this period (completed / cancelled / returned) and were reconciled too."));
+ lines.push(t("নতুন যোগ: ","Newly added: ")+"<b>"+sum.added+"</b>"+
+  t("টি · আপডেট: "," · Updated: ")+"<b>"+sum.updated+"</b>"+
+  t("টি · হিসাব থেকে বাদ (বাতিল/রিটার্ন): ",
+    " · Removed from hisab (cancelled/returned): ")+
+  "<b>"+sum.removed+"</b>"+t("টি · আগেই যোগ ছিল: "," · Already added: ")+
+  "<b>"+sum.unchanged+"</b>"+t("টি",""));
+ if(sum.alreadyReserved)lines.push(t(
+  "আগেই স্টক বাদ যাওয়া অপেক্ষমাণ অর্ডার: "+sum.alreadyReserved+"টি — আবার বাদ যায়নি।",
+  "Pending orders whose stock was already deducted: "+
+  sum.alreadyReserved+" — not deducted again."));
+ if(!sum.added&&!sum.updated&&!sum.removed&&!sum.reserved)lines.push(t(
+  "নতুন কিছু যোগ হয়নি — এই হিসাব আগেই যুক্ত আছে। আগের যোগ করা অর্ডার মুছে যায়নি, ডাবলও যোগ হয়নি।",
+  "Nothing new was added — this data was already collected. Previously added orders were not deleted and nothing was doubled."));
+ if(sum.pendingLike)lines.push(t(
+  "অপেক্ষমাণ / প্রক্রিয়াধীন / হোল্ডে "+sum.pendingLike+"টি অর্ডারের স্টক বাদ গেছে, কিন্তু বিক্রিতে এখনো যোগ হয়নি — সম্পন্ন হলে আবার ক্লিক করলেই বিক্রি যোগ হবে, স্টক দ্বিতীয়বার বাদ যাবে না।",
+  "Stock was deducted for "+sum.pendingLike+" pending / processing / on-hold order(s), but they are not sales yet — click again once they complete and the sale is added with no second stock deduction."));
+ if(sum.completedAfterRange)lines.push(t(
+  "এই তারিখের "+sum.completedAfterRange+"টি অর্ডার পরে সম্পন্ন হয়েছে — সেগুলোর বিক্রিও যুক্ত হয়েছে (সম্পন্নের তারিখে)।",
+  sum.completedAfterRange+" order(s) from this range completed later — their sales were added too (on the completion date)."));
+ if(sum.unmatchedItems)lines.push(t(
+  sum.unmatchedItems+"টি পণ্য স্টকের পণ্যের নাম/SKU-র সাথে মেলেনি — বিক্রি যোগ হয়েছে, কিন্তু সেই পণ্যের স্টক বাদ যায়নি। স্টকে একই নামে পণ্য রাখলে পরেরবার স্টকও বাদ যাবে।",
+  sum.unmatchedItems+" item(s) did not match a stock product name/SKU — the sale was added but that stock was not deducted. Keep the same product name in Stock and it will deduct next time."));
+ if(sum.skippedOld)lines.push(t(
+  "কানেকশনের আগের "+sum.skippedOld+"টি অর্ডার যোগ করা হয়নি, যাতে আগের হাতে-করা হিসাব ডাবল না হয়।",
+  sum.skippedOld+" order(s) from before this connection were not added, so earlier manual hisab is never doubled."));
+ if(sum.truncated)lines.push(t(
+  "অর্ডার অনেক বেশি — শেষ ৫,০০০টির মধ্যে থেকে যুক্ত হয়েছে। ছোট তারিখের রেঞ্জ বেছে আবার ক্লিক করুন।",
+  "Too many orders — collected from the latest 5,000. Pick a smaller date range and click again."));
+ return '<div class="od-today-grid">'+
+  stat(rangeWord+t(" অর্ডার"," Orders"),String(sum.rangeOrders))+
+  stat(t("সম্পন্ন অর্ডার","Completed Orders"),
+   String(sum.completedInRange))+
+  stat(t("বিক্রি (ডেলিভারি চার্জসহ)","Sales (incl. delivery)"),
+   fmt(sum.salesNet))+
+  stat(t("স্টক আপডেট","Stock Update"),
+   t(sum.stockOut+"টি বাদ",""+sum.stockOut+" out")+
+   (sum.stockBack?t(" · "+sum.stockBack+"টি ফেরত",
+     " · "+sum.stockBack+" back"):""))+
+  '</div><div class="od-today-lines">'+
+  lines.map(function(l){return "<div>"+l+"</div>";}).join("")+
+  '<div>'+esc(t("পণ্য বিক্রি ","Product sales "))+esc(fmt(sum.productSales))+
+  " · "+esc(t("ডেলিভারি চার্জ ","Delivery charge "))+esc(fmt(sum.shipping))+
+  (sum.codOrders?" · COD "+esc(fmt(sum.codAmount))+" ("+
+   esc(t(sum.codOrders+"টি সম্পন্ন অর্ডার",
+     sum.codOrders+" completed order(s)"))+")":"")+
+  (sum.refundAmount?" · "+esc(t("রিফান্ড বাদ ","Refunds deducted "))+
+   esc(fmt(sum.refundAmount)):"")+
+  '</div></div>';}
+function odShowTodaySummary(sum){
+ var root=$("bizModalRoot");
+ root.innerHTML='<div class="bz-modal" role="dialog" aria-modal="true">'+
+  '<div class="bz-modalbox wide"><h3>'+lineIcon("checkCircle")+
+  esc(sum.isToday?t("আজকের হিসাব যুক্ত হয়েছে","Today's Data Collected")
+   :t("নির্বাচিত তারিখের হিসাব যুক্ত হয়েছে","Selected Dates Collected"))+
+  '</h3>'+
+  '<p>'+esc(sum.from===sum.to?odFullDateLabel(sum.from)
+    :odFullDateLabel(sum.from)+" – "+odFullDateLabel(sum.to))+
+  " · "+esc(odHost(sum.site))+" · "+esc(odBizLabel())+'</p>'+
+  odTodaySummaryHtml(sum)+
+  '<div class="bz-row" style="margin-top:16px;flex-wrap:wrap">'+
+  '<button class="bz-btn primary" type="button" id="odTodayList">'+
+  lineIcon("list")+esc(t("হিসাব দেখুন","See Entries"))+'</button>'+
+  '<button class="bz-btn" type="button" id="odTodayDash">'+
+  lineIcon("chart")+esc(t("ড্যাশবোর্ড","Dashboard"))+'</button>'+
+  '<button class="bz-btn" type="button" id="odTodayClose">'+
+  esc(t("বন্ধ করুন","Close"))+'</button></div></div></div>';
+ $("odTodayClose").onclick=function(){root.innerHTML="";};
+ $("odTodayList").onclick=function(){root.innerHTML="";go("list");};
+ $("odTodayDash").onclick=function(){root.innerHTML="";go("dashboard");};
+ root.querySelector(".bz-modal").addEventListener("click",function(ev){
+  if(ev.target===ev.currentTarget)root.innerHTML="";});}
+function odCollectRelevant(o,from,to){
+ /* catch-up semantics: everything ordered up to the end date
+    that arrived or changed since the start date — so an order
+    from a forgotten day that completed later is still caught,
+    while orders after the end date stay out. Orders already
+    in the hisab that are not fetched here are never touched. */
+ var created=odOrderDs(o);
+ return !!created&&created<=to&&
+  (created>=from||odModifiedDs(o)>=from||
+   odCompletedDs(o)>=from);}
+function odCollectToday(){
+ var conn=odConn(),biz=activeBizId,gen=OD.gen;
+ if(!OD.unlocked||!conn||OD.collecting||OD.syncing)return;
+ var range=odCollectRange(),from=range.from,to=range.to;
+ OD.collectFrom=from;OD.collectTo=to;
+ OD.collecting=true;OD.collectErr="";OD.syncAttempt=Date.now();
+ var meta=odSyncMeta();
+ /* persist the start date on first sight, like auto-sync, so
+    orders completed from today on are never skipped */
+ var preMap=odLoadSyncMeta();
+ if(!preMap[biz]||preMap[biz].site!==meta.site){
+  preMap[biz]=meta;odSaveSyncMeta(preMap);}
+ refresh();
+ odFetchOrders(conn,{modifiedAfterIso:
+  new Date(from+"T00:00:00+06:00").toISOString()}).then(function(r){
+  if(gen!==OD.gen||biz!==activeBizId||!OD.unlocked)return;
+  OD.collecting=false;
+  var relevant=(r.orders||[]).filter(function(o){
+   return odCollectRelevant(o,from,to);});
+  var result=odApplySync(relevant,conn.site,meta.since,
+   meta.reservations||(meta.reservations={}));
+  if(result.added||result.updated||result.removed||
+   result.reservationChanged)saveDB();
+  var map=odLoadSyncMeta();
+  map[biz]={site:odNormSite(conn.site),since:meta.since,
+   lastSync:Date.now(),lastResult:result,
+   reservations:meta.reservations};
+  odSaveSyncMeta(map);
+  OD.syncErr="";OD.allOrders=null;OD.allKey="";
+  var byStatus={},rangeOrders=0,olderTouched=0,pendingLike=0;
+  var completedInRange=0,completedAfterRange=0;
+  var salesNet=0,productSales=0,shipping=0;
+  var codOrders=0,codAmount=0,refundAmount=0,unmatchedItems=0;
+  relevant.forEach(function(o){
+   var created=odOrderDs(o),completed=odCompletedDs(o);
+   if(created>=from&&created<=to){
+    rangeOrders++;
+    byStatus[o.status]=(byStatus[o.status]||0)+1;
+    if(o.status==="pending"||o.status==="processing"||
+     o.status==="on-hold")pendingLike++;
+   }else olderTouched++;
+   var amt=odOrderAmounts(o);
+   if(o.status==="completed"&&completed>=meta.since){
+    if(completed>to&&created>=from&&created<=to)
+     completedAfterRange++;
+    if(completed>=from&&completed<=to){
+     completedInRange++;
+     salesNet=round2(salesNet+amt.net);
+     productSales=round2(productSales+amt.sales);
+     shipping=round2(shipping+amt.shipNet);
+     refundAmount=round2(refundAmount+amt.refund);
+     if(odPayCode(o)==="cod"){codOrders++;
+      codAmount=round2(codAmount+amt.net);}
+     (Array.isArray(o.line_items)?o.line_items:[]).forEach(function(li){
+      if(li.name&&!odMatchProduct(li))unmatchedItems++;});}
+   }else if(o.status==="refunded"&&odModifiedDs(o)>=from&&
+    odModifiedDs(o)<=to){
+    refundAmount=round2(refundAmount+
+     (amt.refund>0?amt.refund:amt.total));}});
+  var sum={biz:biz,from:from,to:to,isToday:range.isToday,
+   at:Date.now(),site:conn.site,
+   rangeOrders:rangeOrders,byStatus:byStatus,
+   olderTouched:olderTouched,pendingLike:pendingLike,
+   completedInRange:completedInRange,
+   completedAfterRange:completedAfterRange,
+   salesNet:salesNet,productSales:productSales,shipping:shipping,
+   codOrders:codOrders,codAmount:codAmount,
+   refundAmount:refundAmount,unmatchedItems:unmatchedItems,
+   truncated:!!r.truncated,
+   added:result.added,updated:result.updated,
+   removed:result.removed,unchanged:result.unchanged,
+   reserved:result.reserved,
+   alreadyReserved:result.alreadyReserved,
+   skippedOld:result.skippedOld,
+   stockOut:result.stockOut,stockBack:result.stockBack};
+  OD.todaySummary=sum;
+  if(U.view==="orderdata"){
+   VIEWS.orderdata();
+   odLoadOrders(true);
+   odCourierRefresh(OD.orders,false);
+  }else refresh();
+  odShowTodaySummary(sum);
+ },function(e){
+  if(gen!==OD.gen||biz!==activeBizId)return;
+  OD.collecting=false;
+  OD.collectErr=(e&&e.message)||t(
+   "হিসাব আনা যায়নি। আবার চেষ্টা করুন।",
+   "Could not collect the data. Please try again.");
+  refresh();
+  toast2(OD.collectErr);});}
 
 /* ----- order / customer detail page ----- */
 function odDetailHtml(o){
@@ -9972,14 +10957,14 @@ function odDetailHtml(o){
   return x.status===st;}).length;};
  var completed=cnt("completed"),cancelled=cnt("cancelled"),
      returned=cnt("refunded"),failed=cnt("failed");
- /* where Steadfast status is known it decides the ratio:
+ /* where courier status is known it decides the ratio:
     courier delivered / cancelled / returned beats the
     website status, which often lags the parcel */
  var sfDelivered=0,sfCancelled=0,sfReturned=0;
  hist.forEach(function(x){
   var c=OD.courier[String(x.id)];
   if(!c||!c.found)return;
-  var oc=odSfOutcome(c.status);
+  var oc=c.outcome;
   if(oc==="delivered")sfDelivered++;
   else if(oc==="cancelled")sfCancelled++;
   else if(oc==="returned")sfReturned++;});
@@ -10023,8 +11008,8 @@ function odDetailHtml(o){
    esc(t("ডেলিভারি রেশিও (কুরিয়ার রেশিও)","Delivery Ratio (Courier Ratio)"))+
    '</div><div class="sub">'+
    (decided?esc(sfDecided?t(
-     "Steadfast কুরিয়ার স্ট্যাটাস অনুযায়ী: "+completed+"টি ডেলিভারি / "+decided+"টি ডেলিভারি-বাতিল-রিটার্ন পার্সেল",
-     "By Steadfast courier status: "+completed+" delivered of "+decided+" delivered / cancelled / returned parcels")
+     "কুরিয়ার স্ট্যাটাস অনুযায়ী: "+completed+"টি ডেলিভারি / "+decided+"টি ডেলিভারি-বাতিল-রিটার্ন পার্সেল",
+     "By courier status: "+completed+" delivered of "+decided+" delivered / cancelled / returned parcels")
     :t(
      completed+"টি ডেলিভারি / "+decided+"টি সম্পন্ন-বাতিল-রিটার্ন অর্ডার",
      completed+" delivered of "+decided+" completed / cancelled / returned orders"))
@@ -10372,7 +11357,9 @@ VIEWS.orderdata=function(){
    esc(t("রিফ্রেশ","Refresh"))+'</button>':"")+
   (noShop?"":'<button class="bz-btn small" type="button" id="odConnectBtn">'+
   lineIcon("store")+esc(conn?t("কানেকশন বদলান","Edit connection")
-   :t("ওয়েবসাইট কানেক্ট করুন","Connect website"))+'</button>')+
+   :t("ওয়েবসাইট কানেক্ট করুন","Connect website"))+'</button>'+
+  (conn?'<button class="bz-btn small danger" type="button" id="odDisconnectBar">'+
+   lineIcon("trash")+esc(t("ডিসকানেক্ট","Disconnect"))+'</button>':""))+
   '<button class="bz-btn small" type="button" id="odLockBtn">'+lineIcon("lock")+
   esc(t("লক করুন","Lock"))+'</button></div></div>';
  var formHtml="";
@@ -10452,6 +11439,7 @@ VIEWS.orderdata=function(){
  app.innerHTML=head+
   statusHtml+
   (conn?odSyncBarHtml():"")+
+  odCollectCardHtml()+
   (OD.okMsg?'<div class="od-msg" role="status">'+esc(OD.okMsg)+'</div>':"")+
   (OD.loadErr&&OD.orders?'<div class="bz-err" role="alert">'+
    esc(OD.loadErr)+'</div>':"")+
@@ -10470,6 +11458,7 @@ VIEWS.orderdata=function(){
   OD.allOrders=null;OD.allKey="";OD.courierErr="";
   odLoadOrders(true);odAutoSync(true);
   odCourierRefresh(OD.orders,true);};
+ odBindCollect(app);
  var syncBtn=$("odSyncNow");
  if(syncBtn)syncBtn.onclick=function(){
   OD.allOrders=null;OD.allKey="";OD.courierErr="";
@@ -10486,47 +11475,51 @@ VIEWS.orderdata=function(){
  if(cancel)cancel.onclick=function(){
   OD.showConnect=false;OD.formErr="";
   OD.form={site:"",key:"",secret:""};VIEWS.orderdata();};
- var disc=$("odDisconnect");
- if(disc)disc.onclick=function(){
-  askBox(t("«"+odBizLabel()+"»-এর ওয়েবসাইট কানেকশন মুছে ফেলবেন? অন্য শপের কানেকশন থাকবে।",
-   "Disconnect the website connection for “"+odBizLabel()+"”? Other shops stay connected."),function(){
+ var odDisconnectWoo=function(){
+  askBox(t("«"+odBizLabel()+"»-এর WordPress / WooCommerce কানেকশন ডিসকানেক্ট করবেন? এই শপের ওয়েবসাইট URL আর API Key / Secret মুছে যাবে, অন্য শপের কানেকশন থাকবে। হিসাবের ডেটা মুছবে না — পরে আবার কানেক্ট করতে পারবেন।",
+   "Disconnect the WordPress / WooCommerce connection for \u201c"+odBizLabel()+"\u201d? This shop's website URL and API Key / Secret will be removed; other shops stay connected. Hisab data is untouched — you can reconnect later."),function(){
    var map=odLoadConns();delete map[activeBizId];odSaveConns(map);
    OD.gen++;OD.orders=null;OD.loadedKey="";OD.showConnect=false;OD.okMsg="";
    OD.page=1;OD.detailId=null;OD.allOrders=null;OD.allKey="";
-   OD.syncing=false;OD.syncErr="";
+   OD.syncing=false;OD.syncErr="";OD.courier={};
+   OD.collecting=false;OD.collectErr="";OD.todaySummary=null;
    OD.form={site:"",key:"",secret:""};
    toast2(t("ডিসকানেক্ট হয়েছে","Disconnected"));VIEWS.orderdata();},
    t("হ্যাঁ, ডিসকানেক্ট করুন","Yes, disconnect"));};
- /* Steadfast courier connect card */
- ["odSfKey","odSfSecret"].forEach(function(id){
-  var el=$(id);
-  if(el)el.oninput=function(){
-   OD.courierForm[id==="odSfKey"?"apiKey":"secretKey"]=this.value;};});
- var sfForm=$("odSfForm");
- if(sfForm)sfForm.onsubmit=function(ev){
+ var disc=$("odDisconnect");
+ if(disc)disc.onclick=odDisconnectWoo;
+ var discBar=$("odDisconnectBar");
+ if(discBar)discBar.onclick=odDisconnectWoo;
+ /* courier connect card: selector + selected courier panel */
+ Array.prototype.forEach.call(
+  app.querySelectorAll("[data-od-courier-sel]"),function(b){
+   b.onclick=function(){
+    OD.courierSel=b.getAttribute("data-od-courier-sel");
+    OD.courierOpen="";OD.courierFormErr="";OD.courierMsg="";
+    VIEWS.orderdata();};});
+ Array.prototype.forEach.call(
+  app.querySelectorAll("[data-od-cf]"),function(el){
+   el.oninput=function(){
+    if(!OD.courierForms)OD.courierForms=odEmptyCourierForms();
+    OD.courierForms[OD.courierSel][el.getAttribute("data-od-cf")]=this.value;};});
+ var courierForm=$("odCourierForm");
+ if(courierForm)courierForm.onsubmit=function(ev){
   ev.preventDefault();odCourierConnect();};
- var sfCancel=$("odSfCancel");
- if(sfCancel)sfCancel.onclick=function(){
-  OD.showCourier=false;OD.courierFormErr="";
-  OD.courierForm={apiKey:"",secretKey:""};VIEWS.orderdata();};
- var sfDisc=$("odSfDisconnect");
- if(sfDisc)sfDisc.onclick=function(){
-  askBox(t("«"+odBizLabel()+"»-এর Steadfast কানেকশন মুছে ফেলবেন? অন্য শপের কানেকশন থাকবে।",
-   "Disconnect the Steadfast connection for \u201c"+odBizLabel()+"\u201d? Other shops stay connected."),function(){
-   var map=odLoadCourierConns();delete map[activeBizId];
-   odSaveCourierConns(map);
-   OD.courier={};OD.courierErr="";OD.courierMsg="";
-   OD.courierCheckedAt=0;OD.courierBalance=null;OD.showCourier=false;
-   OD.courierForm={apiKey:"",secretKey:""};
-   toast2(t("ডিসকানেক্ট হয়েছে","Disconnected"));VIEWS.orderdata();},
-   t("হ্যাঁ, ডিসকানেক্ট করুন","Yes, disconnect"));};
- var sfEdit=$("odSfEditBtn");
- if(sfEdit)sfEdit.onclick=function(){
-  OD.showCourier=true;OD.courierFormErr="";VIEWS.orderdata();};
- var sfTest=$("odSfTest");
- if(sfTest)sfTest.onclick=odCourierTest;
- var sfRefresh=$("odSfRefresh");
- if(sfRefresh)sfRefresh.onclick=function(){
+ var courierCancel=$("odCourierCancel");
+ if(courierCancel)courierCancel.onclick=function(){
+  OD.courierOpen="";OD.courierFormErr="";
+  OD.courierForms=odEmptyCourierForms();VIEWS.orderdata();};
+ Array.prototype.forEach.call(
+  app.querySelectorAll("[data-od-courier-disconnect]"),function(b){
+   b.onclick=function(){
+    odCourierDisconnect(b.getAttribute("data-od-courier-disconnect"));};});
+ var courierEdit=$("odCourierEditBtn");
+ if(courierEdit)courierEdit.onclick=function(){
+  OD.courierOpen=OD.courierSel;OD.courierFormErr="";VIEWS.orderdata();};
+ var courierTest=$("odCourierTest");
+ if(courierTest)courierTest.onclick=odCourierTest;
+ var courierRefresh=$("odCourierRefresh");
+ if(courierRefresh)courierRefresh.onclick=function(){
   OD.courierErr="";OD.courierMsg="";
   odCourierRefresh(OD.orders,true);VIEWS.orderdata();};
  /* filters */
@@ -10578,13 +11571,15 @@ function odDownloadCsv(){
  var rows=odFiltered();
  if(!rows.length){
   toast2(t("ডাউনলোডের মতো কোনো অর্ডার নেই","No orders to download"));return;}
- var lines=[["Order","Date","Customer","Phone","Items","Payment","Total","Status","Courier Status (Steadfast)"]];
+ var lines=[["Order","Date","Customer","Phone","Items","Payment","Total","Status","Courier","Courier Status"]];
  rows.forEach(function(o){
   var b=o.billing||{};
   lines.push([o.number||o.id,odOrderDs(o),odCustomer(o),b.phone||"",
    (Array.isArray(o.line_items)?o.line_items:[]).map(function(li){
     return (li.name||"")+" x"+(li.quantity==null?1:li.quantity);}).join("; "),
    o.payment_method_title||"",o.total||"",o.status||"",
+   (function(){var c=OD.courier[String(o.id)];
+    return c&&c.found?odCourierDef(c.provider).name:"";})(),
    (function(){var c=OD.courier[String(o.id)];
     return c?(c.found?c.status:"not_found"):"";})()]);});
  var csv="﻿"+lines.map(function(r){
