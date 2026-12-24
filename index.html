@@ -1540,7 +1540,19 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
  *    to Muse so it can be hardcoded for all visitors.
  *
  * Sheets created automatically: Submissions, Feedback,
- * Admins, OTPs, Sessions, AccountOTPs, AccountSessions.
+ * Admins, OTPs, Sessions, AccountOTPs, AccountSessions,
+ * Connections.
+ *
+ * ORDER DATA CONNECTIONS: WooCommerce and courier API
+ * credentials a shop owner connects inside Order Data are
+ * saved to their account (Connections sheet, keyed by the
+ * verified main Gmail + shop), so signing in to the account
+ * on any browser and passing the Order Data code check
+ * restores the connection — the API key/secret never has to
+ * be re-entered. Credentials are ONLY returned to a valid
+ * Order Data (admin OTP) session for that same Gmail; the
+ * account sign-in payload never includes them, so the code
+ * verification to enter Order Data stays in force.
  * Only invited admin emails can log in to the admin panel
  * (OTP by email, no password). Roles are enforced here on
  * the server, not only in the website UI.
@@ -1600,7 +1612,9 @@ var HEADERS = {
   Sessions: ["tokenHash", "email", "expiresAt", "createdAt"],
   AccountOTPs: ["email", "otpHash", "expiresAt", "createdAt", "attempts",
     "sendCount", "sendDay"],
-  AccountSessions: ["tokenHash", "email", "expiresAt", "createdAt"]
+  AccountSessions: ["tokenHash", "email", "expiresAt", "createdAt"],
+  Connections: ["email", "shopId", "kind", "provider", "shopDomain",
+    "shopName", "data", "updatedAt"]
 };
 var PROFILE_FIELDS = ["fullName", "whatsapp", "email", "businessName",
   "domain", "businessCategory", "businessCategoryOther", "productCategory",
@@ -1634,6 +1648,9 @@ function doPost(e) {
 
     if (action === "whoami") return jsonOut({ ok: true, email: auth.email, role: auth.role });
     if (action === "logout") return jsonOut(handleLogout(auth));
+    if (action === "getConnections") return jsonOut(handleGetConnections(auth));
+    if (action === "saveConnection") return jsonOut(handleSaveConnection(auth, body));
+    if (action === "deleteConnection") return jsonOut(handleDeleteConnection(auth, body));
     if (action === "list") return jsonOut(handleList(auth));
     if (action === "listFeedback") return jsonOut(handleListFeedback(auth));
     if (action === "updateFeedback") return jsonOut(handleUpdateFeedback(auth, body.id, body.status));
@@ -2158,6 +2175,113 @@ function authenticate(token) {
 function handleLogout(auth) {
   deleteSheetRow("Sessions", auth.sessionRow);
   return { ok: true };
+}
+
+/* ---------- Order Data connections (account-saved) ----------
+   Reached only with a valid Order Data session (admin OTP
+   code), and every row is scoped to that session's Gmail:
+   one account can never read or overwrite another account's
+   WooCommerce / courier credentials. Only whitelisted fields
+   per kind/provider are stored. */
+
+var CONNECTION_FIELDS = {
+  woo: ["site", "key", "secret", "savedAt"],
+  steadfast: ["apiKey", "secretKey", "savedAt"],
+  pathao: ["clientId", "clientSecret", "username", "password",
+    "storeId", "savedAt"],
+  paperfly: ["username", "password", "paperflyKey", "savedAt"],
+  carrybee: ["clientId", "clientSecret", "clientContext",
+    "storeId", "savedAt"],
+  redx: ["accessToken", "savedAt"]
+};
+function connectionFieldKey(kind, provider) {
+  if (kind === "woo") return "woo";
+  if (kind === "courier" && CONNECTION_FIELDS[provider] &&
+      provider !== "woo") return provider;
+  return "";
+}
+function cleanConnectionData(kind, provider, data) {
+  var key = connectionFieldKey(kind, provider);
+  if (!key || !data || typeof data !== "object") return null;
+  var out = {};
+  CONNECTION_FIELDS[key].forEach(function (f) {
+    var v = data[f];
+    if (f === "savedAt") {
+      var n = Number(v);
+      if (isFinite(n) && n > 0) out.savedAt = n;
+    } else if (v != null && String(v).trim()) {
+      out[f] = clean(v, 500);
+    }
+  });
+  return out;
+}
+function handleGetConnections(auth) {
+  var rows = readRows("Connections").filter(function (r) {
+    return normalizeEmail(r.email) === auth.email;
+  });
+  return { ok: true, connections: rows.map(function (r) {
+    var data = null;
+    try { data = JSON.parse(r.data || "null"); } catch (e) {}
+    return { shopId: r.shopId, kind: r.kind, provider: r.provider,
+      shopDomain: r.shopDomain, shopName: r.shopName,
+      data: data, updatedAt: r.updatedAt };
+  }) };
+}
+function handleSaveConnection(auth, body) {
+  var kind = clean(body.kind, 20);
+  var provider = kind === "woo" ? "" : clean(body.provider, 30);
+  var shopId = clean(body.shopId, 120);
+  var data = cleanConnectionData(kind, provider, body.data || {});
+  if (!shopId || !data || !Object.keys(data).length)
+    return { ok: false, error: "Invalid connection." };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var rows = readRows("Connections");
+    var existing = null;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (normalizeEmail(r.email) === auth.email &&
+          r.shopId === shopId && r.kind === kind &&
+          (r.provider || "") === provider) existing = r;
+    }
+    var now = new Date().toISOString();
+    writeRow("Connections", existing ? existing._row : null, {
+      email: auth.email, shopId: shopId, kind: kind,
+      provider: provider,
+      shopDomain: clean(body.shopDomain, 200),
+      shopName: clean(body.shopName, 200),
+      data: JSON.stringify(data), updatedAt: now
+    });
+    return { ok: true, updatedAt: now };
+  } finally {
+    lock.releaseLock();
+  }
+}
+function handleDeleteConnection(auth, body) {
+  var kind = clean(body.kind, 20);
+  var provider = kind === "woo" ? "" : clean(body.provider, 30);
+  var shopId = clean(body.shopId, 120);
+  var shopDomain = clean(body.shopDomain, 200).toLowerCase();
+  if (!connectionFieldKey(kind, provider))
+    return { ok: false, error: "Invalid connection." };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var rows = readRows("Connections");
+    for (var i = rows.length - 1; i >= 0; i--) {
+      var r = rows[i];
+      if (normalizeEmail(r.email) !== auth.email) continue;
+      if (r.kind !== kind || (r.provider || "") !== provider) continue;
+      if ((shopId && r.shopId === shopId) ||
+          (shopDomain &&
+           String(r.shopDomain || "").toLowerCase() === shopDomain))
+        deleteSheetRow("Connections", r._row);
+    }
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* ---------- submissions (role-checked) ---------- */
@@ -2698,7 +2822,7 @@ bn:{title:"সহজ হিসাব",subtitle:"দাম, লাভ ও ব্�
  rolesNote:"রোলসমূহ: সুপার অ্যাডমিন = সব নিয়ন্ত্রণ (অ্যাডমিন যোগ/বাদসহ) · অ্যাডমিন = দেখা, এডিট, ডিলিট · মডারেটর = দেখা + শুধু স্ট্যাটাস/নোট · এডিটর = দেখা + তথ্য এডিট (ডিলিট নয়) · ভিউয়ার = শুধু দেখা। রিভিউ প্রকাশ/প্রকাশ বন্ধ/প্রত্যাখ্যান শুধু অ্যাডমিন ও সুপার অ্যাডমিন করতে পারবেন; মডারেটর রিভিউ পড়া হয়েছে হিসেবে চিহ্নিত করতে পারবেন।",
  roleNames:{superadmin:"সুপার অ্যাডমিন",admin:"অ্যাডমিন",moderator:"মডারেটর",editor:"এডিটর",viewer:"ভিউয়ার (শুধু দেখা)"},
  setupTitle:"ব্যাকএন্ড সেটআপ (Google Sheet)",
- setupSub:"ব্যাকএন্ড ইতিমধ্যে কানেক্ট করা আছে — সব ভিজিটরের ফর্ম, রিভিউ আর অ্যাডমিন লগইন (OTP) সরাসরি আপনার Google Sheet-এ যাবে, নতুন করে সেটআপ লাগবে না। অ্যাকাউন্ট সাইন ইন কোড (main Gmail-এ কোড) চালু করতে নিচের সর্বশেষ Apps Script কোডটা ডিপ্লয় করা থাকতে হবে — Deploy → Manage deployments → Edit → New version করলে একই URL থাকবে। নিচের ধাপগুলো শুধু রেফারেন্সের জন্য — ভবিষ্যতে আবার ডিপ্লয় করতে হলে কাজে লাগবে।",
+ setupSub:"ব্যাকএন্ড ইতিমধ্যে কানেক্ট করা আছে — সব ভিজিটরের ফর্ম, রিভিউ আর অ্যাডমিন লগইন (OTP) সরাসরি আপনার Google Sheet-এ যাবে, নতুন করে সেটআপ লাগবে না। অ্যাকাউন্ট সাইন ইন কোড (main Gmail-এ কোড) আর Order Data-র WooCommerce / কুরিয়ার কানেকশন অ্যাকাউন্টে সেভ (যেকোনো ব্রাউজারে আবার API key না বসিয়ে connected পাওয়া) চালু করতে নিচের সর্বশেষ Apps Script কোডটা ডিপ্লয় করা থাকতে হবে — Deploy → Manage deployments → Edit → New version করলে একই URL থাকবে। নিচের ধাপগুলো শুধু রেফারেন্সের জন্য — ভবিষ্যতে আবার ডিপ্লয় করতে হলে কাজে লাগবে।",
  endpointLabel:"Apps Script Web App URL",
  endpointHint:"কানেক্ট করা URL-টি কোডেই বসানো আছে, তাই সবার জন্য চালু। এখানে অন্য URL সেভ করলে শুধু এই ডিভাইসে টেস্টের জন্য সেটি ব্যবহার হবে; মুছে ফেললে আবার কানেক্ট করা URL-টাই চলবে।",
  endpointSave:"URL সেভ করুন",endpointTest:"সংযোগ টেস্ট করুন",endpointClear:"মুছে ফেলুন",
@@ -3038,7 +3162,7 @@ en:{title:"Shohoj Hisab",subtitle:"Price, profit & business accounts",
  rolesNote:"Roles: Super Admin = full control (including managing admins) · Admin = view, edit, delete · Moderator = view + status/note only · Editor = view + edit fields (no delete) · Viewer = view only. Only Admin and Super Admin can publish, unpublish or reject reviews; Moderators can mark reviews read.",
  roleNames:{superadmin:"Super Admin",admin:"Admin",moderator:"Moderator",editor:"Editor",viewer:"Viewer (view only)"},
  setupTitle:"Backend Setup (Google Sheet)",
- setupSub:"The backend is already connected — every visitor's form submissions, feedback and admin OTP login go straight to your Google Sheet, no setup needed. The account sign-in code (code emailed to the main Gmail) needs the latest Apps Script code below deployed — Deploy → Manage deployments → Edit → New version keeps the same URL. The steps below are kept for reference, in case you ever need to redeploy.",
+ setupSub:"The backend is already connected — every visitor's form submissions, feedback and admin OTP login go straight to your Google Sheet, no setup needed. The account sign-in code (code emailed to the main Gmail) and account-saved Order Data WooCommerce / courier connections (connected again on any browser without re-entering the API key) need the latest Apps Script code below deployed — Deploy → Manage deployments → Edit → New version keeps the same URL. The steps below are kept for reference, in case you ever need to redeploy.",
  endpointLabel:"Apps Script Web App URL",
  endpointHint:"The connected URL is built into the code, so it works for all visitors. Saving a different URL here only overrides it on this device for testing; clearing it restores the connected URL.",
  endpointSave:"Save URL",endpointTest:"Test connection",endpointClear:"Clear",
@@ -7106,6 +7230,23 @@ html[data-theme="dark"] .od-c-partial{color:#c4b5fd}
 .od-courier-panel{margin-top:16px;border-top:1.5px solid var(--line);padding-top:14px}
 .od-courier-panel h4{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .od-courier-panel h4 .cat-ic{width:19px;height:19px;color:var(--indigo)}
+/* Courier Connect feature at the very top of Order Data:
+   one tappable bar; the full connect details open below it */
+.od-courier-feature{width:100%;display:flex;align-items:center;gap:13px;text-align:left;
+  background:var(--card);border:1.5px solid var(--line);border-radius:18px;
+  padding:15px 17px;box-shadow:var(--shadow);color:var(--text)}
+.od-courier-feature:hover,.od-courier-feature:focus-visible{border-color:var(--indigo);outline:none}
+.od-courier-feature .ic{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--indigo) 13%,var(--card));color:var(--indigo)}
+html[data-theme="dark"] .od-courier-feature .ic{color:#c7d2fe}
+.od-courier-feature .ic .cat-ic{width:23px;height:23px}
+.od-courier-feature .mid{flex:1 1 auto;min-width:0}
+.od-courier-feature .t1{font-weight:800;font-size:16.5px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.od-courier-feature .t2{color:var(--muted);font-size:13px;line-height:1.55;margin-top:2px;overflow-wrap:anywhere}
+.od-courier-feature .chev{flex:none;color:var(--muted);display:inline-flex}
+.od-courier-feature .chev .cat-ic{width:21px;height:21px}
+.od-connsync{color:var(--profit);font-weight:700}
+.od-connsync.local{color:var(--amber)}
 /* each order is its own separated card row, so one order never
    blends into the next; the whole row/card opens its detail page */
 .od-table{width:100%;border-collapse:separate;border-spacing:0 10px;font-size:14px;margin-top:2px}
@@ -9238,15 +9379,23 @@ function bindBackup(app){
      the backend (whoami) before anything unlocks, so a
      fabricated browser record gets nothing.
    - Each Shohoj Hisab shop/business has its OWN WooCommerce
-     connection (site URL + Consumer Key/Secret), stored on
-     this device only, keyed by business id
-     ("psc_woo_by_business_v1"). Switching shop (switch
-     account / shop / business) switches its connection and
-     orders; a new shop starts with a fresh connect form;
-     unlimited shops, each separate. Keys are masked in the
-     UI and are never sent
-     to our backend — only to that business's own website
-     when fetching its orders (read-only GET). */
+     connection (site URL + Consumer Key/Secret) and its own
+     courier connections, keyed by business id. Once connected
+     they are SAVED TO THE ACCOUNT on the backend (scoped to
+     the verified main Gmail + shop), with a copy cached on
+     this device ("psc_woo_by_business_v1" /
+     "psc_couriers_by_business_v1") so this browser stays
+     connected. On any other browser: sign in to the account,
+     pass the Order Data code check above, and the saved
+     connection is restored automatically — the API key/secret
+     is never re-entered and there is no disconnect/reconnect
+     loop. Credentials are only ever fetched back with a valid
+     Order Data session, never with account sign-in alone.
+     Switching shop switches its connection and orders; a new
+     shop starts with a fresh connect form; unlimited shops,
+     each separate. Keys are masked in the UI and are sent
+     only to that business's own website / courier when
+     fetching orders / parcel status (read-only). */
 var OD_WOO_KEY="psc_woo_by_business_v1",OD_SESS_KEY="psc_orderdata_session_v1",
  OD_SYNC_KEY="psc_woo_sync_v1",OD_COURIER_KEY="psc_steadfast_by_business_v1",
  OD_COURIERS_KEY="psc_couriers_by_business_v1",
@@ -9268,7 +9417,9 @@ var OD={unlocked:false,email:"",role:"",token:"",step:1,msg:"",err:"",
  courier:{},courierBusy:false,courierErr:"",courierMsg:"",
  courierCheckedAt:0,courierBalance:null,courierSel:"steadfast",
  courierOpen:"",courierConnecting:"",courierTesting:"",
- courierFormErr:"",courierForms:null,pathaoToken:null};
+ courierFormErr:"",courierForms:null,pathaoToken:null,
+ courierCardOpen:false,
+ connSync:"",connSyncBusy:false,connSyncDoneFor:""};
 function odClearSavedSession(){
  try{localStorage.removeItem(OD_SESS_KEY);}catch(e){}
  try{sessionStorage.removeItem(OD_SESS_KEY);}catch(e){}}
@@ -9338,6 +9489,207 @@ function odConn(){
  if(activeBizId==="__unassigned__")return null;
  var c=odLoadConns()[activeBizId];
  return (c&&c.site&&c.key&&c.secret)?c:null;}
+/* ----- account-saved connections (WooCommerce + couriers) -----
+   Connect once -> saved to the account backend under the
+   verified main Gmail + shop. Any browser: account sign-in,
+   then the Order Data code check, then the connection is
+   restored here automatically. A device copy is kept as a
+   cache, and existing device-only connections are uploaded
+   on the first unlock after this update, so nobody has to
+   re-enter a key even once. If the backend deployment is
+   still the old code (no connection actions yet), the device
+   copy keeps working exactly as before and the status line
+   says the account save is pending a backend update — it
+   never disconnects or asks for the key again. */
+var OD_TOMB_KEY="psc_conn_tombstones_v1";
+function odCurrentShop(){
+ try{
+  var store=JSON.parse(localStorage.getItem("psc_businesses_v1")||"null");
+  if(store&&Array.isArray(store.businesses))
+   for(var i=0;i<store.businesses.length;i++)
+    if(store.businesses[i].id===activeBizId)return store.businesses[i];
+ }catch(e){}
+ return null;}
+function odNormDomain(v){
+ return String(v||"").trim().toLowerCase()
+  .replace(/^https?:\/\//,"").replace(/^www\./,"")
+  .split("/")[0].split("?")[0];}
+function odShopDomain(biz){
+ /* only the active shop's domain is known here; for any
+    other shop return "" so a delete can never match (and
+    remove) the active shop's saved connection by domain */
+ if(biz&&biz!==activeBizId)return "";
+ var shop=odCurrentShop();
+ var d=shop?odNormDomain(shop.domain):"";
+ if(d)return d;
+ var c=odConn();
+ return c?odNormDomain(odHost(c.site)):"";}
+function odTombstones(){
+ try{var m=JSON.parse(localStorage.getItem(OD_TOMB_KEY)||"null");
+  return (m&&typeof m==="object"&&!Array.isArray(m))?m:{};}
+ catch(e){return{};}}
+function odSetTombstone(biz,kind,provider,on){
+ var m=odTombstones(),k=biz+"|"+kind+"|"+(provider||"");
+ if(on)m[k]=Date.now();else delete m[k];
+ try{localStorage.setItem(OD_TOMB_KEY,JSON.stringify(m));}catch(e){}}
+function odConnSyncLabel(){
+ if(OD.connSync==="syncing")
+  return t("অ্যাকাউন্টের সেভ করা কানেকশন আনা হচ্ছে…",
+   "Restoring the connection saved to your account…");
+ if(OD.connSync==="saved")
+  return t("✓ কানেকশন অ্যাকাউন্টে সেভ করা আছে — যেকোনো ব্রাউজারে অ্যাকাউন্টে লগইন করে কোড দিলেই connected পাবেন, API key আবার বসাতে হবে না।",
+   "✓ Connection saved to your account — on any browser, sign in to the account and enter the code to be connected again, with no need to re-enter the API key.");
+ if(OD.connSync==="local")
+  return t("কানেকশন এই ব্রাউজারে সেভ আছে, অ্যাকাউন্টে এখনো সেভ হয়নি — সর্বশেষ backend (Apps Script) কোড ডিপ্লয় হলেই অটো সেভ হয়ে যাবে, key আবার বসাতে হবে না।",
+   "The connection is saved in this browser but not to the account yet — it will save automatically once the latest backend (Apps Script) code is deployed, with no need to re-enter the key.");
+ return "";}
+function odServerOld(data){
+ return !!(data&&(data.code==="unauthorized"||
+  /unknown action/i.test(String(data.error||""))));}
+function odSaveConnToAccount(kind,provider,data,biz){
+ biz=biz||activeBizId;
+ if(!OD.unlocked||!OD.token||!biz||biz==="__unassigned__"||
+    typeof apiPost!=="function")
+  return Promise.resolve(false);
+ var shop=(biz===activeBizId)?odCurrentShop():null;
+ return apiPost({action:"saveConnection",token:OD.token,
+  shopId:biz,kind:kind,provider:provider||"",
+  shopDomain:odShopDomain(biz)||
+   (kind==="woo"&&data&&data.site
+    ?odNormDomain(odHost(data.site)):""),
+  shopName:shop?(shop.businessName||""):"",
+  data:data}).then(function(res){
+  if(res&&res.ok){
+   odSetTombstone(biz,kind,provider,false);
+   if(biz===activeBizId)OD.connSync="saved";
+   return true;}
+  if(biz===activeBizId&&OD.connSync!=="saved")OD.connSync="local";
+  return false;
+ },function(){
+  if(biz===activeBizId&&OD.connSync!=="saved")OD.connSync="local";
+  return false;});}
+function odDeleteConnFromAccount(kind,provider,biz){
+ biz=biz||activeBizId;
+ if(!biz||biz==="__unassigned__")return Promise.resolve(true);
+ /* tombstone first: even if the delete cannot reach the
+    server now, a later sync will not resurrect a connection
+    the user disconnected, and will retry the delete */
+ odSetTombstone(biz,kind,provider,true);
+ if(!OD.unlocked||!OD.token||typeof apiPost!=="function")
+  return Promise.resolve(false);
+ return apiPost({action:"deleteConnection",token:OD.token,
+  shopId:biz,kind:kind,provider:provider||"",
+  shopDomain:odShopDomain(biz)}).then(function(res){
+  if(res&&res.ok){odSetTombstone(biz,kind,provider,false);return true;}
+  if(odServerOld(res))odSetTombstone(biz,kind,provider,false);
+  return false;
+ },function(){return false;});}
+function odConnDataEq(a,b,fields){
+ if(!a||!b)return false;
+ return fields.every(function(f){
+  return String(a[f]||"")===String(b[f]||"");});}
+function odSyncConnectionsFromAccount(){
+ if(!OD.unlocked||!OD.token||activeBizId==="__unassigned__"||
+    OD.connSyncBusy||typeof apiPost!=="function")return;
+ var biz=activeBizId,gen=OD.gen;
+ var doneKey=OD.email+"|"+biz;
+ if(OD.connSyncDoneFor===doneKey)return;
+ OD.connSyncBusy=true;
+ if(!OD.connSync)OD.connSync="syncing";
+ apiPost({action:"getConnections",token:OD.token})
+ .then(function(res){
+  if(gen!==OD.gen||biz!==activeBizId){
+   OD.connSyncBusy=false;return;}
+  if(!res||!res.ok){
+   /* old backend deployment: keep the device copy working,
+      say so once, never loop or ask for the key again */
+   OD.connSyncBusy=false;OD.connSyncDoneFor=doneKey;
+   OD.connSync=(odConn()||odCourierConn())?"local":"";
+   if(U.view==="orderdata")VIEWS.orderdata();
+   return;}
+  var server=Array.isArray(res.connections)?res.connections:[];
+  var domain=odShopDomain(biz);
+  function serverFor(kind,provider){
+   var byDomain=null;
+   for(var i=0;i<server.length;i++){
+    var r=server[i];
+    if(r.kind!==kind||(r.provider||"")!==(provider||"")||!r.data)
+     continue;
+    if(r.shopId===biz)return r;
+    if(domain&&odNormDomain(r.shopDomain)===domain)byDomain=r;}
+   return byDomain;}
+  var tombs=odTombstones(),jobs=[],changed=false,anyConn=false;
+  function merge(kind,provider,fields,local,applyLocal,reqFields){
+   var srv=serverFor(kind,provider);
+   var srvMs=srv?(Date.parse(srv.updatedAt||"")||0):0;
+   var tomb=tombs[biz+"|"+kind+"|"+(provider||"")]||0;
+   if(tomb&&(!local||(Number(local.savedAt)||0)<=tomb)){
+    if(srv&&srvMs<=tomb)
+     jobs.push(function(){
+      return odDeleteConnFromAccount(kind,provider,biz);});
+    return;}
+   if(local)anyConn=true;
+   if(srv&&srv.data&&
+      (reqFields||fields).every(function(f){return srv.data[f];})){
+    anyConn=true;
+    if(!local||(srvMs>(Number(local.savedAt)||0)&&
+       !odConnDataEq(local,srv.data,fields))){
+     var data={};
+     fields.forEach(function(f){data[f]=srv.data[f];});
+     data.savedAt=srvMs||Date.now();
+     applyLocal(data);changed=true;
+     /* re-key a domain-matched record to this shop id */
+     if(srv.shopId!==biz)
+      jobs.push(function(){
+       return odSaveConnToAccount(kind,provider,data,biz);});
+     return;}}
+   if(local&&(!srv||!odConnDataEq(local,srv.data,fields)))
+    jobs.push(function(){
+     return odSaveConnToAccount(kind,provider,local,biz);});}
+  var wooMap=odLoadConns(),wooLocal=wooMap[biz]||null;
+  if(!(wooLocal&&wooLocal.site&&wooLocal.key&&wooLocal.secret))
+   wooLocal=null;
+  merge("woo","",["site","key","secret"],wooLocal,function(data){
+   var m=odLoadConns();m[biz]=data;odSaveConns(m);});
+  var cmap=odLoadCouriersMap();
+  var clocal=(cmap[biz]&&typeof cmap[biz]==="object")?cmap[biz]:{};
+  OD_COURIERS.forEach(function(d){
+   var fields=d.fields.filter(function(fl){return fl.req;})
+    .map(function(fl){return fl.k;});
+   var allFields=d.fields.map(function(fl){return fl.k;});
+   var local=clocal[d.id]||null;
+   if(local&&!fields.every(function(f){
+      return String(local[f]||"").trim();}))local=null;
+   merge("courier",d.id,allFields,local,function(data){
+    var m=odLoadCouriersMap();
+    if(!m[biz]||typeof m[biz]!=="object")m[biz]={};
+    var full={};
+    allFields.forEach(function(f){
+     if(data[f]!=null)full[f]=data[f];});
+    full.savedAt=data.savedAt;
+    m[biz][d.id]=full;odSaveCouriersMap(m);},fields);});
+  var chain=Promise.resolve(true),allOk=true;
+  jobs.forEach(function(job){
+   chain=chain.then(job).then(function(ok){
+    if(!ok)allOk=false;});});
+  return chain.then(function(){
+   if(gen!==OD.gen||biz!==activeBizId){
+    OD.connSyncBusy=false;return;}
+   OD.connSyncBusy=false;OD.connSyncDoneFor=doneKey;
+   OD.connSync=anyConn?(allOk?"saved":"local"):"";
+   if(changed){
+    OD.orders=null;OD.loadedKey="";OD.allOrders=null;OD.allKey="";
+    OD.courier={};OD.courierCheckedAt=0;OD.showConnect=false;}
+   if(U.view==="orderdata")VIEWS.orderdata();
+   if(changed&&odConn())odAutoSync(false);
+   if(changed&&odCourierConn())
+    odCourierRefresh(OD.orders,true);});
+ },function(){
+  if(gen!==OD.gen||biz!==activeBizId){
+   OD.connSyncBusy=false;return;}
+  OD.connSyncBusy=false;OD.connSyncDoneFor=doneKey;
+  OD.connSync=(odConn()||odCourierConn())?"local":"";
+  if(U.view==="orderdata")VIEWS.orderdata();});}
 function odBizExists(id){
  try{var st=JSON.parse(localStorage.getItem("psc_businesses_v1")||"null");
   return !!(st&&Array.isArray(st.businesses)&&
@@ -9382,6 +9734,7 @@ function odLock(serverLogout){
  OD.syncing=false;OD.syncErr="";OD.syncAttempt=0;
  OD.collecting=false;OD.collectErr="";OD.todaySummary=null;
  OD.okMsg="";OD.loadErr="";OD.form={site:"",key:"",secret:""};
+ OD.connSync="";OD.connSyncBusy=false;OD.connSyncDoneFor="";
  odResetCourierUi();
  odClearSavedSession();}
 /* business switch / delete: orders, form and messages in memory
@@ -9402,7 +9755,11 @@ document.addEventListener("psc-business-changed",function(ev){
   var smap=odLoadSyncMeta();
   if(smap[d.deletedId]){delete smap[d.deletedId];odSaveSyncMeta(smap);}
   var cmap=odLoadCouriersMap();
-  if(cmap[d.deletedId]){delete cmap[d.deletedId];odSaveCouriersMap(cmap);}}
+  if(cmap[d.deletedId]){delete cmap[d.deletedId];odSaveCouriersMap(cmap);}
+  /* a deleted shop's account-saved connections go too */
+  odDeleteConnFromAccount("woo","",d.deletedId);
+  OD_COURIERS.forEach(function(cd){
+   odDeleteConnFromAccount("courier",cd.id,d.deletedId);});}
  OD.gen++;OD.orders=null;OD.loadedKey="";OD.showConnect=false;
  OD.loading=false;OD.connecting=false;OD.q="";
  OD.page=1;OD.detailId=null;OD.allOrders=null;OD.allKey="";
@@ -9411,6 +9768,7 @@ document.addEventListener("psc-business-changed",function(ev){
  OD.collecting=false;OD.collectErr="";OD.todaySummary=null;
  OD.okMsg="";OD.loadErr="";OD.formErr="";
  OD.form={site:"",key:"",secret:""};
+ OD.connSync="";OD.connSyncBusy=false;OD.connSyncDoneFor="";
  odResetCourierUi();
  var acct=odAccountGmail();
  if(!d.id||(OD.unlocked&&acct&&acct!==OD.email))odLock(true);});
@@ -9623,7 +9981,7 @@ function odResetCourierUi(){
  OD.courierCheckedAt=0;OD.courierBalance=null;OD.courierSel="steadfast";
  OD.courierOpen="";OD.courierConnecting="";OD.courierTesting="";
  OD.courierFormErr="";OD.courierForms=odEmptyCourierForms();
- OD.pathaoToken=null;}
+ OD.courierCardOpen=false;OD.pathaoToken=null;}
 function odLoadCouriersMap(){
  var m={};
  try{var raw=JSON.parse(localStorage.getItem(OD_COURIERS_KEY)||"null");
@@ -10201,6 +10559,37 @@ function odCourierSummary(id,conn){
  if(id==="steadfast"&&OD.courierBalance!=null)
   s+=t(" · ব্যালেন্স: "," · Balance: ")+fmt(OD.courierBalance);
  return s;}
+/* Courier Connect feature at the TOP of Order Data: one bar
+   showing connection state; clicking it opens the full
+   courier connect details below, clicking again closes them */
+function odCourierFeatureHtml(){
+ if(activeBizId==="__unassigned__")return"";
+ var conns=odCourierConns();
+ var ids=odConnectedCourierIds();
+ var names=ids.map(function(id){return odCourierName(id);}).join(" · ");
+ var open=!!OD.courierCardOpen;
+ var html='<button class="od-courier-feature od-noprint" type="button" '+
+  'id="odCourierFeature" aria-expanded="'+open+'" '+
+  'aria-controls="odCourierCard">'+
+  '<span class="ic" aria-hidden="true">'+lineIcon("truck")+'</span>'+
+  '<span class="mid"><span class="t1">'+
+  esc(t("কুরিয়ার কানেক্ট","Courier Connect"))+" "+
+  (ids.length
+   ?'<span class="od-live"><i></i>'+esc(t(
+     ids.length+"টি কানেক্ট করা",ids.length+" connected"))+'</span>'
+   :'<span class="od-live off">'+esc(t(
+     "কানেক্ট করা হয়নি","Not connected"))+'</span>')+
+  '</span><span class="t2">'+
+  esc(ids.length
+   ?names+t(" — ডেলিভারি / রিটার্ন স্ট্যাটাস অর্ডারের পাশে অটো আপডেট হচ্ছে। বিস্তারিত দেখতে ক্লিক করুন।",
+     " — delivery / return status updates automatically beside each order. Click for details.")
+   :t("আপনি যে কুরিয়ার ব্যবহার করেন সেটা কানেক্ট করুন — প্রতিটা অর্ডারের পাশে ডেলিভারি / রিটার্ন স্ট্যাটাস অটো দেখাবে। কানেক্ট করতে ক্লিক করুন।",
+     "Connect the courier you use — delivery / return status will show automatically beside each order. Click to connect."))+
+  '</span></span>'+
+  '<span class="chev" aria-hidden="true">'+
+  lineIcon(open?"chevronUp":"chevronDown")+'</span></button>';
+ if(open)html+=odCourierCardHtml();
+ return html;}
 function odCourierCardHtml(){
  if(activeBizId==="__unassigned__")return"";
  var conns=odCourierConns();
@@ -10217,8 +10606,8 @@ function odCourierCardHtml(){
    :'<span class="od-live off">'+esc(t("কানেক্ট করা হয়নি","Not connected"))+
     '</span>')+'</h3>'+
   '<div class="bz-sub">'+esc(t(
-   "আপনি যে কুরিয়ার ব্যবহার করেন সেটা সিলেক্ট করে API কানেক্ট করুন — একাধিক কুরিয়ারও একসাথে কানেক্ট রাখা যাবে। প্রতিটা শপের কানেকশন আলাদা; কোনো ডিফল্ট key নেই, যার যার অ্যাকাউন্টের credential সে-ই বসাবে। প্রতিটা অর্ডারের পাশে ডেলিভারি / রিটার্ন / বাতিল স্ট্যাটাস অটো আপডেট হবে।",
-   "Select the courier you use and connect its API — several couriers can stay connected at once. Each shop connects separately; there is no default key, each account owner enters their own credentials. Delivery / return / cancelled status will update automatically beside each order."))+
+   "আপনি যে কুরিয়ার ব্যবহার করেন সেটা সিলেক্ট করে API কানেক্ট করুন — একাধিক কুরিয়ারও একসাথে কানেক্ট রাখা যাবে। প্রতিটা শপের কানেকশন আলাদা; কোনো ডিফল্ট key নেই, যার যার অ্যাকাউন্টের credential সে-ই বসাবে। একবার কানেক্ট করলে credential অ্যাকাউন্টে সেভ থাকবে — যেকোনো ব্রাউজারে অ্যাকাউন্টে লগইন করে Order Data-র কোড দিলেই connected পাবেন, API key/secret আবার বসাতে হবে না। প্রতিটা অর্ডারের পাশে ডেলিভারি / রিটার্ন / বাতিল স্ট্যাটাস অটো আপডেট হবে।",
+   "Select the courier you use and connect its API — several couriers can stay connected at once. Each shop connects separately; there is no default key, each account owner enters their own credentials. Once connected, the credentials are saved to your account — on any browser, sign in to the account and pass the Order Data code check to be connected again, with no need to re-enter the API key/secret. Delivery / return / cancelled status will update automatically beside each order."))+
   (OD.courierCheckedAt
    ?"<br>"+esc(t("কুরিয়ার স্ট্যাটাস শেষ আপডেট: ",
       "Courier status last updated: "))+
@@ -10269,8 +10658,8 @@ function odCourierCardHtml(){
      "Leave a field blank to keep the current credential."))+'</div>':"")+
    '<div class="bz-note">'+lineIcon("shield")+esc(
     t(def.where[0],def.where[1])+" "+t(
-    "Credential শুধু এই ডিভাইসে থাকে, আমাদের সার্ভারে যায় না। এখান থেকে শুধু স্ট্যাটাস পড়া হয় — পার্সেল বুক বা বাতিল করা হয় না।",
-    "Credentials stay only on this device and never go to our server. Only status is read here — no parcel is booked or cancelled."))+'</div>'+
+    "Credential আপনার অ্যাকাউন্টে সেভ থাকবে, যাতে যেকোনো ব্রাউজারে আবার বসাতে না হয় — কিন্তু Order Data-র কোড যাচাই ছাড়া কেউ তা পাবে না। এখান থেকে শুধু স্ট্যাটাস পড়া হয় — পার্সেল বুক বা বাতিল করা হয় না।",
+    "Credentials are saved to your account so they never have to be re-entered on another browser — but nobody can retrieve them without passing the Order Data code check. Only status is read here — no parcel is booked or cancelled."))+'</div>'+
    '<div class="bz-row" style="margin-top:14px">'+
    '<button class="bz-btn primary" type="submit"'+
    (OD.courierConnecting?" disabled":"")+'>'+lineIcon("checkCircle")+
@@ -10325,7 +10714,11 @@ function odCourierConnect(){
    if(!map[biz]||typeof map[biz]!=="object")map[biz]={};
    candidate.savedAt=Date.now();
    map[biz][id]=candidate;
-   odSaveCouriersMap(map);}
+   odSaveCouriersMap(map);
+   /* save to the account too: any browser, after account
+      sign-in + Order Data code, reconnects automatically */
+   odSaveConnToAccount("courier",id,candidate,biz)
+    .then(function(){if(U.view==="orderdata")VIEWS.orderdata();});}
   if(gen!==OD.gen||biz!==activeBizId)return;
   OD.courierConnecting="";OD.courierOpen="";
   OD.courier={};OD.courierErr="";OD.courierCheckedAt=0;
@@ -10381,6 +10774,7 @@ function odCourierDisconnect(id){
    var map=odLoadCouriersMap();
    if(map[activeBizId])delete map[activeBizId][id];
    odSaveCouriersMap(map);
+   odDeleteConnFromAccount("courier",id,activeBizId);
    OD.courier={};OD.courierErr="";OD.courierMsg="";
    OD.courierCheckedAt=0;OD.courierOpen="";
    if(id==="steadfast")OD.courierBalance=null;
@@ -11593,8 +11987,8 @@ VIEWS.orderdata=function(){
    '<div class="od-gate-ic" aria-hidden="true">'+lineIcon("shield")+'</div>'+
    '<h3>'+esc(t("অ্যাডমিন যাচাই","Admin Verification"))+'</h3>'+
    '<div class="od-gate-sub">'+esc(t(
-    "আপনার main Gmail-এ কোড যাবে। কোড ছাড়া অর্ডার ডেটা দেখা যাবে না। একবার লগইন করলে ব্রাউজার বন্ধ করলেও ২৪ ঘণ্টা লগইন থাকবে।",
-    "The code will be sent to your main Gmail. Order data stays hidden without the code. Once logged in, you stay logged in for 24 hours, even after closing the browser."))+'</div>'+
+    "আপনার main Gmail-এ কোড যাবে। কোড ছাড়া অর্ডার ডেটা দেখা যাবে না, অ্যাকাউন্টে সেভ করা কানেকশনও খুলবে না। কোড দিলেই সেভ করা WooCommerce / কুরিয়ার কানেকশন অটো ফিরে আসবে — API key আবার বসাতে হবে না। একবার লগইন করলে ব্রাউজার বন্ধ করলেও ২৪ ঘণ্টা লগইন থাকবে।",
+    "The code will be sent to your main Gmail. Without the code, order data stays hidden and the connection saved to your account stays locked too. Enter the code and your saved WooCommerce / courier connection returns automatically — no need to re-enter the API key. Once logged in, you stay logged in for 24 hours, even after closing the browser."))+'</div>'+
    (OD.err?'<div class="bz-err" role="alert">'+esc(OD.err)+'</div>':"")+
    (OD.msg?'<div class="od-msg" role="status">'+esc(OD.msg)+'</div>':"")+
    (OD.restoring
@@ -11700,7 +12094,12 @@ VIEWS.orderdata=function(){
      ' · Secret: ••••••••'
    :esc(t("এই শপের ওয়েবসাইট এখনো কানেক্ট করা হয়নি।",
      "This shop's website is not connected yet.")))+
-  '<br>'+esc(t("অ্যাডমিন: ","Admin: "))+esc(OD.email)+'</div></div>'+
+  '<br>'+esc(t("অ্যাডমিন: ","Admin: "))+esc(OD.email)+
+  (odConnSyncLabel()
+   ?'<br><span class="od-connsync'+
+     (OD.connSync==="local"?" local":"")+'">'+
+     esc(odConnSyncLabel())+'</span>':"")+
+  '</div></div>'+
   '<div class="bz-row od-noprint">'+
   (conn?'<button class="bz-btn small" type="button" id="odRefresh"'+
    (OD.loading?" disabled":"")+'>'+lineIcon("refresh")+
@@ -11740,8 +12139,8 @@ VIEWS.orderdata=function(){
     "Key / Secret খালি রাখলে আগেরটাই থাকবে।",
     "Leave Key / Secret blank to keep the current ones."))+'</div>':"")+
    '<div class="bz-note">'+lineIcon("shield")+esc(t(
-    "Key আর Secret শুধু এই ডিভাইসে থাকে, আমাদের সার্ভারে যায় না। WooCommerce → Settings → Advanced → REST API থেকে Read permission-এর key বানিয়ে বসান।",
-    "The Key and Secret stay only on this device and never go to our server. Create a Read-permission key in WooCommerce → Settings → Advanced → REST API."))+'</div>'+
+    "একবার কানেক্ট করলে Key আর Secret আপনার অ্যাকাউন্টে সেভ থাকবে — যেকোনো ব্রাউজারে অ্যাকাউন্টে লগইন করে Order Data-র কোড দিলেই connected পাবেন, আবার বসাতে হবে না। কোড যাচাই ছাড়া কেউ তা পাবে না। WooCommerce → Settings → Advanced → REST API থেকে Read permission-এর key বানিয়ে বসান।",
+    "Once connected, the Key and Secret are saved to your account — on any browser, sign in to the account and pass the Order Data code check to be connected again, with nothing to re-enter. Nobody can retrieve them without the code check. Create a Read-permission key in WooCommerce → Settings → Advanced → REST API."))+'</div>'+
    '<div class="bz-row" style="margin-top:14px">'+
    '<button class="bz-btn primary" type="submit"'+
    (OD.connecting?" disabled":"")+'>'+lineIcon("checkCircle")+
@@ -11752,7 +12151,8 @@ VIEWS.orderdata=function(){
     '<button class="bz-btn danger" type="button" id="odDisconnect">'+
     lineIcon("trash")+esc(t("ডিসকানেক্ট","Disconnect"))+'</button>':"")+
    '</div></form></div>';}
- var presets=[["today","আজ","Today"],["7","শেষ ৭ দিন","Last 7 days"],
+ var presets=[["today","আজ","Today"],["yesterday","গতকাল","Yesterday"],
+  ["7","শেষ ৭ দিন","Last 7 days"],
   ["30","শেষ ৩০ দিন","Last 30 days"],["60","শেষ ৬০ দিন","Last 60 days"],
   ["90","শেষ ৯০ দিন","Last 90 days"],["180","শেষ ১৮০ দিন","Last 180 days"],
   ["365","শেষ ৩৬৫ দিন","Last 365 days"],["year","এই বছর","This Year"],
@@ -11787,14 +12187,18 @@ VIEWS.orderdata=function(){
    '<button class="bz-btn" type="button" id="odCsv">'+lineIcon("download")+
    esc(t("CSV ডাউনলোড","Download CSV"))+'</button></div></div>';}
  app.innerHTML=head+
+  (noShop?"":odCourierFeatureHtml())+
   statusHtml+
   (conn?odSyncBarHtml():"")+
   odCollectCardHtml()+
   (OD.okMsg?'<div class="od-msg" role="status">'+esc(OD.okMsg)+'</div>':"")+
   (OD.loadErr&&OD.orders?'<div class="bz-err" role="alert">'+
    esc(OD.loadErr)+'</div>':"")+
-  formHtml+(noShop?"":odCourierCardHtml())+filterHtml+
+  formHtml+filterHtml+
   '<div id="odResults"></div>';
+ /* restore account-saved connections (once per shop/login);
+    also uploads a device-only connection to the account */
+ odSyncConnectionsFromAccount();
  bindHeader();
  odRenderResults();
  /* status bar actions */
@@ -11829,6 +12233,7 @@ VIEWS.orderdata=function(){
   askBox(t("«"+odBizLabel()+"»-এর WordPress / WooCommerce কানেকশন ডিসকানেক্ট করবেন? এই শপের ওয়েবসাইট URL আর API Key / Secret মুছে যাবে, অন্য শপের কানেকশন থাকবে। হিসাবের ডেটা মুছবে না — পরে আবার কানেক্ট করতে পারবেন।",
    "Disconnect the WordPress / WooCommerce connection for \u201c"+odBizLabel()+"\u201d? This shop's website URL and API Key / Secret will be removed; other shops stay connected. Hisab data is untouched — you can reconnect later."),function(){
    var map=odLoadConns();delete map[activeBizId];odSaveConns(map);
+   odDeleteConnFromAccount("woo","",activeBizId);
    OD.gen++;OD.orders=null;OD.loadedKey="";OD.showConnect=false;OD.okMsg="";
    OD.page=1;OD.detailId=null;OD.allOrders=null;OD.allKey="";
    OD.syncing=false;OD.syncErr="";OD.courier={};
@@ -11840,6 +12245,14 @@ VIEWS.orderdata=function(){
  if(disc)disc.onclick=odDisconnectWoo;
  var discBar=$("odDisconnectBar");
  if(discBar)discBar.onclick=odDisconnectWoo;
+ var courierFeature=$("odCourierFeature");
+ if(courierFeature)courierFeature.onclick=function(){
+  OD.courierCardOpen=!OD.courierCardOpen;
+  VIEWS.orderdata();
+  if(OD.courierCardOpen){
+   var card=$("odCourierCard");
+   if(card&&card.scrollIntoView)
+    card.scrollIntoView({behavior:"smooth",block:"nearest"});}};
  /* courier connect card: selector + selected courier panel */
  Array.prototype.forEach.call(
   app.querySelectorAll("[data-od-courier-sel]"),function(b){
@@ -11912,6 +12325,7 @@ function odPreset(p){
  OD.preset=p;
  if(p==="all"){OD.from="";OD.to="";}
  else if(p==="today"){OD.from=td;OD.to=td;}
+ else if(p==="yesterday"){OD.from=dAdd(td,-1);OD.to=dAdd(td,-1);}
  else if(p==="year"){OD.from=td.slice(0,4)+"-01-01";OD.to=td;}
  else{OD.from=dAdd(td,-(Number(p)-1));OD.to=td;}
  OD.loadErr="";OD.page=1;
@@ -11966,7 +12380,11 @@ function odConnect(){
   if(odBizExists(biz)){
    var map=odLoadConns();
    map[biz]={site:site,key:key,secret:secret,savedAt:Date.now()};
-   odSaveConns(map);}
+   odSaveConns(map);
+   /* save to the account too: any browser, after account
+      sign-in + Order Data code, reconnects automatically */
+   odSaveConnToAccount("woo","",map[biz],biz)
+    .then(function(){if(U.view==="orderdata")VIEWS.orderdata();});}
   if(gen!==OD.gen||biz!==activeBizId)return;
   OD.connecting=false;OD.showConnect=false;
   OD.orders=r.orders;OD.truncated=r.truncated;
@@ -12015,6 +12433,7 @@ function odRestoreSession(){
    OD.restoring=false;OD.restoreToken="";
    OD.restoreExpiresAt=0;OD.restoreServerExpiresAt="";
    OD.err="";OD.msg="";
+   OD.connSync="";OD.connSyncDoneFor="";
    OD.orders=null;OD.loadedKey="";OD.loadErr="";
   }else{
    OD.restoring=false;OD.restoreToken="";OD.step=1;
@@ -12025,7 +12444,7 @@ function odRestoreSession(){
   if(U.view==="orderdata")VIEWS.orderdata();
   /* valid session on app open: website sales auto-sync into
      hisab / stock right away, no manual entry needed */
-  if(valid)odAutoSync(false);
+  if(valid){odSyncConnectionsFromAccount();odAutoSync(false);}
  },function(){
   /* network failure proves nothing about the token: stay
      locked, but keep the saved record so it can be
@@ -12080,7 +12499,9 @@ function odVerifyCode(){
   OD.expiresAt=odSaveSession(data.token,OD.email,OD.role,
    data.expiresAt||"",0);
   odScheduleExpiry(OD.expiresAt);
+  OD.connSync="";OD.connSyncDoneFor="";
   VIEWS.orderdata();
+  odSyncConnectionsFromAccount();
   odAutoSync(true);
  },function(){
   OD.gateBusy=false;OD.step=2;
