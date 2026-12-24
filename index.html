@@ -2822,7 +2822,7 @@ bn:{title:"সহজ হিসাব",subtitle:"দাম, লাভ ও ব্�
  rolesNote:"রোলসমূহ: সুপার অ্যাডমিন = সব নিয়ন্ত্রণ (অ্যাডমিন যোগ/বাদসহ) · অ্যাডমিন = দেখা, এডিট, ডিলিট · মডারেটর = দেখা + শুধু স্ট্যাটাস/নোট · এডিটর = দেখা + তথ্য এডিট (ডিলিট নয়) · ভিউয়ার = শুধু দেখা। রিভিউ প্রকাশ/প্রকাশ বন্ধ/প্রত্যাখ্যান শুধু অ্যাডমিন ও সুপার অ্যাডমিন করতে পারবেন; মডারেটর রিভিউ পড়া হয়েছে হিসেবে চিহ্নিত করতে পারবেন।",
  roleNames:{superadmin:"সুপার অ্যাডমিন",admin:"অ্যাডমিন",moderator:"মডারেটর",editor:"এডিটর",viewer:"ভিউয়ার (শুধু দেখা)"},
  setupTitle:"ব্যাকএন্ড সেটআপ (Google Sheet)",
- setupSub:"ব্যাকএন্ড ইতিমধ্যে কানেক্ট করা আছে — সব ভিজিটরের ফর্ম, রিভিউ আর অ্যাডমিন লগইন (OTP) সরাসরি আপনার Google Sheet-এ যাবে, নতুন করে সেটআপ লাগবে না। অ্যাকাউন্ট সাইন ইন কোড (main Gmail-এ কোড) আর Order Data-র WooCommerce / কুরিয়ার কানেকশন অ্যাকাউন্টে সেভ (যেকোনো ব্রাউজারে আবার API key না বসিয়ে connected পাওয়া) চালু করতে নিচের সর্বশেষ Apps Script কোডটা ডিপ্লয় করা থাকতে হবে — Deploy → Manage deployments → Edit → New version করলে একই URL থাকবে। নিচের ধাপগুলো শুধু রেফারেন্সের জন্য — ভবিষ্যতে আবার ডিপ্লয় করতে হলে কাজে লাগবে।",
+ setupSub:"ব্যাকএন্ড ইতিমধ্যে কানেক্ট করা আছে — সব ভিজিটরের ফর্ম, রিভিউ আর অ্যাডমিন লগইন (OTP) সরাসরি আপনার Google Sheet-এ যাবে, নতুন করে সেটআপ লাগবে না। অ্যাকাউন্ট সাইন ইন কোড (main Gmail-এ কোড) আর Order Data-র WooCommerce / কুরিয়ার কানেকশন অ্যাকাউন্টে সেভ চালু করতে নিচের সর্বশেষ Apps Script কোডটা ডিপ্লয় করা থাকতে হবে — Deploy → Manage deployments → Edit → New version করলে একই URL থাকবে। নিচের ধাপগুলো শুধু রেফারেন্সের জন্য — ভবিষ্যতে আবার ডিপ্লয় করতে হলে কাজে লাগবে।",
  endpointLabel:"Apps Script Web App URL",
  endpointHint:"কানেক্ট করা URL-টি কোডেই বসানো আছে, তাই সবার জন্য চালু। এখানে অন্য URL সেভ করলে শুধু এই ডিভাইসে টেস্টের জন্য সেটি ব্যবহার হবে; মুছে ফেললে আবার কানেক্ট করা URL-টাই চলবে।",
  endpointSave:"URL সেভ করুন",endpointTest:"সংযোগ টেস্ট করুন",endpointClear:"মুছে ফেলুন",
@@ -3162,7 +3162,7 @@ en:{title:"Shohoj Hisab",subtitle:"Price, profit & business accounts",
  rolesNote:"Roles: Super Admin = full control (including managing admins) · Admin = view, edit, delete · Moderator = view + status/note only · Editor = view + edit fields (no delete) · Viewer = view only. Only Admin and Super Admin can publish, unpublish or reject reviews; Moderators can mark reviews read.",
  roleNames:{superadmin:"Super Admin",admin:"Admin",moderator:"Moderator",editor:"Editor",viewer:"Viewer (view only)"},
  setupTitle:"Backend Setup (Google Sheet)",
- setupSub:"The backend is already connected — every visitor's form submissions, feedback and admin OTP login go straight to your Google Sheet, no setup needed. The account sign-in code (code emailed to the main Gmail) and account-saved Order Data WooCommerce / courier connections (connected again on any browser without re-entering the API key) need the latest Apps Script code below deployed — Deploy → Manage deployments → Edit → New version keeps the same URL. The steps below are kept for reference, in case you ever need to redeploy.",
+ setupSub:"The backend is already connected — every visitor's form submissions, feedback and admin OTP login go straight to your Google Sheet, no setup needed. The account sign-in code (code emailed to the main Gmail) and account-saved Order Data WooCommerce / courier connections need the latest Apps Script code below deployed — Deploy → Manage deployments → Edit → New version keeps the same URL. The steps below are kept for reference, in case you ever need to redeploy.",
  endpointLabel:"Apps Script Web App URL",
  endpointHint:"The connected URL is built into the code, so it works for all visitors. Saving a different URL here only overrides it on this device for testing; clearing it restores the connected URL.",
  endpointSave:"Save URL",endpointTest:"Test connection",endpointClear:"Clear",
@@ -7249,19 +7249,51 @@ html[data-theme="dark"] .od-courier-feature .ic{color:#c7d2fe}
 .od-connsync.local{color:var(--amber)}
 /* each order is its own separated card row, so one order never
    blends into the next; the whole row/card opens its detail page */
-.od-table{width:100%;border-collapse:separate;border-spacing:0 10px;font-size:14px;margin-top:2px}
+/* desktop order list: fixed column widths so a long product name
+   can never squeeze the order id / date / phone into breaking
+   mid-number, and every cell left-aligned under its own heading
+   (the global table style right-aligns cells, which is what
+   pushed the date, name and product away from their headings) */
+.od-table{width:100%;border-collapse:separate;border-spacing:0 10px;font-size:14px;margin-top:2px;
+  table-layout:fixed}
 .od-table th{text-align:left;color:var(--muted);font-size:12px;font-weight:800;padding:8px 10px 2px;
   white-space:nowrap}
-.od-table td{padding:15px 10px;vertical-align:top;line-height:1.55;overflow-wrap:anywhere;
+.od-table th:first-child{padding-left:14px}
+.od-table th:nth-child(1){width:76px}
+.od-table th:nth-child(2){width:132px}
+.od-table th:nth-child(3){width:156px}
+.od-table th:nth-child(5){width:92px}
+.od-table th:nth-child(6){width:80px}
+.od-table th:nth-child(7){width:124px}
+@media(min-width:1200px){
+ .od-table th:nth-child(1){width:84px}
+ .od-table th:nth-child(2){width:142px}
+ .od-table th:nth-child(3){width:172px}
+ .od-table th:nth-child(5){width:106px}
+ .od-table th:nth-child(6){width:88px}
+ .od-table th:nth-child(7){width:134px}}
+.od-table td{text-align:left;padding:15px 10px;vertical-align:top;line-height:1.55;
+  overflow-wrap:break-word;
   background:var(--card2);border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line)}
-.od-table td:first-child{border-left:1.5px solid var(--line);border-radius:15px 0 0 15px;padding-left:14px}
-.od-table td:last-child{border-right:1.5px solid var(--line);border-radius:0 15px 15px 0;padding-right:14px}
+.od-table td:first-child{border-left:1.5px solid var(--line);border-radius:15px 0 0 15px;
+  padding-left:14px;white-space:nowrap}
+.od-table td:last-child{border-right:1.5px solid var(--line);border-radius:0 15px 15px 0;
+  padding-right:34px;position:relative}
+.od-table .od-chev{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin:0}
 .od-table .sub{color:var(--muted);font-size:12.5px}
+.od-table .od-phone{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.od-table .od-email{overflow-wrap:anywhere}
+/* the list needs more room than the 860px column the rest of the
+   page sits in, so on desktop the list card alone breaks out
+   wider; the phone card list below is untouched */
+@media(min-width:900px){
+ #odListCard{width:min(1180px,calc(100vw - 48px));margin-left:50%;
+  transform:translateX(-50%)}}
 /* a date, a time and an amount are single units: they must never
    break across lines (that split "ডিসেম্বর" and could split an
    amount in a narrow column) — wrapping happens between units */
 .od-date,.od-time,.od-amt{white-space:nowrap;overflow-wrap:normal;word-break:normal}
-.od-table td.od-datecell{min-width:126px}
+.od-table td.od-datecell{white-space:normal}
 .od-table td.od-amtcell{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 .bz-stat .v.od-num{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 .od-ocard .r2 .meta{min-width:0}
@@ -7284,7 +7316,10 @@ html[data-theme="dark"] .od-courier-feature .ic{color:#c7d2fe}
 .od-ocard .r2{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px;
   border-top:1px solid var(--line);padding-top:10px}
 .od-ocard .tot{font-weight:800;font-size:17px;white-space:nowrap}
-@media(max-width:759px){.od-tablewrap{display:none}.od-cards{display:block}}
+/* below desktop width the 7-column table cannot fit without
+   squeezing, so the card list (already right on phones) takes
+   over up to 899px */
+@media(max-width:899px){.od-tablewrap{display:none}.od-cards{display:block}}
 /* pagination: per-page selector above, page numbers below */
 .od-listhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .od-perpage{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13.5px;font-weight:700}
@@ -7397,6 +7432,15 @@ html[data-theme="dark"] .od-courier-feature .ic{color:#c7d2fe}
   #bizNav,#calculatorWrap,.bz-headbtns,.bz-back,.bz-noprint,.od-noprint,#menuDropdown,.menwrap{display:none!important}
   body{padding-bottom:0;background:#fff}
   .bz-card,.bz-stat,.bz-entry{box-shadow:none}
+  #odListCard{width:auto;margin-left:0;transform:none}
+  .od-tablewrap{display:block}
+  .od-cards{display:none}
+  .od-table{font-size:12px}
+  .od-table td{padding:9px 6px}
+  .od-table td:first-child{padding-left:9px}
+  .od-table td:last-child{padding-right:24px}
+  .od-table th{padding:6px 6px 2px}
+  .od-table th:first-child{padding-left:9px}
 }
 </style>
 <div id="bizApp" hidden></div>
@@ -7605,6 +7649,9 @@ function cleanEntry(e){
        so re-syncing can never double-count the same order */
     wooOrderId:e.wooOrderId?String(e.wooOrderId):"",
     source:e.source==="woo"?"woo":"",
+    /* collected via আজকের হিসাব যুক্ত করুন: stays in the hisab
+       while processing, auto-sync never removes it */
+    wooBooked:!!e.wooBooked,
     wooStock:(e.wooStock&&typeof e.wooStock==="object"&&
       !Array.isArray(e.wooStock))?e.wooStock:null,
     createdAt:num(e.createdAt)||Date.now()};}
@@ -9047,8 +9094,8 @@ VIEWS.stock=function(){
     '<div class="stock-info" role="note"><h4>'+lineIcon("warehouse")+
     esc(t("স্টক বারবার আপডেট করতে হবে না",
           "No need to update stock again and again"))+'</h4><p>'+
-    esc(t("প্রোডাক্ট একবার যোগ করলেই হবে। প্রতিদিনের বিক্রির হিসাব (নতুন হিসাব) দেওয়ার সময় কোন প্রোডাক্ট কতটা বিক্রি হয়েছে সিলেক্ট করলেই স্টক থেকে অটো বাদ যাবে (স্টক আউট), আর পণ্য কেনার হিসাব দিলে স্টকে অটো যোগ হবে (স্টক ইন)। ওয়েবসাইট কানেক্ট করা থাকলে অর্ডার এলেই স্টক বাদ যাবে আর সম্পন্ন হলে বিক্রি যোগ হবে, অথবা ড্যাশবোর্ড / হিসাব / অর্ডার ডেটায় «আজকের হিসাব যুক্ত করুন» বাটনে এক ক্লিকেই (তারিখ বেছে আগের দিনেরটাও) সব জায়গায় যুক্ত হবে — আলাদা করে হিসাব দিতে হবে না।",
-          "Just add each product once. When you enter your daily sales (New Entry) and select which products sold and how many, they are deducted from stock automatically (stock out) — and a product purchase entry adds to stock automatically (stock in). If your website is connected, stock is deducted when an order arrives and the sale is added when it completes, or one click on Collect Today's Data (Dashboard / Entries / Order Data, with a date range for forgotten days) updates every place at once — no separate entry needed."))+
+    esc(t("প্রোডাক্ট একবার যোগ করলেই হবে। প্রতিদিনের বিক্রির হিসাব (নতুন হিসাব) দেওয়ার সময় কোন প্রোডাক্ট কতটা বিক্রি হয়েছে সিলেক্ট করলেই স্টক থেকে অটো বাদ যাবে (স্টক আউট), আর পণ্য কেনার হিসাব দিলে স্টকে অটো যোগ হবে (স্টক ইন)। ওয়েবসাইট কানেক্ট করা থাকলে অর্ডার এলেই স্টক বাদ যাবে আর সম্পন্ন হলে বিক্রি যোগ হবে, অথবা ড্যাশবোর্ড / হিসাব / অর্ডার ডেটায় «আজকের হিসাব যুক্ত করুন» বাটনে ক্লিক করলেই প্রক্রিয়াধীন অর্ডারসহ সব হিসাব সেকশনে যোগ হয়ে যাবে (তারিখ বেছে আগের দিনেরটাও) — আলাদা করে হিসাব দিতে হবে না।",
+          "Just add each product once. When you enter your daily sales (New Entry) and select which products sold and how many, they are deducted from stock automatically (stock out) — and a product purchase entry adds to stock automatically (stock in). If your website is connected, stock is deducted when an order arrives and the sale is added when it completes, or one click on Collect Today's Data (Dashboard / Entries / Order Data, with a date range for forgotten days) adds everything, processing orders included, straight into the Entries section — no separate entry needed."))+
     '</p></div>'+
     (typeof odSyncMiniHtml==="function"?odSyncMiniHtml():"")+
     productsHtml("stock");
@@ -9537,11 +9584,11 @@ function odConnSyncLabel(){
   return t("অ্যাকাউন্টের সেভ করা কানেকশন আনা হচ্ছে…",
    "Restoring the connection saved to your account…");
  if(OD.connSync==="saved")
-  return t("✓ কানেকশন অ্যাকাউন্টে সেভ করা আছে — যেকোনো ব্রাউজারে অ্যাকাউন্টে লগইন করে কোড দিলেই connected পাবেন, API key আবার বসাতে হবে না।",
-   "✓ Connection saved to your account — on any browser, sign in to the account and enter the code to be connected again, with no need to re-enter the API key.");
+  return t("✓ কানেকশন অ্যাকাউন্টে সেভ করা আছে।",
+   "✓ Connection saved to your account.");
  if(OD.connSync==="local")
-  return t("কানেকশন এই ব্রাউজারে সেভ আছে, অ্যাকাউন্টে এখনো সেভ হয়নি — সর্বশেষ backend (Apps Script) কোড ডিপ্লয় হলেই অটো সেভ হয়ে যাবে, key আবার বসাতে হবে না।",
-   "The connection is saved in this browser but not to the account yet — it will save automatically once the latest backend (Apps Script) code is deployed, with no need to re-enter the key.");
+  return t("কানেকশন এই ব্রাউজারে সেভ আছে।",
+   "Connection saved in this browser.");
  return "";}
 function odServerOld(data){
  return !!(data&&(data.code==="unauthorized"||
@@ -10606,8 +10653,8 @@ function odCourierCardHtml(){
    :'<span class="od-live off">'+esc(t("কানেক্ট করা হয়নি","Not connected"))+
     '</span>')+'</h3>'+
   '<div class="bz-sub">'+esc(t(
-   "আপনি যে কুরিয়ার ব্যবহার করেন সেটা সিলেক্ট করে API কানেক্ট করুন — একাধিক কুরিয়ারও একসাথে কানেক্ট রাখা যাবে। প্রতিটা শপের কানেকশন আলাদা; কোনো ডিফল্ট key নেই, যার যার অ্যাকাউন্টের credential সে-ই বসাবে। একবার কানেক্ট করলে credential অ্যাকাউন্টে সেভ থাকবে — যেকোনো ব্রাউজারে অ্যাকাউন্টে লগইন করে Order Data-র কোড দিলেই connected পাবেন, API key/secret আবার বসাতে হবে না। প্রতিটা অর্ডারের পাশে ডেলিভারি / রিটার্ন / বাতিল স্ট্যাটাস অটো আপডেট হবে।",
-   "Select the courier you use and connect its API — several couriers can stay connected at once. Each shop connects separately; there is no default key, each account owner enters their own credentials. Once connected, the credentials are saved to your account — on any browser, sign in to the account and pass the Order Data code check to be connected again, with no need to re-enter the API key/secret. Delivery / return / cancelled status will update automatically beside each order."))+
+   "আপনি যে কুরিয়ার ব্যবহার করেন সেটা সিলেক্ট করে API কানেক্ট করুন — একাধিক কুরিয়ারও একসাথে কানেক্ট রাখা যাবে। প্রতিটা শপের কানেকশন আলাদা; কোনো ডিফল্ট key নেই, যার যার অ্যাকাউন্টের credential সে-ই বসাবে। প্রতিটা অর্ডারের পাশে ডেলিভারি / রিটার্ন / বাতিল স্ট্যাটাস অটো আপডেট হবে।",
+   "Select the courier you use and connect its API — several couriers can stay connected at once. Each shop connects separately; there is no default key, each account owner enters their own credentials. Delivery / return / cancelled status will update automatically beside each order."))+
   (OD.courierCheckedAt
    ?"<br>"+esc(t("কুরিয়ার স্ট্যাটাস শেষ আপডেট: ",
       "Courier status last updated: "))+
@@ -10657,9 +10704,10 @@ function odCourierCardHtml(){
      "ঘর খালি রাখলে আগের credential-ই থাকবে।",
      "Leave a field blank to keep the current credential."))+'</div>':"")+
    '<div class="bz-note">'+lineIcon("shield")+esc(
-    t(def.where[0],def.where[1])+" "+t(
-    "Credential আপনার অ্যাকাউন্টে সেভ থাকবে, যাতে যেকোনো ব্রাউজারে আবার বসাতে না হয় — কিন্তু Order Data-র কোড যাচাই ছাড়া কেউ তা পাবে না। এখান থেকে শুধু স্ট্যাটাস পড়া হয় — পার্সেল বুক বা বাতিল করা হয় না।",
-    "Credentials are saved to your account so they never have to be re-entered on another browser — but nobody can retrieve them without passing the Order Data code check. Only status is read here — no parcel is booked or cancelled."))+'</div>'+
+    t(def.where[0],def.where[1])+" "+
+    (conn?t("কানেকশন অ্যাকাউন্টে সেভ করা আছে। ","Connection saved to your account. "):"")+t(
+    "এখান থেকে শুধু স্ট্যাটাস পড়া হয় — পার্সেল বুক বা বাতিল করা হয় না।",
+    "Only status is read here — no parcel is booked or cancelled."))+'</div>'+
    '<div class="bz-row" style="margin-top:14px">'+
    '<button class="bz-btn primary" type="submit"'+
    (OD.courierConnecting?" disabled":"")+'>'+lineIcon("checkCircle")+
@@ -11027,14 +11075,14 @@ function odOrderAmounts(o){
  var shipNet=round2(Math.max(0,total-refund-sales));
  return{total:total,shipping:shipping,refund:refund,
   sales:sales,shipNet:shipNet,net:round2(total-refund)};}
-function odSyncEntriesFor(o,site,existing,existingShip){
+function odSyncEntriesFor(o,site,existing,existingShip,dsOverride){
  var items=[],unmatched=[];
  (Array.isArray(o.line_items)?o.line_items:[]).forEach(function(li){
   var qty=Math.max(1,Math.round(num(li.quantity)||1));
   var p=odMatchProduct(li);
   if(p)items.push({productId:p.id,name:p.name,qty:qty});
   else if(li.name)unmatched.push(li.name+" ×"+qty);});
- var amt=odOrderAmounts(o),ds=odCompletedDs(o);
+ var amt=odOrderAmounts(o),ds=dsOverride||odCompletedDs(o);
  var baseNote=t("ওয়েবসাইট অর্ডার #","Website order #")+(o.number||o.id)+
   (odCustomer(o)?" · "+odCustomer(o):"");
  var note=baseNote+
@@ -11048,6 +11096,7 @@ function odSyncEntriesFor(o,site,existing,existingShip){
   from:ds,to:ds,period:"day",
   orders:1,items:items,note:note,pay:odPayCode(o),
   wooOrderId:odHost(site)+"#"+o.id,source:"woo",
+  wooBooked:existing?!!existing.wooBooked:false,
   wooStock:existing?existing.wooStock:null,
   createdAt:existing?existing.createdAt:Date.now()});
  var ship=null;
@@ -11088,16 +11137,19 @@ function odSyncApplyStock(entry,dir){
  return moved;}
 function odSameSyncEntry(a,b){
  return a.amount===b.amount&&a.from===b.from&&a.note===b.note&&
-  a.pay===b.pay&&a.catId===b.catId&&
+  a.pay===b.pay&&a.catId===b.catId&&!!a.wooBooked===!!b.wooBooked&&
   JSON.stringify(a.items)===JSON.stringify(b.items);}
-function odApplySync(orders,site,since,reservations){
+function odApplySync(orders,site,since,reservations,bookLive){
  /* shared by auto-sync and Collect Today's Data, so the two
     can never double-count: strictly one sales entry (+ one
     delivery entry when there is a charge) per shop + website
     order id, and stock moves exactly once per order.
     - ordered (pending / processing / on-hold / any other
       live status): stock is deducted right away and held as
-      a reservation — no sale in the hisab yet;
+      a reservation — no sale in the hisab yet, UNLESS this
+      is a Collect click (bookLive) or the order was already
+      collected (wooBooked): then the sale joins the hisab
+      section on its order date right away;
     - completed / delivered: the sale joins hisab / report /
       dashboard and the reserved stock becomes the sale's
       stock-out, with no second deduction;
@@ -11141,7 +11193,8 @@ function odApplySync(orders,site,since,reservations){
     dropEntry(existing);dropEntry(existingShip);
     restoreReservation(key);removed++;}
    return;}
-  if(o.status!=="completed"){
+  var booked=!!bookLive||!!(existing&&existing.wooBooked);
+  if(o.status!=="completed"&&!booked){
    /* ordered but not delivered yet: reserve the stock */
    if(odOrderDs(o)<since&&!existing&&!res){skippedOld++;return;}
    var built0=odSyncEntriesFor(o,site,existing,existingShip);
@@ -11161,9 +11214,11 @@ function odApplySync(orders,site,since,reservations){
    reservations[key]={items:items0,stock:ded.stock};
    reservationChanged=true;stockOut+=ded.moved;reserved++;
    return;}
-  if(odCompletedDs(o)<since&&!existing&&!existingShip&&!res){
+  var bookDs=booked?odOrderDs(o):odCompletedDs(o);
+  if(bookDs<since&&!existing&&!existingShip&&!res){
    skippedOld++;return;}
-  var built=odSyncEntriesFor(o,site,existing,existingShip);
+  var built=odSyncEntriesFor(o,site,existing,existingShip,bookDs);
+  if(built.sales&&booked)built.sales.wooBooked=true;
   if(!built.sales||!(built.amounts.net>0)){
    /* fully refunded but still marked completed: nothing to keep */
    if(existing||existingShip||res){
@@ -11282,8 +11337,8 @@ function odSyncBarHtml(){
   '<span class="od-live"><i></i>Live</span></div>'+
   '<div class="t2'+(OD.syncErr&&!OD.syncing?" err":"")+'">'+esc(line2)+
   '<br>'+esc(t(
-   dateLabel(meta.since)+" থেকে অর্ডার এলে মিলে যাওয়া পণ্যের স্টক অটো বাদ যায়, সম্পন্ন হলে বিক্রির হিসাবে যোগ হয়। বাতিল / রিটার্ন হলে হিসাব থেকে বাদ গিয়ে স্টক ফিরে আসে।",
-   "Completed orders from "+dateLabel(meta.since)+" deduct matched stock when ordered and join sales when completed. Cancelled / returned orders leave the hisab and their stock comes back."))+
+   dateLabel(meta.since)+" থেকে অর্ডার এলে মিলে যাওয়া পণ্যের স্টক অটো বাদ যায়, সম্পন্ন হলে বিক্রির হিসাবে যোগ হয়। «আজকের হিসাব যুক্ত করুন» ক্লিক করলে প্রক্রিয়াধীন অর্ডারও হিসাবে যোগ হয়। বাতিল / রিটার্ন হলে হিসাব থেকে বাদ গিয়ে স্টক ফিরে আসে।",
+   "Completed orders from "+dateLabel(meta.since)+" deduct matched stock when ordered and join sales when completed. Collect Today\u2019s Data adds processing orders to the hisab too. Cancelled / returned orders leave the hisab and their stock comes back."))+
   '</div></div>'+
   '<button class="bz-btn primary" type="button" id="odSyncNow"'+
   (OD.syncing?" disabled":"")+'>'+lineIcon("refresh")+
@@ -11304,15 +11359,19 @@ function odSyncMiniHtml(){
    Click-only, never automatic: one tap fetches every order
    created or touched today (Dhaka) from this shop's connected
    website and folds it into hisab / stock / report / dashboard
-   through the same odApplySync the auto-sync uses — completed
-   orders become sales (+ delivery-charge income) with matched
-   stock deducted, cancelled / refunded / returned orders are
-   removed and their stock restored, partial refunds are
-   deducted. Dedupe is by website + order id, so clicking
-   again the same day adds only new or changed orders and
-   never doubles anything. Pending / processing / on-hold
-   orders are counted in the summary but are NOT sales yet —
-   they join the hisab when they complete. */
+   through the same odApplySync the auto-sync uses, with
+   bookLive on: every live order in the range (pending /
+   processing / on-hold / completed) becomes a sale
+   (+ delivery-charge income) in the হিসাব section on its
+   order date, with matched stock deducted exactly once;
+   cancelled / refunded / returned orders are removed and
+   their stock restored, partial refunds are deducted.
+   Dedupe is by website + order id, so clicking again the
+   same day adds only new or changed orders and never
+   doubles anything. A collected order stays in the hisab
+   while it is processing (wooBooked) — auto-sync updates
+   it but never removes it; only cancel/return does. After
+   collecting, the হিসাব section opens automatically. */
 function odModifiedDs(o){
  return odGmtDs(o.date_modified_gmt)||
   String(o.date_modified||"").slice(0,10);}
@@ -11329,8 +11388,8 @@ function odCollectCardHtml(){
  var sum=(typeof OD!=="undefined"&&OD.todaySummary&&
   OD.todaySummary.biz===activeBizId)?OD.todaySummary:null;
  var sub=conn?t(
-   "এক ক্লিকে ওয়েবসাইটের অর্ডার থেকে বিক্রি, ডেলিভারি চার্জ আর স্টক হিসাব, স্টক, রিপোর্ট ও ড্যাশবোর্ডে যুক্ত হবে — কোথাও আলাদা করে বসাতে হবে না। অর্ডার এলেই স্টক বাদ যাবে, সম্পন্ন হলে বিক্রিতে যোগ হবে। এক-দুই দিন ভুলে গেলে তারিখ বেছে সেই দিনের হিসাবও যুক্ত করা যাবে; আগেই যোগ করা অর্ডার আবার যোগ হবে না, মুছবেও না।",
-   "One click adds website orders — sales, delivery charges and stock — to Entries, Stock, Report and Dashboard, with nothing to enter place by place. Stock is deducted when an order arrives and the sale is added when it completes. Forgot a day or two? Pick the dates and collect that range too; orders already added are never added again and never deleted.")
+   "বাটনে ক্লিক করলেই ওয়েবসাইটের অর্ডার বিক্রি, ডেলিভারি চার্জ আর স্টকসহ হিসাব সেকশনে যোগ হয়ে যাবে — প্রক্রিয়াধীন অর্ডারও। বাতিল / রিটার্ন অর্ডার হিসাবে থাকবে না, পরে বাতিল হলে অটো বাদ যাবে। এক-দুই দিন ভুলে গেলে তারিখ বেছে সেই দিনের হিসাবও যুক্ত করা যাবে; আগেই যোগ করা অর্ডার আবার যোগ হবে না।",
+   "One click adds website orders — sales, delivery charges and stock, processing orders included — straight into the Entries section. Cancelled / returned orders never stay in the hisab; if one is cancelled later it is removed automatically. Forgot a day or two? Pick the dates and collect that range too; orders already added are never added again.")
   :t("আগে অর্ডার ডেটায় ঢুকে এই শপের WordPress / WooCommerce ওয়েবসাইট কানেক্ট করুন — তারপর এক ক্লিকে অর্ডারের হিসাব এখানে যুক্ত হবে, প্রতিদিন হাতে বসাতে হবে না।",
    "First enter Order Data and connect this shop's WordPress / WooCommerce website — then one click adds the orders here, with no manual daily entry.");
  return '<div class="od-collect od-noprint'+(OD.collecting?" busy":"")+'">'+
@@ -11447,11 +11506,8 @@ function odTodaySummaryHtml(sum){
   "নতুন কিছু যোগ হয়নি — এই হিসাব আগেই যুক্ত আছে। আগের যোগ করা অর্ডার মুছে যায়নি, ডাবলও যোগ হয়নি।",
   "Nothing new was added — this data was already collected. Previously added orders were not deleted and nothing was doubled."));
  if(sum.pendingLike)lines.push(t(
-  "অপেক্ষমাণ / প্রক্রিয়াধীন / হোল্ডে "+sum.pendingLike+"টি অর্ডারের স্টক বাদ গেছে, কিন্তু বিক্রিতে এখনো যোগ হয়নি — সম্পন্ন হলে আবার ক্লিক করলেই বিক্রি যোগ হবে, স্টক দ্বিতীয়বার বাদ যাবে না।",
-  "Stock was deducted for "+sum.pendingLike+" pending / processing / on-hold order(s), but they are not sales yet — click again once they complete and the sale is added with no second stock deduction."));
- if(sum.completedAfterRange)lines.push(t(
-  "এই তারিখের "+sum.completedAfterRange+"টি অর্ডার পরে সম্পন্ন হয়েছে — সেগুলোর বিক্রিও যুক্ত হয়েছে (সম্পন্নের তারিখে)।",
-  sum.completedAfterRange+" order(s) from this range completed later — their sales were added too (on the completion date)."));
+  "অপেক্ষমাণ / প্রক্রিয়াধীন / হোল্ডে "+sum.pendingLike+"টি অর্ডারও হিসাবে যোগ হয়েছে — পরে বাতিল / রিটার্ন হলে হিসাব থেকে অটো বাদ যাবে, স্টক ফিরে আসবে।",
+  sum.pendingLike+" pending / processing / on-hold order(s) were added to the hisab too — if one is cancelled / returned later it leaves the hisab automatically and its stock comes back."));
  if(sum.unmatchedItems)lines.push(t(
   sum.unmatchedItems+"টি পণ্য স্টকের পণ্যের নাম/SKU-র সাথে মেলেনি — বিক্রি যোগ হয়েছে, কিন্তু সেই পণ্যের স্টক বাদ যায়নি। স্টকে একই নামে পণ্য রাখলে পরেরবার স্টকও বাদ যাবে।",
   sum.unmatchedItems+" item(s) did not match a stock product name/SKU — the sale was added but that stock was not deducted. Keep the same product name in Stock and it will deduct next time."));
@@ -11463,8 +11519,8 @@ function odTodaySummaryHtml(sum){
   "Too many orders — collected from the latest 5,000. Pick a smaller date range and click again."));
  return '<div class="od-today-grid">'+
   stat(rangeWord+t(" অর্ডার"," Orders"),String(sum.rangeOrders))+
-  stat(t("সম্পন্ন অর্ডার","Completed Orders"),
-   String(sum.completedInRange))+
+  stat(t("হিসাবে যোগ হওয়া অর্ডার","Orders in Hisab"),
+   String(sum.bookedInRange!=null?sum.bookedInRange:sum.completedInRange))+
   stat(t("বিক্রি (ডেলিভারি চার্জসহ)","Sales (incl. delivery)"),
    fmt(sum.salesNet))+
   stat(t("স্টক আপডেট","Stock Update"),
@@ -11476,8 +11532,8 @@ function odTodaySummaryHtml(sum){
   '<div>'+esc(t("পণ্য বিক্রি ","Product sales "))+esc(fmt(sum.productSales))+
   " · "+esc(t("ডেলিভারি চার্জ ","Delivery charge "))+esc(fmt(sum.shipping))+
   (sum.codOrders?" · COD "+esc(fmt(sum.codAmount))+" ("+
-   esc(t(sum.codOrders+"টি সম্পন্ন অর্ডার",
-     sum.codOrders+" completed order(s)"))+")":"")+
+   esc(t(sum.codOrders+"টি অর্ডার",
+     sum.codOrders+" order(s)"))+")":"")+
   (sum.refundAmount?" · "+esc(t("রিফান্ড বাদ ","Refunds deducted "))+
    esc(fmt(sum.refundAmount)):"")+
   '</div></div>';}
@@ -11534,7 +11590,7 @@ function odCollectToday(){
   var relevant=(r.orders||[]).filter(function(o){
    return odCollectRelevant(o,from,to);});
   var result=odApplySync(relevant,conn.site,meta.since,
-   meta.reservations||(meta.reservations={}));
+   meta.reservations||(meta.reservations={}),true);
   if(result.added||result.updated||result.removed||
    result.reservationChanged)saveDB();
   var map=odLoadSyncMeta();
@@ -11544,7 +11600,7 @@ function odCollectToday(){
   odSaveSyncMeta(map);
   OD.syncErr="";OD.allOrders=null;OD.allKey="";
   var byStatus={},rangeOrders=0,olderTouched=0,pendingLike=0;
-  var completedInRange=0,completedAfterRange=0;
+  var completedInRange=0,bookedInRange=0;
   var salesNet=0,productSales=0,shipping=0;
   var codOrders=0,codAmount=0,refundAmount=0,unmatchedItems=0;
   relevant.forEach(function(o){
@@ -11556,11 +11612,11 @@ function odCollectToday(){
      o.status==="on-hold")pendingLike++;
    }else olderTouched++;
    var amt=odOrderAmounts(o);
-   if(o.status==="completed"&&completed>=meta.since){
-    if(completed>to&&created>=from&&created<=to)
-     completedAfterRange++;
-    if(completed>=from&&completed<=to){
-     completedInRange++;
+   var terminal=["cancelled","refunded","failed"].indexOf(o.status)>=0;
+   if(!terminal&&created>=meta.since&&amt.net>0){
+    if(created>=from&&created<=to){
+     bookedInRange++;
+     if(o.status==="completed")completedInRange++;
      salesNet=round2(salesNet+amt.net);
      productSales=round2(productSales+amt.sales);
      shipping=round2(shipping+amt.shipNet);
@@ -11577,8 +11633,7 @@ function odCollectToday(){
    at:Date.now(),site:conn.site,
    rangeOrders:rangeOrders,byStatus:byStatus,
    olderTouched:olderTouched,pendingLike:pendingLike,
-   completedInRange:completedInRange,
-   completedAfterRange:completedAfterRange,
+   completedInRange:completedInRange,bookedInRange:bookedInRange,
    salesNet:salesNet,productSales:productSales,shipping:shipping,
    codOrders:codOrders,codAmount:codAmount,
    refundAmount:refundAmount,unmatchedItems:unmatchedItems,
@@ -11590,11 +11645,10 @@ function odCollectToday(){
    skippedOld:result.skippedOld,
    stockOut:result.stockOut,stockBack:result.stockBack};
   OD.todaySummary=sum;
-  if(U.view==="orderdata"){
-   VIEWS.orderdata();
-   odLoadOrders(true);
-   odCourierRefresh(OD.orders,false);
-  }else refresh();
+  /* clicking যুক্ত করুন adds the orders and opens the হিসাব
+     section itself, so the added entries are right there
+     under the summary — no extra tap needed */
+  go("list");
   odShowTodaySummary(sum);
  },function(e){
   if(gen!==OD.gen||biz!==activeBizId)return;
@@ -11910,8 +11964,8 @@ function odResultsHtml(){
      esc(odOrderDateLabel(o))+'</span>'+
      '<br><span class="sub od-time">'+esc(odOrderTime(o))+'</span></td>'+
      '<td><span class="custname">'+esc(odCustomer(o))+'</span>'+
-     (b.phone?'<br><span class="sub">'+esc(b.phone)+'</span>':"")+
-     (b.email?'<br><span class="sub">'+esc(b.email)+'</span>':"")+'</td>'+
+     (b.phone?'<br><span class="sub od-phone">'+esc(b.phone)+'</span>':"")+
+     (b.email?'<br><span class="sub od-email">'+esc(b.email)+'</span>':"")+'</td>'+
      '<td>'+odItems(o,"<br>")+'</td>'+
      '<td>'+esc(o.payment_method_title||"")+'</td>'+
      '<td class="od-amtcell"><b class="od-amt">'+esc(odMoney(o))+'</b></td>'+
@@ -11987,8 +12041,8 @@ VIEWS.orderdata=function(){
    '<div class="od-gate-ic" aria-hidden="true">'+lineIcon("shield")+'</div>'+
    '<h3>'+esc(t("অ্যাডমিন যাচাই","Admin Verification"))+'</h3>'+
    '<div class="od-gate-sub">'+esc(t(
-    "আপনার main Gmail-এ কোড যাবে। কোড ছাড়া অর্ডার ডেটা দেখা যাবে না, অ্যাকাউন্টে সেভ করা কানেকশনও খুলবে না। কোড দিলেই সেভ করা WooCommerce / কুরিয়ার কানেকশন অটো ফিরে আসবে — API key আবার বসাতে হবে না। একবার লগইন করলে ব্রাউজার বন্ধ করলেও ২৪ ঘণ্টা লগইন থাকবে।",
-    "The code will be sent to your main Gmail. Without the code, order data stays hidden and the connection saved to your account stays locked too. Enter the code and your saved WooCommerce / courier connection returns automatically — no need to re-enter the API key. Once logged in, you stay logged in for 24 hours, even after closing the browser."))+'</div>'+
+    "আপনার main Gmail-এ কোড যাবে। কোড ছাড়া অর্ডার ডেটা দেখা যাবে না। একবার লগইন করলে ব্রাউজার বন্ধ করলেও ২৪ ঘণ্টা লগইন থাকবে।",
+    "The code will be sent to your main Gmail. Without the code, order data stays hidden. Once logged in, you stay logged in for 24 hours, even after closing the browser."))+'</div>'+
    (OD.err?'<div class="bz-err" role="alert">'+esc(OD.err)+'</div>':"")+
    (OD.msg?'<div class="od-msg" role="status">'+esc(OD.msg)+'</div>':"")+
    (OD.restoring
@@ -12138,9 +12192,10 @@ VIEWS.orderdata=function(){
    (conn?'<div class="bz-sub" style="margin-top:8px">'+esc(t(
     "Key / Secret খালি রাখলে আগেরটাই থাকবে।",
     "Leave Key / Secret blank to keep the current ones."))+'</div>':"")+
-   '<div class="bz-note">'+lineIcon("shield")+esc(t(
-    "একবার কানেক্ট করলে Key আর Secret আপনার অ্যাকাউন্টে সেভ থাকবে — যেকোনো ব্রাউজারে অ্যাকাউন্টে লগইন করে Order Data-র কোড দিলেই connected পাবেন, আবার বসাতে হবে না। কোড যাচাই ছাড়া কেউ তা পাবে না। WooCommerce → Settings → Advanced → REST API থেকে Read permission-এর key বানিয়ে বসান।",
-    "Once connected, the Key and Secret are saved to your account — on any browser, sign in to the account and pass the Order Data code check to be connected again, with nothing to re-enter. Nobody can retrieve them without the code check. Create a Read-permission key in WooCommerce → Settings → Advanced → REST API."))+'</div>'+
+   '<div class="bz-note">'+lineIcon("shield")+esc(
+    (conn?t("কানেকশন অ্যাকাউন্টে সেভ করা আছে। ","Connection saved to your account. "):"")+t(
+    "WooCommerce → Settings → Advanced → REST API থেকে Read permission-এর key বানিয়ে বসান।",
+    "Create a Read-permission key in WooCommerce → Settings → Advanced → REST API."))+'</div>'+
    '<div class="bz-row" style="margin-top:14px">'+
    '<button class="bz-btn primary" type="submit"'+
    (OD.connecting?" disabled":"")+'>'+lineIcon("checkCircle")+
