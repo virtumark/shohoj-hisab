@@ -269,7 +269,18 @@ html[data-theme="dark"] .badge{background:#2a2560;color:#c7d2fe}
 @keyframes lockpulse{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
 .lockbtn.pulse{animation:lockpulse .45s ease}
 .hint{color:var(--faint);font-size:12.5px;margin-top:6px;line-height:1.5}
-.resetlink{background:none;border:0;color:var(--indigo);font-size:12.5px;font-weight:700;padding:2px 0;min-height:2rem;text-decoration:underline;text-underline-offset:3px}
+/* small per-field reset mark inside every editable calculator
+   field: fixed 30px box (never grows), so no view — mobile
+   included — shifts or breaks when it appears. Dimmed/disabled
+   while the field already holds its default/formula value. */
+.fieldreset{flex:none;width:30px;height:30px;min-width:30px;border-radius:9px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--indigo);display:grid;place-items:center;padding:0;
+  transition:border-color .15s,color .15s,opacity .15s}
+.fieldreset .cat-ic{width:15px;height:15px;display:block}
+.fieldreset:hover:not(:disabled){border-color:var(--indigo)}
+.fieldreset:focus-visible{outline:3px solid rgba(79,70,229,.35);outline-offset:2px}
+.fieldreset:disabled{opacity:.32;cursor:default;color:var(--muted)}
+.inwrap:has(.fieldreset){padding-right:6px}
 .check{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:14px;font-weight:600;cursor:pointer;padding:6px 0}
 .check input{width:19px;height:19px;accent-color:var(--indigo);flex:none}
 .onlyA,.onlyB{display:none}
@@ -806,19 +817,17 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
         <div class="grid2">
           <div class="field">
             <label for="inCpr"><span data-i18n="adCostOrder"></span></label>
-            <div class="inwrap locked" id="wrapCpr"><span class="pre">$</span><input id="inCpr" type="number" inputmode="decimal" min="0" step="any" readonly aria-readonly="true"><button class="lockbtn" id="lockCpr" type="button" data-lock="cpr" aria-pressed="true"></button></div>
-            <button class="resetlink" id="cprReset" type="button" hidden></button>
+            <div class="inwrap locked" id="wrapCpr"><span class="pre">$</span><input id="inCpr" type="number" inputmode="decimal" min="0" step="any" readonly aria-readonly="true"><button class="fieldreset" type="button" data-field-reset="cpr"></button><button class="lockbtn" id="lockCpr" type="button" data-lock="cpr" aria-pressed="true"></button></div>
           </div>
           <div class="field">
             <label for="inRate"><span data-i18n="dollarRate"></span></label>
-            <div class="inwrap locked" id="wrapRate"><span class="pre">৳</span><input id="inRate" type="number" inputmode="decimal" min="0" step="any" readonly aria-readonly="true"><button class="lockbtn" id="lockRate" type="button" data-lock="rate" aria-pressed="true"></button></div>
+            <div class="inwrap locked" id="wrapRate"><span class="pre">৳</span><input id="inRate" type="number" inputmode="decimal" min="0" step="any" readonly aria-readonly="true"><button class="fieldreset" type="button" data-field-reset="rate"></button><button class="lockbtn" id="lockRate" type="button" data-lock="rate" aria-pressed="true"></button></div>
           </div>
         </div>
         <div class="grid2 onlyA">
           <div class="field">
             <label for="inRoas"><span data-i18n="targetRoas"></span></label>
-            <div class="inwrap locked" id="wrapRoas"><input id="inRoas" type="number" inputmode="decimal" min="0" step="any" readonly aria-readonly="true"><span class="post">x</span><button class="lockbtn" id="lockRoas" type="button" data-lock="roas" aria-pressed="true"></button></div>
-            <button class="resetlink" id="roasReset" type="button" hidden></button>
+            <div class="inwrap locked" id="wrapRoas"><input id="inRoas" type="number" inputmode="decimal" min="0" step="any" readonly aria-readonly="true"><span class="post">x</span><button class="fieldreset" type="button" data-field-reset="roas"></button><button class="lockbtn" id="lockRoas" type="button" data-lock="roas" aria-pressed="true"></button></div>
           </div>
         </div>
       </div>
@@ -832,11 +841,11 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
         <div class="grid2">
           <div class="field">
             <label for="inCancel"><span data-i18n="cancelRate"></span></label>
-            <div class="inwrap"><input id="inCancel" type="number" inputmode="decimal" min="0" max="100" step="any"><span class="post">%</span></div>
+            <div class="inwrap"><input id="inCancel" type="number" inputmode="decimal" min="0" max="100" step="any"><span class="post">%</span><button class="fieldreset" type="button" data-field-reset="cancel"></button></div>
           </div>
           <div class="field">
             <label for="inReturn"><span data-i18n="returnRate"></span></label>
-            <div class="inwrap"><input id="inReturn" type="number" inputmode="decimal" min="0" max="100" step="any"><span class="post">%</span></div>
+            <div class="inwrap"><input id="inReturn" type="number" inputmode="decimal" min="0" max="100" step="any"><span class="post">%</span><button class="fieldreset" type="button" data-field-reset="ret"></button></div>
           </div>
         </div>
       </div>
@@ -849,20 +858,20 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
         <div class="grid2">
           <div class="field">
             <label for="inDelivery"><span data-i18n="deliveryCost"></span></label>
-            <div class="inwrap"><span class="pre">৳</span><input id="inDelivery" type="number" inputmode="decimal" min="0" step="any"></div>
+            <div class="inwrap"><span class="pre">৳</span><input id="inDelivery" type="number" inputmode="decimal" min="0" step="any"><button class="fieldreset" type="button" data-field-reset="delivery"></button></div>
             <label class="check"><input type="checkbox" id="inFree"><span data-i18n="freeDelivery"></span></label>
           </div>
           <div class="field">
             <label for="inCod"><span data-i18n="codFee"></span></label>
-            <div class="inwrap"><input id="inCod" type="number" inputmode="decimal" min="0" max="99" step="any"><span class="post">%</span></div>
+            <div class="inwrap"><input id="inCod" type="number" inputmode="decimal" min="0" max="99" step="any"><span class="post">%</span><button class="fieldreset" type="button" data-field-reset="cod"></button></div>
           </div>
           <div class="field">
             <label for="inPack"><span data-i18n="packaging"></span></label>
-            <div class="inwrap"><span class="pre">৳</span><input id="inPack" type="number" inputmode="decimal" min="0" step="any"></div>
+            <div class="inwrap"><span class="pre">৳</span><input id="inPack" type="number" inputmode="decimal" min="0" step="any"><button class="fieldreset" type="button" data-field-reset="pack"></button></div>
           </div>
           <div class="field">
             <label for="inOther"><span data-i18n="otherCost"></span></label>
-            <div class="inwrap"><span class="pre">৳</span><input id="inOther" type="number" inputmode="decimal" min="0" step="any"></div>
+            <div class="inwrap"><span class="pre">৳</span><input id="inOther" type="number" inputmode="decimal" min="0" step="any"><button class="fieldreset" type="button" data-field-reset="other"></button></div>
           </div>
         </div>
       </div>
@@ -925,7 +934,7 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
         <div class="targtop">
           <div class="field">
             <label for="inTarget"><span data-i18n="targetDeliveries"></span></label>
-            <div class="inwrap"><input id="inTarget" type="number" inputmode="numeric" min="0" step="1"><span class="post" data-i18n="pcs"></span></div>
+            <div class="inwrap"><input id="inTarget" type="number" inputmode="numeric" min="0" step="1"><span class="post" data-i18n="pcs"></span><button class="fieldreset" type="button" data-field-reset="target"></button></div>
           </div>
           <div class="field">
             <label><span data-i18n="howManyDays"></span></label>
@@ -935,7 +944,7 @@ html[data-theme="dark"] .secic{color:color-mix(in srgb,var(--icfg,#a5b4fc) 52%,#
               <button type="button" data-days="custom"></button>
             </div>
             <div class="inwrap" id="customDaysWrap" hidden style="margin-top:8px">
-              <input id="inDays" type="number" inputmode="numeric" min="1" step="1"><span class="post" data-i18n="daysUnit"></span>
+              <input id="inDays" type="number" inputmode="numeric" min="1" step="1"><span class="post" data-i18n="daysUnit"></span><button class="fieldreset" type="button" data-field-reset="days"></button>
             </div>
           </div>
         </div>
@@ -2668,6 +2677,7 @@ bn:{title:"সহজ হিসাব",subtitle:"দাম, লাভ ও ব্�
  targetNote:"১৫ ও ৩০ দিনের বাজেট একই দৈনিক বাজেট ধরে হিসাব করা হয়েছে।",
  disclaimer:"আনুমানিক হিসাব — আসল লাভ পরিস্থিতি অনুযায়ী বদলাতে পারে।",
  resetToChart:"ডিফল্টে ফিরুন",manualNote:"আপনার নিজের মান",
+ fieldResetAria:function(n,v){return n+" — ডিফল্টে রিসেট করুন"+(v?" ("+v+")":"");},fieldResetToast:function(n){return n+" ডিফল্টে ফিরে গেছে ✓";},
  taka:"টাকা",over:"টাকার বেশি",
  successBadge:function(p){return "সফল ডেলিভারি "+p+"%";},
  productHint:function(r,c){return "রেঞ্জ: "+r+" → CPR $"+c;},
@@ -3009,6 +3019,7 @@ en:{title:"Shohoj Hisab",subtitle:"Price, profit & business accounts",
  targetNote:"15-day and 30-day budgets use the same daily budget.",
  disclaimer:"Estimate only — actual profit may vary.",
  resetToChart:"Reset to default",manualNote:"Your own value",
+ fieldResetAria:function(n,v){return n+" — reset to default"+(v?" ("+v+")":"");},fieldResetToast:function(n){return n+" is back to its default ✓";},
  taka:"taka",over:"taka & over",
  successBadge:function(p){return "Successful delivery "+p+"%";},
  productHint:function(r,c){return "Range: "+r+" → CPR $"+c;},
@@ -3432,8 +3443,7 @@ function render(){
   $("customDaysWrap").hidden=S.period!=="custom";
 
   var c=calcA(), rl=rangeLabel(c.row);
-  $("cprReset").hidden=!cprManual||fieldLocks.cpr; $("cprReset").innerHTML=window.pscIcon("refresh","sm")+escapeHtml(L.resetToChart);
-  $("roasReset").hidden=!roasManual||fieldLocks.roas; $("roasReset").innerHTML=window.pscIcon("refresh","sm")+escapeHtml(L.resetToChart);
+  updateFieldResets(L);
   applyLocks(L);
   setText("successBadge",L.successBadge(mTrim(c.success)));
 
@@ -3478,7 +3488,8 @@ function renderA(L,c,rl){
   }else{
     cards+='<div class="tcard" id="customCard"><div class="tk" id="customLabel">'+L.customProfit+'</div>'+
       '<div class="inwrap" style="margin-top:10px"><span class="pre">৳</span>'+
-      '<input id="inCustom" type="text" inputmode="decimal" autocomplete="off" aria-label="'+L.customProfit+'" placeholder="'+L.customPlaceholder+'" value="'+S.customProfit+'"></div>'+
+      '<input id="inCustom" type="text" inputmode="decimal" autocomplete="off" aria-label="'+L.customProfit+'" placeholder="'+L.customPlaceholder+'" value="'+S.customProfit+'">'+
+      '<button class="fieldreset" type="button" data-field-reset="customProfit"></button></div>'+
       '<div id="customResult">'+customHtml+'</div></div>';
     $("tcards").innerHTML=cards;
     $("inCustom").addEventListener("input",function(e){
@@ -3672,7 +3683,8 @@ Object.keys(LOCK_FIELDS).forEach(function(key){
     if(!fieldLocks[key])return;
     var btn=$(LOCK_FIELDS[key].btn);
     if(btn){btn.classList.remove("pulse");void btn.offsetWidth;btn.classList.add("pulse");}
-    toast(t().lockToast);
+    /* no popup saying it is locked — the lock icon pulse and the
+       hint under the field already show it silently */
   });
 });
 function bind(id,key,after){
@@ -3700,13 +3712,91 @@ $("inFree").addEventListener("change",function(e){
   if(S.free){S.delivery=0;$("inDelivery").value=0;}
   render();
 });
-$("cprReset").addEventListener("click",function(){
-  if(fieldLocks.cpr)return;
-  cprManual=false;S.cpr=chartRow(S.product).cpr;$("inCpr").value=S.cpr;render();
-});
-$("roasReset").addEventListener("click",function(){
-  if(fieldLocks.roas)return;
-  roasManual=false;S.roas=chartRow(S.product).roas;$("inRoas").value=S.roas;render();
+/* ===== per-field reset =====
+   Editable calculator fields carry the same small reset mark,
+   except my selling price, product cost and desired net profit,
+   which intentionally have no reset button (owner's request). Pressing it returns ONLY that field to its default —
+   for CPR / target ROAS that is the main chart formula for the
+   current product cost, for the rest the original DEFAULTS
+   value. Nothing else changes: other fields and the formula
+   itself stay exactly as they were. Resetting a lockable field
+   (CPR / dollar rate / target ROAS) also locks it again
+   automatically — silently, with no popup saying it locked.
+   It works even while a lockable field is locked again after
+   editing. */
+var FIELD_RESETS={
+ cpr:{input:"inCpr",label:"adCostOrder"},
+ rate:{input:"inRate",label:"dollarRate"},
+ roas:{input:"inRoas",label:"targetRoas"},
+ cancel:{input:"inCancel",label:"cancelRate"},
+ ret:{input:"inReturn",label:"returnRate"},
+ delivery:{input:"inDelivery",label:"deliveryCost"},
+ cod:{input:"inCod",label:"codFee"},
+ pack:{input:"inPack",label:"packaging"},
+ other:{input:"inOther",label:"otherCost"},
+ target:{input:"inTarget",label:"targetDeliveries"},
+ days:{input:"inDays",label:"howManyDays"},
+ customProfit:{input:"inCustom",label:"customProfit"}};
+function fieldDefault(key){
+  if(key==="cpr")return chartRow(S.product).cpr;
+  if(key==="roas")return chartRow(S.product).roas;
+  return DEFAULTS[key];
+}
+function fieldChanged(key){
+  if(key==="cpr")return cprManual||S.cpr!==fieldDefault(key);
+  if(key==="roas")return roasManual||S.roas!==fieldDefault(key);
+  if(key==="delivery")return S.delivery!==DEFAULTS.delivery||S.free!==DEFAULTS.free;
+  return S[key]!==DEFAULTS[key];
+}
+function fieldDefaultText(key){
+  var v=fieldDefault(key);
+  if(key==="customProfit")return "";
+  if(key==="cpr")return "$"+v;
+  if(key==="roas")return v+"x";
+  if(key==="cancel"||key==="ret"||key==="cod")return v+"%";
+  if(key==="target"||key==="days")return ""+v;
+  return "৳"+v;
+}
+function updateFieldResets(L){
+  L=L||t();
+  document.querySelectorAll("[data-field-reset]").forEach(function(b){
+    var key=b.getAttribute("data-field-reset"), f=FIELD_RESETS[key];
+    if(!f)return;
+    if(!b.innerHTML)b.innerHTML=window.pscIcon("refresh");
+    b.disabled=!fieldChanged(key);
+    var aria=L.fieldResetAria(L[f.label],fieldDefaultText(key));
+    b.setAttribute("aria-label",aria);
+    b.title=aria;
+  });
+}
+function resetField(key){
+  var f=FIELD_RESETS[key];
+  if(!f||!fieldChanged(key))return;
+  var def=fieldDefault(key);
+  if(key==="cpr"){cprManual=false;S.cpr=def;}
+  else if(key==="roas"){roasManual=false;S.roas=def;}
+  else if(key==="delivery"){S.delivery=def;S.free=DEFAULTS.free;$("inFree").checked=S.free;}
+  else if(key==="product"){
+    S.product=def;
+    var row=chartRow(S.product);
+    if(!cprManual){S.cpr=row.cpr;$("inCpr").value=S.cpr;}
+    if(!roasManual){S.roas=row.roas;$("inRoas").value=S.roas;}
+  }
+  else S[key]=def;
+  var input=$(f.input);
+  if(input)input.value=def;
+  /* auto-lock only a lockable field on reset, silently: no
+     popup. Fields without a lock stay exactly as they were —
+     no lock is added and their behaviour does not change. */
+  if(LOCK_FIELDS[key]){
+    fieldLocks[key]=true;
+    if(input&&document.activeElement===input)input.blur();
+  }
+  render();
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-field-reset]"):null;
+  if(b&&!b.disabled)resetField(b.getAttribute("data-field-reset"));
 });
 document.querySelectorAll("[data-round]").forEach(function(b){
   b.addEventListener("click",function(){S.round=b.getAttribute("data-round");render();});
@@ -3719,8 +3809,9 @@ $("modeB").addEventListener("click",function(){mode="b";render();});
 function setLang(l){lang=(l==="en"?"en":"bn");lsSet(LS.lang,lang);render();}
 $("resetBtn").addEventListener("click",function(){
   S=Object.assign({},DEFAULTS);cprManual=false;roasManual=false;
+  /* auto-lock on reset, silently: no popup */
   fieldLocks={cpr:true,rate:true,roas:true};
-  syncInputs();render();toast(t().resetToast);
+  syncInputs();render();
 });
 function toast(msg){
   var el=$("toast");el.textContent=msg;el.classList.add("show");
