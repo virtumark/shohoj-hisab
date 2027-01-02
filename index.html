@@ -91,6 +91,7 @@ window.PSC_ICON_PATHS={
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
  sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
  repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
  login:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
@@ -7519,6 +7520,107 @@ html[data-theme="dark"] .od-courier-feature .ic{color:#c7d2fe}
 @keyframes odspin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.od-loading .cat-ic{animation:none}}
 .bz-btn[disabled]{opacity:.55;cursor:wait}
+
+/* ===== Ad Report (ডেইলি অ্যাড রিপোর্ট) =====
+   Standalone feature: its own businesses/entries/screenshots,
+   not connected to hisab, stock or Order Data. Colours come
+   from the app palette, so dark/light follows the main setting. */
+.ar-bar{display:flex;align-items:center;gap:10px;margin-top:16px;position:relative}
+.ar-cur{flex:1 1 auto;min-width:0;font-size:17px;font-weight:800;color:var(--cost);
+  display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.ar-cur .cat-ic{width:20px;height:20px;flex:none}
+.ar-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(320px,100%);
+  max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:12px;box-shadow:var(--shadow2)}
+.ar-listrow{display:flex;gap:6px;margin-bottom:6px}
+.ar-listrow .ar-btn{flex:1 1 auto;text-align:left;overflow-wrap:anywhere}
+.ar-listrow .ar-btn.ar-delbiz{flex:none;text-align:center}
+.ar-card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:18px;box-shadow:var(--shadow);margin-top:14px;min-width:0}
+.ar-h{margin:0;font-size:16.5px;font-weight:800;line-height:1.35}
+.ar-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.ar-head .ar-h{margin-right:auto}
+.ar-btn{border:1px solid var(--line);background:var(--card);color:var(--text);
+  border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px;min-height:2.6rem;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.ar-btn:hover{border-color:var(--indigo)}
+.ar-btn .cat-ic{width:16px;height:16px}
+.ar-btn.ar-soft{background:var(--costbg);color:var(--cost);border-color:transparent}
+.ar-btn.ar-main{background:linear-gradient(135deg,var(--indigo),var(--violet));
+  border-color:transparent;color:#fff;padding:10px 22px}
+.ar-btn.ar-small{padding:6px 11px;font-size:13px;min-height:2.3rem;border-radius:10px}
+.ar-btn.ar-danger{color:var(--red)}
+.ar-btn[disabled]{opacity:.55;cursor:wait}
+.ar-in{width:100%;min-width:0;background:var(--input);border:1.5px solid var(--line);
+  border-radius:12px;color:var(--text);padding:10px 12px;font-weight:600;font-size:15.5px;
+  min-height:2.8rem;outline:0;font-family:inherit}
+.ar-in:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(79,70,229,.16)}
+.ar-in::placeholder{color:var(--faint);font-weight:500}
+.ar-label{display:block;font-weight:700;font-size:13.5px;color:var(--muted);margin-bottom:6px}
+.ar-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ar-range{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-top:6px}
+.ar-form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0;
+  grid-template-areas:"s q r" "m m x" "c . ."}
+.ar-f-s{grid-area:s}.ar-f-q{grid-area:q}.ar-f-r{grid-area:r}
+.ar-f-m{grid-area:m}.ar-f-x{grid-area:x}
+.ar-cpr{grid-area:c;justify-self:start;background:#047857;color:#fff;border-radius:999px;
+  padding:7px 16px;font-weight:800;font-size:14.5px;text-align:center;align-self:center}
+.ar-warn{display:block;color:var(--red);font-weight:700;font-size:13.5px;margin-top:6px}
+.ar-ratehint{margin:0 0 14px;line-height:1.55}
+.ar-filehint{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-top:6px;overflow-wrap:anywhere}
+.ar-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ar-msg{color:var(--cost);font-weight:700;margin:10px 0 0;min-height:1.2em}
+.ar-merr{color:var(--red);font-weight:700;margin:8px 0 0}
+.ar-merr:empty{display:none}
+.ar-month{max-width:230px}
+.ar-scroll{overflow-x:auto;margin-top:12px}
+.ar-scroll.ar-logwrap{max-height:65vh;overflow:auto}
+.ar-table{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;
+  font-size:14px;font-variant-numeric:tabular-nums}
+.ar-table.ar-sumtable{min-width:560px}
+.ar-table th,.ar-table td{padding:7px 9px;border-bottom:1px solid var(--line);
+  text-align:right;white-space:nowrap}
+.ar-table th{background:var(--costbg);color:var(--cost);font-weight:800}
+.ar-logwrap .ar-table th{position:sticky;top:0;z-index:2;
+  background:linear-gradient(var(--costbg),var(--costbg)),var(--card)}
+.ar-table th:first-child,.ar-table td:first-child,.ar-table td.ar-l{text-align:left}
+.ar-table td.ar-l{white-space:normal;overflow-wrap:anywhere;min-width:120px}
+.ar-table td.ar-acts{white-space:nowrap}
+.ar-table td.ar-acts .ar-btn{margin-left:5px}
+.ar-empty p{color:var(--muted);line-height:1.65;margin:0 0 14px}
+.ar-toast{position:fixed;left:12px;right:12px;z-index:60;
+  bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--card);color:var(--text);border:2px solid var(--indigo);
+  border-radius:14px;padding:12px 14px;box-shadow:var(--shadow2);
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
+.ar-toast a{color:var(--cost);font-weight:800}
+.ar-toast textarea{width:100%;background:var(--input);color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit}
+.ar-view{position:fixed;inset:0;background:rgba(0,0,0,.87);display:flex;
+  align-items:center;justify-content:center;padding:24px;z-index:80;cursor:zoom-out}
+.ar-view img{max-width:100%;max-height:100%;border-radius:8px}
+@media(max-width:640px){
+  .ar-card{padding:16px 14px;border-radius:16px}
+  .ar-form{grid-template-columns:1fr 1fr;
+    grid-template-areas:"s q" "r x" "m m" "c c"}
+  .ar-cpr{justify-self:stretch}
+  .ar-scroll,.ar-scroll.ar-logwrap{overflow:visible;max-height:none}
+  .ar-table,.ar-table.ar-sumtable{min-width:0}
+  .ar-table,.ar-table tbody,.ar-table tr,.ar-table td{display:block;width:100%}
+  .ar-table thead{display:none}
+  .ar-table tr{border:1px solid var(--line);border-radius:14px;background:var(--card2);
+    padding:6px 13px;margin-top:10px}
+  .ar-table tr:first-child{margin-top:0}
+  .ar-table td{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    text-align:right;white-space:normal;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .ar-table td:last-child{border-bottom:0}
+  .ar-table td::before{content:attr(data-label);color:var(--muted);font-weight:700;
+    text-align:left;flex:none}
+  .ar-table td[data-label=""]::before{display:none}
+  .ar-table td:first-child{font-weight:800}
+  .ar-table td.ar-l{min-width:0}
+  .ar-table td.ar-acts{justify-content:flex-end}
+}
 @media print{
   #bizNav,#calculatorWrap,.bz-headbtns,.bz-back,.bz-noprint,.od-noprint,#menuDropdown,.menwrap{display:none!important}
   body{padding-bottom:0;background:#fff}
@@ -7538,6 +7640,7 @@ html[data-theme="dark"] .od-courier-feature .ic{color:#c7d2fe}
 <nav id="bizNav" aria-label="Main"></nav>
 <div id="bizModalRoot"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 /* ============================================================
    Simple business hisab — Dashboard, Add Hisab, Hisab list
@@ -7983,7 +8086,7 @@ function isAdminRoute(){return /^#admin(\/|$)/.test(location.hash||"");}
 function renderNav(){
   $("bizNav").innerHTML=NAV.map(function(n){
     var on=U.view===n[0]||(n[0]==="home"&&
-      (U.view==="support"||U.view==="stock"||U.view==="addproduct"||U.view==="orderdata"));
+      (U.view==="support"||U.view==="stock"||U.view==="addproduct"||U.view==="orderdata"||U.view==="adreport"));
     if(n[0]==="add")return '<button type="button" data-nav="add" class="addbtn'+(on?" on":"")+'" aria-label="'+
       esc(t("নতুন হিসাব যোগ করুন","Add New Entry"))+'"><span class="plus">'+ICONS.plus+'</span><span>'+esc(t(n[1],n[2]))+'</span></button>';
     return '<button type="button" data-nav="'+n[0]+'" class="'+(n[0]==="price"?"pricebtn ":"")+(on?"on":"")+'" aria-current="'+(on?"page":"false")+'">'+
@@ -8009,6 +8112,8 @@ function go(view){
   if(view==="stock"){U.showProductForm=false;U.editingProductId=null;U.stockQ="";}
   if(view==="addproduct"){U.showProductForm=true;U.editingProductId=null;U.stockQ="";}
   if(view==="support"&&U.view!=="support"){U.support=null;U.supportSent=null;}
+  if(view==="adreport"&&U.view!=="adreport"&&typeof AR!=="undefined"&&AR){
+    AR.menuOpen=false;AR.armed="";AR.gone=-1;}
   U.view=view;renderNav();
   showNav();
   if(view==="price"){
@@ -8795,6 +8900,7 @@ VIEWS.home=function(){
    hubCard("add","plus","#0d9488","নতুন হিসাব যোগ করুন","Add New Entry")+
    hubCard("list","receipt","#7c3aed","হিসাব","Entries")+
    hubCard("orderdata","cart","#ea580c","অর্ডার ডেটা","Order Data")+
+   hubCard("adreport","megaphone","#e11d48","অ্যাড রিপোর্ট","Ad Report")+
    '<button class="hub-card support-card" type="button" data-hub-go="support">'+
    '<span class="hic" aria-hidden="true">'+lineIcon("headset")+'</span>'+
    '<span class="ht">'+esc(t("গেট প্রফেশনাল সাপোর্ট","Get Professional Support"))+'</span>'+
@@ -12655,6 +12761,621 @@ function odVerifyCode(){
    "কোডটা ঠিক নয় বা মেয়াদ শেষ। আবার কোড পাঠিয়ে নতুন কোড বসান। অ্যাডমিন অ্যাক্সেস না থাকলে কোড আসবে না।",
    "The code is wrong or expired. Resend and enter the new code. Without admin access, no code is sent.");
   VIEWS.orderdata();});}
+
+/* ---------- Ad Report (ডেইলি অ্যাড রিপোর্ট) ----------
+   A standalone feature, added after Order Data on the home hub.
+   It has its OWN businesses, entries and screenshots (localStorage
+   "adReport.*" + IndexedDB "adShots", the same keys the original
+   design used) and is not connected to hisab, stock, Order Data
+   or the account shops in any way. Only the language (বাংলা /
+   English) and dark/light mode follow the main সহজ হিসাব setting.
+   Entry format: [spend, orderQty, roas, remarks, usdRate|null,
+   hasScreenshot, createdAt, updatedAt|null, endDate|null],
+   stored per date, per business index. Dollar rate is mandatory
+   on a business's first entry; later entries left empty reuse
+   the last entered rate. CSV/PDF exports carry data only,
+   never screenshots. */
+var AR_DEF=["Armdrop.shop","Ayatmart","Sob paoa jay","KhandakarMart","Bdkik","Ifar mart"];
+var AR_KEY="adReport.v1",AR_NKEY="adReport.shops",AR_BKEY="adReport.biz";
+var AR_L={
+ bn:{link:"এখানে চেপে ডাউনলোড করুন",copy:"CSV কপি করুন",copied:"কপি হয়েছে",
+  savedf:"সেভ হয়েছে",retry:"ডাউনলোড শুরু না হলে:",photo:"ফটো",
+  to:"শেষ তারিখ (একাধিক দিন হলে)",cancel:"বাতিল",edit:"এডিট",
+  order:"শেষ তারিখ শুরুর তারিখের আগে হতে পারবে না।",shot:"স্ক্রিনশট (ঐচ্ছিক)",
+  shotSaved:"আগের স্ক্রিনশট সেভ আছে — নতুন ছবি না দিলে ওটাই থাকবে।",
+  imgerr:"ছবিটা সেভ করা যায়নি।",dlerr:"ডাউনলোড হয়নি।",new:"নতুন এন্ট্রি",
+  msum:"মাসের হিসাব",daily:"দিনভিত্তিক এন্ট্রি",date:"তারিখ",month:"মাস",
+  save:"সেভ করুন",add:"বিজনেস যোগ করুন",name:"নতুন বিজনেসের নাম",
+  empty:"এখনো কোনো বিজনেস নেই। শুরু করতে একটি বিজনেস যোগ করুন।",biz:"বিজনেস",
+  locked:"সতর্কতা: এই তারিখে আগেই এন্ট্রি আছে, সেভ হবে না: ",
+  nodate:"আগে তারিখ দিন।",bad:"Spend, O. Qty আর ROAS ঠিকভাবে দিন।",
+  saved:"হিসাব সেভ হয়েছে।",nostore:"ব্রাউজারে সেভ করা যায়নি।",
+  noname:"নাম লিখুন।",dup:"এই নামে বিজনেস আছে।",del:"ডিলিট",sure:"নিশ্চিত?",
+  none:"এই মাসে কোনো এন্ট্রি নেই",
+  norate:"প্রথম এন্ট্রিতে ডলার রেট ($1 = কত টাকা) বসাতেই হবে।",
+  rateFirst:"প্রথম এন্ট্রি — ডলার রেট ($1 = কত টাকা) বসানো বাধ্যতামূলক।",
+  rateAuto:"রেট না বসালে শেষবারের রেট অটো বসে যাবে: "},
+ en:{link:"Tap here to download",copy:"Copy CSV",copied:"Copied",
+  savedf:"saved",retry:"If the download does not start:",photo:"Photo",
+  to:"End date (for multiple days)",cancel:"Cancel",edit:"Edit",
+  order:"End date cannot be before start date.",shot:"Screenshot (optional)",
+  shotSaved:"A screenshot is already saved — it stays unless you choose a new one.",
+  imgerr:"Could not save the image.",dlerr:"Download failed.",new:"New entry",
+  msum:"Monthly summary",daily:"Daily entries",date:"Date",month:"Month",
+  save:"Save",add:"Add business",name:"New business name",
+  empty:"No business yet. Add one to get started.",biz:"Business",
+  locked:"Warning: an entry already exists, not saved: ",
+  nodate:"Choose a date first.",bad:"Enter valid Spend, O. Qty and ROAS.",
+  saved:"Entry saved.",nostore:"Could not save in this browser.",
+  noname:"Enter a name.",dup:"A business with this name exists.",del:"Delete",
+  sure:"Confirm?",none:"No entries this month",
+  norate:"Dollar rate ($1 = BDT) is required for the first entry.",
+  rateFirst:"First entry — dollar rate ($1 = BDT) is required.",
+  rateAuto:"Leave the rate empty to auto-fill the last rate: "}};
+function arT(k){return AR_L[isBn()?"bn":"en"][k];}
+var AR={shops:null,cur:-1,mem:{},edit:null,armed:"",gone:-1,menuOpen:false,
+ msg:"",merr:"",newName:"",month:"",saving:false,file:null,toast:null,viewSrc:"",
+ fresh:false,xTouched:false,
+ form:{date:"",date2:"",s:"",q:"",r:"",m:"",x:""}};
+function arGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function arPut(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function arLoad(){
+ try{AR.mem=JSON.parse(localStorage.getItem(AR_KEY))||AR.mem;}catch(e){}
+ return AR.mem;}
+function arStore(d){AR.mem=d;
+ try{localStorage.setItem(AR_KEY,JSON.stringify(d));return true;}
+ catch(e){return false;}}
+function arInit(){
+ if(AR.shops)return;
+ try{AR.shops=JSON.parse(arGet(AR_BKEY));}catch(e){AR.shops=null;}
+ if(!Array.isArray(AR.shops)){
+  /* first run: keep only the old default names that already have entries */
+  var old=AR_DEF;
+  try{old=JSON.parse(arGet(AR_NKEY))||AR_DEF;}catch(e){}
+  if(!Array.isArray(old))old=AR_DEF;
+  var d=arLoad();
+  AR.shops=old.map(function(n,i){
+   return Object.keys(d).some(function(k){return d[k]&&d[k][i];})?n:null;});
+  arPut(AR_BKEY,JSON.stringify(AR.shops));}
+ AR.cur=parseInt(arGet("adReport.cur"),10);
+ if(isNaN(AR.cur))AR.cur=0;
+ if(!AR.shops[AR.cur])AR.cur=AR.shops.findIndex(function(n){return !!n;});
+ AR.month=todayStr().slice(0,7);}
+var arIdb=function(mode,fn){return new Promise(function(res,rej){
+ var o=indexedDB.open("adShots",1);
+ o.onupgradeneeded=function(){o.result.createObjectStore("s");};
+ o.onerror=function(){rej(o.error);};
+ o.onsuccess=function(){
+  var tx=o.result.transaction("s",mode),rq=fn(tx.objectStore("s"));
+  tx.oncomplete=function(){res(rq.result);};
+  tx.onerror=tx.onabort=function(){rej(tx.error);};};});};
+function arShot(k){return arIdb("readonly",function(s){return s.get(k);});}
+function arDrop(k){
+ return arIdb("readwrite",function(s){return s.delete(k);}).catch(function(){});}
+function arShrink(file){
+ return createImageBitmap(file).then(function(b){
+  var k=Math.min(1,1400/Math.max(b.width,b.height));
+  var c=document.createElement("canvas");
+  c.width=b.width*k;c.height=b.height*k;
+  var g=c.getContext("2d");
+  g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+  g.drawImage(b,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.75);});}
+function arF(n){
+ return n==null?"-":Number(n).toLocaleString("en-US",{maximumFractionDigits:2});}
+function arDmy(k){return k.split("-").reverse().join("-");}
+function arSpan(k,e){return arDmy(k)+(e[8]?" to "+arDmy(e[8]):"");}
+function arWhen(ms){
+ if(!ms)return "-";
+ var d=new Date(ms),p=function(n){return String(n).padStart(2,"0");};
+ return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()+" "+
+  d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"});}
+function arBdt(e){return e[4]==null?null:e[0]*e[4];}
+/* last dollar rate entered for this business (most recent entry
+   that has one), or null when none exists yet — the first entry
+   must carry a rate, later entries reuse this one automatically */
+function arLastRate(d,biz,excludeKey){
+ var best=null,bestKey="";
+ Object.keys(d).forEach(function(k){
+  var e=d[k][biz];
+  if(!e||e[4]==null||k===excludeKey)return;
+  var stamp=k+"|"+String(e[6]||0).padStart(15,"0");
+  if(stamp>bestKey){bestKey=stamp;best=e[4];}});
+ return best;}
+function arClash(d){
+ var a=AR.form.date,b=AR.form.date2||a;
+ return Object.keys(d).filter(function(k){
+  var e=d[k][AR.cur];
+  return e&&k!==AR.edit&&k<=b&&(e[8]||k)>=a;})[0]||null;}
+function arRangeText(){
+ var a=AR.form.date,b=AR.form.date2;
+ return a?arDmy(a)+(b&&b!==a?" to "+arDmy(b):""):"DD-MM-YYYY";}
+function arWarnText(){
+ if(AR.cur<0||!AR.form.date)return "";
+ var d=arLoad(),k=arClash(d);
+ return k?arT("locked")+arSpan(k,d[k][AR.cur]):"";}
+function arCprText(){
+ return "CPR "+(AR.form.s!==""&&+AR.form.q>0?arF(AR.form.s/AR.form.q):"-");}
+function arSync(){
+ var map={arDate:"date",arDate2:"date2",arS:"s",arQ:"q",arR:"r",arM:"m",arX:"x"};
+ Object.keys(map).forEach(function(id){
+  var el=$(id);if(el)AR.form[map[id]]=el.value;});
+ var mo=$("arMonth");if(mo&&mo.value)AR.month=mo.value;
+ var nn=$("arNewName");if(nn)AR.newName=nn.value;}
+function arResetForm(){
+ AR.edit=null;AR.file=null;AR.fresh=true;AR.xTouched=false;
+ AR.form={date:"",date2:"",s:"",q:"",r:"",m:"",x:""};}
+function arRender(){if(U.view==="adreport")VIEWS.adreport();}
+function arPick(i){
+ AR.cur=i;arPut("adReport.cur",i);AR.armed="";AR.msg="";
+ AR.menuOpen=false;arResetForm();arRender();}
+function arAddShop(){
+ arSync();
+ var n=AR.newName.trim();
+ if(!n){AR.merr=arT("noname");arRender();return;}
+ if(AR.shops.some(function(x){
+   return x&&x.toLowerCase()===n.toLowerCase();})){
+  AR.merr=arT("dup");arRender();return;}
+ AR.shops.push(n);arPut(AR_BKEY,JSON.stringify(AR.shops));
+ AR.newName="";AR.merr="";arPick(AR.shops.length-1);}
+function arRemoveBiz(i){
+ if(AR.gone!==i){AR.gone=i;arRender();return;}
+ var d=arLoad();
+ Object.keys(d).forEach(function(x){
+  if(d[x][i]&&d[x][i][5])arDrop(x+"|"+i);
+  delete d[x][i];
+  if(!Object.keys(d[x]).length)delete d[x];});
+ arStore(d);AR.shops[i]=null;arPut(AR_BKEY,JSON.stringify(AR.shops));
+ if(AR.cur===i)AR.cur=AR.shops.findIndex(function(n){return !!n;});
+ arPut("adReport.cur",AR.cur);AR.gone=-1;AR.armed="";arResetForm();arRender();}
+function arStartEdit(k){
+ var e=(arLoad()[k]||{})[AR.cur];if(!e)return;
+ arResetForm();AR.edit=k;
+ AR.form={date:k,date2:e[8]||"",s:e[0]==null?"":String(e[0]),
+  q:e[1]==null?"":String(e[1]),r:e[2]==null?"":String(e[2]),
+  m:e[3]||"",x:e[4]==null?"":String(e[4])};
+ AR.msg="";AR.armed="";arRender();
+ var card=$("arNewCard");
+ if(card&&card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"center"});}
+function arSave(){
+ arSync();
+ if(AR.cur<0||AR.saving)return;
+ var a=AR.form.date,b=AR.form.date2,biz=AR.cur,old=AR.edit;
+ if(!a){AR.msg=arT("nodate");arRender();return;}
+ if(b&&b<a){AR.msg=arT("order");arRender();return;}
+ var d=arLoad(),k=arClash(d);
+ if(k){AR.msg=arT("locked")+arSpan(k,d[k][biz]);arRender();return;}
+ var s=AR.form.s,q=AR.form.q,r=AR.form.r,x=AR.form.x;
+ if(s===""||q===""||r===""||+s<0||+q<0||+r<0||
+    !Number.isInteger(+q)){
+  AR.msg=arT("bad");arRender();return;}
+ /* dollar rate: mandatory on the first entry; when left empty on
+    a later entry, the last entered rate is filled in automatically */
+ if(x!==""&&!(+x>0)){
+  AR.msg=arT("norate");arRender();
+  var xi=$("arX");if(xi)xi.focus();return;}
+ if(x===""){
+  var lastRate=arLastRate(d,biz,old);
+  if(lastRate==null){
+   AR.msg=arT("norate");arRender();
+   var xf=$("arX");if(xf)xf.focus();return;}
+  x=String(lastRate);}
+ var prev=old?(d[old]||{})[biz]:null,file=AR.file;
+ var entry=[+s,+q,+r,AR.form.m.trim(),x===""?null:+x,
+  !!file||!!(prev&&prev[5]),prev?(prev[6]==null?null:prev[6]):Date.now(),
+  prev?Date.now():null,(b&&b!==a)?b:null];
+ AR.saving=true;arRender();
+ var shotP=file?arShrink(file)
+  :((prev&&prev[5]&&old!==a)?arShot(old+"|"+biz):Promise.resolve(null));
+ shotP.then(function(url){
+  return url?arIdb("readwrite",function(o){return o.put(url,a+"|"+biz);})
+            :null;
+ }).then(function(){
+  d=arLoad();
+  if(old&&d[old]){delete d[old][biz];
+   if(!Object.keys(d[old]).length)delete d[old];}
+  if(!d[a])d[a]={};
+  d[a][biz]=entry;
+  var ok=arStore(d);
+  if(old&&old!==a&&prev&&prev[5])arDrop(old+"|"+biz);
+  AR.month=a.slice(0,7);AR.saving=false;arResetForm();
+  AR.msg=ok?arT("saved"):arT("nostore");arRender();
+ }).catch(function(){
+  AR.saving=false;AR.msg=arT("imgerr");arRender();});}
+/* export columns: data only — screenshots never go into CSV/PDF */
+var AR_COLS=["Date","Spend (USD)","$1 = BDT","Spend (BDT)","Order",
+ "CPR (USD)","ROAS","Remarks","Entry time"];
+function arN2(v){return v==null?"":+Number(v).toFixed(2);}
+function arRows(all){
+ var d=arLoad();
+ return Object.keys(d).filter(function(x){
+  return (all||x.indexOf(AR.month)===0)&&d[x][AR.cur];})
+  .sort().map(function(x){return [x,d[x][AR.cur]];});}
+function arTable(all){
+ var list=arRows(all),s=0,q=0,b=0,nb=0,rv=0,rs=0;
+ var out=list.map(function(pair){
+  var x=pair[0],e=pair[1];
+  s+=e[0];q+=e[1];
+  if(e[4]!=null){b+=arBdt(e);nb++;}
+  if(e[2]!=null){rv+=e[0]*e[2];rs+=e[0];}
+  return [arSpan(x,e),arN2(e[0]),e[4]==null?"":e[4],arN2(arBdt(e)),e[1],
+   arN2(e[1]?e[0]/e[1]:null),e[2]==null?"":e[2],e[3],
+   arWhen(e[7]||e[6])];});
+ out.push(["Total",arN2(s),"",nb?arN2(b):"",q,arN2(q?s/q:null),
+  arN2(rs?rv/rs:null),"",""]);
+ return out;}
+function arToast(msg,url,name,text){
+ AR.toast={msg:msg,url:url||"",name:name||"",text:text||""};arRender();}
+function arDownload(filename,blob){
+ var textP=filename.slice(-4)===".csv"?blob.text():Promise.resolve("");
+ textP.then(function(text){
+  var url=URL.createObjectURL(blob);
+  try{
+   var a=document.createElement("a");
+   a.href=url;a.download=filename;document.body.appendChild(a);
+   a.click();a.remove();
+   arToast(arT("retry"),url,filename,text);
+  }catch(e){arToast(arT("dlerr")+" ("+(e.code||e.message)+")",url,filename,text);}
+ }).catch(function(e){arToast(arT("dlerr")+" ("+e.message+")");});}
+function arPeriod(all){
+ return all?"All":AR.month.split("-").reverse().join("-");}
+function arFname(ext,all){
+ return (AR.shops[AR.cur]+"-"+arPeriod(all))
+  .replace(/[\\/:*?"<>|]/g,"_")+"."+ext;}
+function arCell(v){
+ /* numbers stay bare so Excel reads them as numbers (sum-able);
+    text is quoted, with a guard against spreadsheet formulas */
+ if(typeof v==="number")return String(v);
+ return '"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';}
+function arCsv(all){
+ /* UTF-8 BOM + CRLF + comma columns: opens cleanly in Excel,
+    Bengali remarks intact, one column per field */
+ var lines=[AR_COLS].concat(arTable(all)).map(function(r){
+  return r.map(arCell).join(",");}).join("\r\n");
+ arDownload(arFname("csv",all),
+  new Blob(["\ufeff"+lines],{type:"text/csv;charset=utf-8"}));}
+function arPdf(all){
+ /* data table only — screenshots are never added to the PDF.
+    Drawn on canvas first so Bengali remarks render correctly. */
+ if(!window.jspdf){arToast(arT("dlerr")+" (PDF library not loaded)");return;}
+ var doc=new window.jspdf.jsPDF(
+  {orientation:"landscape",unit:"pt",format:"a4"});
+ var rows=arTable(all),hasData=arRows(all).length>0;
+ var data=rows.map(function(r,i){
+  var out=r.slice();
+  out[1]=r[1]===""?"":"$"+r[1];
+  out[3]=r[3]===""?"":"TK "+r[3];
+  return out;});
+ if(!hasData)data=[[arT("none"),"","","","","","","",""]];
+ var W=[300,150,120,190,90,130,90,380,260];
+ var RIGHT={1:1,2:1,3:1,4:1,5:1,6:1};
+ var totalW=W.reduce(function(a,b){return a+b;},0);
+ var CW=totalW+80,CH=Math.round(CW*595/842),TOP=104,BOT=CH-56;
+ var meas=document.createElement("canvas").getContext("2d");
+ function wrap(text,maxW,font){
+  meas.font=font;
+  var words=String(text).split(/\s+/).filter(Boolean),lines=[],line="";
+  words.forEach(function(w){
+   var trial=line?line+" "+w:w;
+   if(line&&meas.measureText(trial).width>maxW){lines.push(line);line=w;}
+   else line=trial;});
+  if(line)lines.push(line);
+  return lines.length?lines:[""];}
+ function clip(text,maxW,font){
+  meas.font=font;text=String(text);
+  if(meas.measureText(text).width<=maxW)return text;
+  while(text.length&&meas.measureText(text+"…").width>maxW)
+   text=text.slice(0,-1);
+  return text+"…";}
+ /* lay out every row first (remarks may wrap), then paginate */
+ var laid=data.map(function(row,i){
+  var isTotal=hasData&&i===data.length-1;
+  var font=(isTotal?"bold ":"")+"24px sans-serif";
+  var cells=row.map(function(v,j){
+   if(j===7)return wrap(v,W[j]-20,font).slice(0,3);
+   return [clip(v,W[j]-20,font)];});
+  var n=Math.max.apply(null,cells.map(function(c){return c.length;}));
+  return {cells:cells,h:Math.max(46,n*30+16),total:isTotal};});
+ var pages=[[]],used=0;
+ laid.forEach(function(r){
+  if(used+r.h>BOT-TOP-46&&pages[pages.length-1].length){
+   pages.push([]);used=0;}
+  pages[pages.length-1].push(r);used+=r.h;});
+ pages.forEach(function(pageRows,p){
+  var c=document.createElement("canvas");
+  c.width=CW;c.height=CH;
+  var g=c.getContext("2d");
+  g.fillStyle="#fff";g.fillRect(0,0,CW,CH);
+  g.fillStyle="#111";g.font="bold 36px sans-serif";g.textAlign="left";
+  g.fillText(clip(AR.shops[AR.cur]+"  |  "+arPeriod(all),CW-420,
+   "bold 36px sans-serif"),40,58);
+  g.font="24px sans-serif";g.fillStyle="#555";g.textAlign="right";
+  g.fillText("Page "+(p+1)+" of "+pages.length,CW-40,58);
+  g.textAlign="left";
+  var y=TOP;
+  function drawRow(cells,h,fill,bold){
+   var x=40;
+   g.font=(bold?"bold ":"")+"24px sans-serif";
+   cells.forEach(function(lines,j){
+    g.fillStyle=fill;g.fillRect(x,y,W[j],h);
+    g.strokeStyle="#9aa7ba";g.lineWidth=1;
+    g.strokeRect(x+.5,y+.5,W[j]-1,h-1);
+    g.fillStyle="#111";
+    lines.forEach(function(ln,li){
+     if(RIGHT[j]){g.textAlign="right";
+      g.fillText(ln,x+W[j]-10,y+32+li*30);g.textAlign="left";}
+     else g.fillText(ln,x+10,y+32+li*30);});
+    x+=W[j];});
+   y+=h;}
+  drawRow(AR_COLS.map(function(h){return [h];}),46,"#dbe6f7",true);
+  pageRows.forEach(function(r,i){
+   drawRow(r.cells,r.h,r.total?"#e2f0e6":(i%2?"#f4f7fc":"#fff"),r.total);});
+  if(p)doc.addPage();
+  doc.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,842,595);});
+ arDownload(arFname("pdf",all),doc.output("blob"));}
+function arHeadHtml(){
+ return '<div class="bz-head">'+
+  '<button class="bz-logobtn" type="button" data-bz-home aria-label="'+
+   esc(t("হোমে যান","Go to Home"))+'" title="'+esc(t("হোমে যান","Go to Home"))+
+   '"><img class="brand-logo" data-brand-logo src="'+window.pscBrandLogo()+
+   '" alt="" aria-hidden="true" width="40" height="40"></button>'+
+  '<button class="bz-back" type="button" data-bz-back>'+lineIcon("arrowLeft")+
+   esc(t("ব্যাক","Back"))+'</button>'+
+  '<div><h2 class="bz-title">'+esc(t("অ্যাড রিপোর্ট","Ad Report"))+'</h2>'+
+  '<div class="bz-sub">'+esc(t("ডেইলি অ্যাড খরচ, অর্ডার আর ROAS-এর হিসাব",
+   "Daily ad spend, orders and ROAS"))+'</div></div>'+
+  headBtnsHtml()+'</div>';}
+function arMenuHtml(){
+ var rows=AR.shops.map(function(n,i){
+  if(!n)return "";
+  return '<div class="ar-listrow">'+
+   '<button class="ar-btn ar-soft" type="button" data-ar-pick="'+i+'">'+
+    (i===AR.cur?"✓ ":"")+esc(n)+'</button>'+
+   '<button class="ar-btn ar-soft ar-delbiz'+(AR.gone===i?" ar-danger":"")+
+    '" type="button" data-ar-delbiz="'+i+'" aria-label="'+
+    esc(arT("del")+" "+n)+'">'+
+    (AR.gone===i?esc(arT("sure")):lineIcon("trash"))+'</button></div>';
+ }).join("");
+ return '<div class="ar-menu" id="arMenu">'+rows+
+  '<input class="ar-in" id="arNewName" maxlength="40" value="'+
+   esc(AR.newName)+'" placeholder="'+esc(arT("name"))+'" aria-label="'+
+   esc(arT("name"))+'" style="margin:8px 0 6px">'+
+  '<button class="ar-btn ar-soft" type="button" id="arAddBiz">'+
+   lineIcon("plus")+esc(arT("add"))+'</button>'+
+  '<p class="ar-merr" role="status">'+esc(AR.merr)+'</p></div>';}
+function arSummaryHtml(d){
+ var dates=Object.keys(d).filter(function(x){
+  return x.indexOf(AR.month)===0&&d[x][AR.cur];}).sort();
+ var s=0,q=0,rv=0,rs=0;
+ dates.forEach(function(x){
+  var e=d[x][AR.cur];s+=e[0];q+=e[1];
+  if(e[2]!=null){rv+=e[0]*e[2];rs+=e[0];}});
+ var bdtTotal=arTable(false);
+ bdtTotal=bdtTotal[bdtTotal.length-1][3];
+ var heads=[arT("biz"),t("খরচ ($)","Spend ($)"),t("অর্ডার","Order"),"CPR",
+  "ROAS",t("খরচ (টাকা)","Spend (BDT)")];
+ var cells=[esc(AR.shops[AR.cur]),"$"+arF(s),arF(q),arF(q?s/q:null),
+  arF(rs?rv/rs:null),bdtTotal===""?"-":"TK "+arF(bdtTotal)];
+ return '<table class="ar-table ar-sumtable"><thead><tr>'+
+  heads.map(function(h){return "<th>"+esc(h)+"</th>";}).join("")+
+  '</tr></thead><tbody><tr>'+
+  cells.map(function(v,i){
+   return '<td data-label="'+esc(heads[i])+'">'+v+"</td>";}).join("")+
+  "</tr></tbody></table>";}
+function arLogHtml(d){
+ var dates=Object.keys(d).filter(function(x){
+  return x.indexOf(AR.month)===0&&d[x][AR.cur];}).sort();
+ var heads=[t("তারিখ","Date"),t("খরচ","Spend"),t("অর্ডার","Order"),"CPR",
+  "ROAS",t("টাকা","BDT"),t("মন্তব্য","Remarks"),arT("photo"),
+  t("এন্ট্রির সময়","Entry time"),""];
+ var body;
+ if(!dates.length){
+  body='<tr><td data-label="">'+esc(arT("none"))+"</td></tr>";
+ }else{
+  body=dates.map(function(x){
+   var e=d[x][AR.cur];
+   var cells=[esc(arSpan(x,e)),"$"+arF(e[0]),arF(e[1]),
+    arF(e[1]?e[0]/e[1]:null),arF(e[2]),arF(arBdt(e)),esc(e[3]),
+    e[5]?'<button class="ar-btn ar-soft ar-small" type="button" data-ar-view="'+
+      esc(x)+'" aria-label="'+esc(arT("photo"))+'">'+lineIcon("eye")+"</button>":"",
+    esc(arWhen(e[7]||e[6])),
+    '<button class="ar-btn ar-soft ar-small" type="button" data-ar-edit="'+
+     esc(x)+'">'+esc(arT("edit"))+"</button>"+
+    '<button class="ar-btn ar-soft ar-small'+
+     (AR.armed===x?" ar-danger":"")+'" type="button" data-ar-del="'+
+     esc(x)+'">'+esc(AR.armed===x?arT("sure"):arT("del"))+"</button>"];
+   return "<tr>"+cells.map(function(v,i){
+    return '<td data-label="'+esc(heads[i])+'"'+
+     (i===6?' class="ar-l"':(i===9?' class="ar-acts"':""))+">"+v+"</td>";
+   }).join("")+"</tr>";}).join("");}
+ return '<table class="ar-table"><thead><tr>'+
+  heads.map(function(h){return "<th>"+esc(h)+"</th>";}).join("")+
+  "</tr></thead><tbody>"+body+"</tbody></table>";}
+VIEWS.adreport=function(){
+ arInit();
+ /* a reset/edit just set AR.form on purpose — do not read the old
+    inputs back over it; otherwise sync, so a language switch or
+    menu toggle never loses what was typed */
+ if(AR.fresh)AR.fresh=false;else arSync();
+ var arLg=isBn()?"bn":"en";
+ if(AR.langSeen&&AR.langSeen!==arLg){AR.msg="";AR.merr="";}
+ AR.langSeen=arLg;
+ var app=$("bizApp"),d=arLoad(),f=AR.form;
+ var html=arHeadHtml();
+ html+='<div class="ar-bar"><div class="ar-cur">'+lineIcon("store")+
+  (AR.cur>=0?esc(arT("biz")+": "+AR.shops[AR.cur])
+            :esc(t("অ্যাড রিপোর্ট","Ad Report")))+"</div>"+
+  '<button class="bz-iconbtn" type="button" id="arDots" aria-label="'+
+   esc(t("বিজনেস সেটিংস","Business settings"))+'" title="'+
+   esc(t("বিজনেস সেটিংস","Business settings"))+
+   '" aria-expanded="'+(AR.menuOpen?"true":"false")+'">'+
+   lineIcon("gear")+"</button>"+
+  (AR.menuOpen?arMenuHtml():"")+"</div>";
+ if(AR.cur<0){
+  html+='<section class="ar-card ar-empty"><p>'+esc(arT("empty"))+"</p>"+
+   '<button class="ar-btn ar-main" type="button" id="arStart">'+
+    esc(arT("add"))+"</button></section>";
+ }else{
+  var editEntry=AR.edit?(d[AR.edit]||{})[AR.cur]:null;
+  /* dollar rate: pre-fill the last entered rate for this business
+     (until the user types their own); with no previous rate the
+     first entry must carry one */
+  var lastRate=arLastRate(d,AR.cur,AR.edit);
+  if(!AR.xTouched&&f.x===""&&lastRate!=null)f.x=String(lastRate);
+  var rateHint=(f.x===""&&lastRate==null)
+   ?'<small class="ar-warn ar-ratehint">'+esc(arT("rateFirst"))+"</small>"
+   :(lastRate!=null
+     ?'<small class="ar-filehint ar-ratehint">'+esc(arT("rateAuto"))+
+       esc(arF(lastRate))+"</small>":"");
+  html+='<section class="ar-card" id="arNewCard"><h3 class="ar-h">'+
+   esc(arT("new"))+"</h3>"+
+   '<div class="ar-dates">'+
+   '<div><label class="ar-label" for="arDate">'+esc(arT("date"))+"</label>"+
+   '<input class="ar-in" type="date" id="arDate" value="'+esc(f.date)+'"></div>'+
+   '<div><label class="ar-label" for="arDate2">'+esc(arT("to"))+"</label>"+
+   '<input class="ar-in" type="date" id="arDate2" value="'+esc(f.date2)+'"></div>'+
+   "</div>"+
+   '<small class="ar-range" id="arRange">'+esc(arRangeText())+"</small>"+
+   '<div class="ar-form">'+
+   '<input class="ar-in ar-f-s" id="arS" type="number" min="0" step="any" value="'+
+    esc(f.s)+'" placeholder="D. Spend ($) *" aria-label="Spend">'+
+   '<input class="ar-in ar-f-q" id="arQ" type="number" min="0" step="1" value="'+
+    esc(f.q)+'" placeholder="O. Qty *" aria-label="Order qty">'+
+   '<input class="ar-in ar-f-r" id="arR" type="number" min="0" step="any" value="'+
+    esc(f.r)+'" placeholder="ROAS *" aria-label="ROAS">'+
+   '<input class="ar-in ar-f-m" id="arM" value="'+esc(f.m)+
+    '" placeholder="Remarks" aria-label="Remarks">'+
+   '<input class="ar-in ar-f-x" id="arX" type="number" min="0" step="any" value="'+
+    esc(f.x)+'" placeholder="$1 = ? BDT'+(lastRate==null?" *":"")+
+    '" aria-label="USD to BDT rate"'+
+    (lastRate==null?' aria-required="true"':"")+">"+
+   '<span class="ar-cpr" id="arCpr">'+esc(arCprText())+"</span></div>"+
+   rateHint+
+   '<label class="ar-label" for="arImg">'+esc(arT("shot"))+"</label>"+
+   '<input class="ar-in" type="file" id="arImg" accept="image/*">'+
+   '<small class="ar-filehint" id="arFileHint">'+
+    esc(AR.file?AR.file.name:
+     (editEntry&&editEntry[5]?arT("shotSaved"):""))+"</small>"+
+   '<small class="ar-warn" id="arWarn">'+esc(arWarnText())+"</small>"+
+   '<div class="ar-actions">'+
+   '<button class="ar-btn ar-main" type="button" id="arSave"'+
+    (AR.saving?" disabled":"")+">"+esc(arT("save"))+"</button>"+
+   (AR.edit?'<button class="ar-btn" type="button" id="arCancel">'+
+     esc(arT("cancel"))+"</button>":"")+
+   "</div>"+
+   '<p class="ar-msg" id="arMsg" role="status">'+esc(AR.msg)+"</p></section>";
+  html+='<section class="ar-card"><div class="ar-head"><h3 class="ar-h">'+
+   esc(arT("msum"))+"</h3>"+
+   '<button class="ar-btn ar-soft ar-small" type="button" id="arPdf">'+
+    lineIcon("download")+"PDF</button>"+
+   '<button class="ar-btn ar-soft ar-small" type="button" id="arCsv">'+
+    lineIcon("download")+"CSV</button></div>"+
+   '<label class="ar-label" for="arMonth">'+esc(arT("month"))+"</label>"+
+   '<input class="ar-in ar-month" type="month" id="arMonth" value="'+
+    esc(AR.month)+'">'+
+   '<div class="ar-scroll">'+arSummaryHtml(d)+"</div></section>";
+  html+='<section class="ar-card"><div class="ar-head"><h3 class="ar-h">'+
+   esc(arT("daily"))+"</h3>"+
+   '<button class="ar-btn ar-soft ar-small" type="button" id="arPdfAll">'+
+    lineIcon("download")+"PDF (All)</button>"+
+   '<button class="ar-btn ar-soft ar-small" type="button" id="arCsvAll">'+
+    lineIcon("download")+"CSV (All)</button></div>"+
+   '<div class="ar-scroll ar-logwrap">'+arLogHtml(d)+"</div></section>";
+ }
+ if(AR.toast){
+  html+='<div class="ar-toast" role="status"><span>'+esc(AR.toast.msg)+"</span>"+
+   (AR.toast.url?'<a href="'+esc(AR.toast.url)+'" download="'+
+     esc(AR.toast.name)+'">'+esc(arT("link"))+"</a>":"")+
+   (AR.toast.text?'<button class="ar-btn ar-soft ar-small" type="button" id="arCopy">'+
+     esc(arT("copy"))+"</button>":"")+
+   '<button class="ar-btn ar-soft ar-small" type="button" id="arToastClose" aria-label="Close">'+
+    lineIcon("x")+"</button></div>";}
+ if(AR.viewSrc){
+  html+='<div class="ar-view" id="arView"><img src="'+AR.viewSrc+
+   '" alt="'+esc(arT("photo"))+'"></div>';}
+ app.innerHTML=html;
+ bindHeader();arBind(app);};
+function arLive(){
+ arSync();
+ var c=$("arCpr");if(c)c.textContent=arCprText();
+ var rg=$("arRange");if(rg)rg.textContent=arRangeText();
+ var w=$("arWarn");if(w)w.textContent=arWarnText();}
+function arBind(app){
+ var dots=$("arDots");
+ if(dots)dots.onclick=function(){
+  arSync();AR.menuOpen=!AR.menuOpen;AR.gone=-1;AR.merr="";arRender();};
+ Array.prototype.forEach.call(app.querySelectorAll("[data-ar-pick]"),
+  function(b){b.onclick=function(){arPick(+b.getAttribute("data-ar-pick"));};});
+ Array.prototype.forEach.call(app.querySelectorAll("[data-ar-delbiz]"),
+  function(b){b.onclick=function(ev){
+   ev.stopPropagation();arSync();
+   arRemoveBiz(+b.getAttribute("data-ar-delbiz"));};});
+ var add=$("arAddBiz");if(add)add.onclick=arAddShop;
+ var nn=$("arNewName");
+ if(nn)nn.onkeydown=function(e){if(e.key==="Enter")arAddShop();};
+ var start=$("arStart");
+ if(start)start.onclick=function(){
+  AR.menuOpen=true;arRender();
+  var n=$("arNewName");if(n)n.focus();};
+ ["arS","arQ","arR","arM","arX"].forEach(function(id){
+  var el=$(id);
+  if(el)el.oninput=function(){
+   if(id==="arX")AR.xTouched=true;
+   arLive();};});
+ ["arDate","arDate2"].forEach(function(id){
+  var el=$(id);
+  if(el)el.onchange=function(){
+   AR.msg="";var m=$("arMsg");if(m)m.textContent="";arLive();};});
+ var img=$("arImg");
+ if(img)img.onchange=function(){
+  AR.file=(img.files&&img.files[0])||null;
+  var hint=$("arFileHint");
+  if(hint)hint.textContent=AR.file?AR.file.name:"";};
+ var save=$("arSave");if(save)save.onclick=arSave;
+ var cancel=$("arCancel");
+ if(cancel)cancel.onclick=function(){
+  AR.msg="";arResetForm();arRender();};
+ var month=$("arMonth");
+ if(month)month.onchange=function(){
+  arSync();if(month.value)AR.month=month.value;arRender();};
+ var pdf=$("arPdf");if(pdf)pdf.onclick=function(){arPdf(false);};
+ var csv=$("arCsv");if(csv)csv.onclick=function(){arCsv(false);};
+ var pdfAll=$("arPdfAll");if(pdfAll)pdfAll.onclick=function(){arPdf(true);};
+ var csvAll=$("arCsvAll");if(csvAll)csvAll.onclick=function(){arCsv(true);};
+ Array.prototype.forEach.call(app.querySelectorAll("[data-ar-edit]"),
+  function(b){b.onclick=function(){
+   arSync();arStartEdit(b.getAttribute("data-ar-edit"));};});
+ Array.prototype.forEach.call(app.querySelectorAll("[data-ar-view]"),
+  function(b){b.onclick=function(){
+   arSync();
+   arShot(b.getAttribute("data-ar-view")+"|"+AR.cur)
+    .then(function(u){if(u){AR.viewSrc=u;arRender();}})
+    .catch(function(){AR.msg=arT("imgerr");arRender();});};});
+ Array.prototype.forEach.call(app.querySelectorAll("[data-ar-del]"),
+  function(b){b.onclick=function(){
+   arSync();
+   var k=b.getAttribute("data-ar-del");
+   if(AR.armed!==k){AR.armed=k;arRender();return;}
+   var d=arLoad();
+   if(d[k]&&d[k][AR.cur]&&d[k][AR.cur][5])arDrop(k+"|"+AR.cur);
+   if(d[k]){delete d[k][AR.cur];
+    if(!Object.keys(d[k]).length)delete d[k];}
+   arStore(d);AR.armed="";arResetForm();arRender();};});
+ var copy=$("arCopy");
+ if(copy)copy.onclick=function(){
+  var text=AR.toast?AR.toast.text:"";
+  function fallback(){
+   var box=document.createElement("textarea");
+   box.value=text;box.rows=5;
+   copy.parentNode.appendChild(box);box.select();}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(text).then(function(){
+    copy.textContent=arT("copied");},fallback);
+  }else fallback();};
+ var toastClose=$("arToastClose");
+ if(toastClose)toastClose.onclick=function(){AR.toast=null;arRender();};
+ var view=$("arView");
+ if(view)view.onclick=function(){AR.viewSrc="";arRender();};}
 
 /* ---------- init / route sync ---------- */
 document.body.classList.toggle("bz-admin",isAdminRoute());
